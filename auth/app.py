@@ -173,7 +173,7 @@ def decode_token():
 
 
 # =========================
-# HTML LOGIN — QuantLabs Neon Design
+# HTML LOGIN — QuantLabs Template Design
 # =========================
 
 LOGIN_HTML = """
@@ -192,22 +192,23 @@ LOGIN_HTML = """
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root {
-    --bg:#04000f;
-    --card:#0d0820;
-    --border:#1e0f3a;
-    --primary:#00ff99;
-    --accent:#00e5ff;
-    --magenta:#ff00cc;
-    --fg:#ffffff;
-    --muted:#7070a0;
+    --bg:#071018;
+    --card:#101923;
+    --surface:#162230;
+    --border:#263747;
+    --primary:#22c58f;
+    --accent:#5fa8ff;
+    --magenta:#f0b84a;
+    --fg:#f4f8fb;
+    --muted:#9aabba;
     --input-bg:rgba(255,255,255,.04);
     --input-border:rgba(255,255,255,.08);
     --input-placeholder:rgba(255,255,255,.28);
     --label:rgba(255,255,255,.72);
-    --grid:rgba(0,255,153,.03);
+    --grid:rgba(34,197,143,.05);
     --card-shadow:0 24px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.03);
 }
 html[data-theme="light"] {
@@ -231,7 +232,7 @@ html, body { min-height:100%; }
 body {
     margin:0;
     min-height:100vh;
-    font-family:'Syne', sans-serif;
+    font-family:Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     color:var(--fg);
     background:var(--bg);
     display:flex;
@@ -249,10 +250,7 @@ body::before {
     background-size:48px 48px;
 }
 .orb {
-    position:fixed;
-    border-radius:50%;
-    filter:blur(90px);
-    pointer-events:none;
+    display:none;
 }
 .orb1 { width:420px; height:420px; background:rgba(0,255,153,.09); top:-120px; left:-100px; }
 .orb2 { width:340px; height:340px; background:rgba(0,229,255,.08); right:-80px; bottom:-80px; }
@@ -273,7 +271,7 @@ body::before {
 .logo-icon {
     width:42px;
     height:42px;
-    border-radius:11px;
+    border-radius:8px;
     display:block;
     object-fit:contain;
     box-shadow:0 10px 24px rgba(0,0,0,.18);
@@ -288,9 +286,9 @@ body::before {
     font-size:12px;
 }
 .card {
-    background:color-mix(in srgb, var(--card) 92%, transparent);
+    background:color-mix(in srgb, var(--card) 94%, transparent);
     border:1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
-    border-radius:22px;
+    border-radius:8px;
     padding:30px;
     box-shadow:var(--card-shadow);
     backdrop-filter:blur(18px);
@@ -300,9 +298,9 @@ body::before {
     align-items:center;
     gap:8px;
     border:1px solid rgba(0,255,153,.22);
-    background:rgba(0,255,153,.07);
+    background:color-mix(in srgb, var(--primary) 10%, transparent);
     color:var(--primary);
-    border-radius:999px;
+    border-radius:8px;
     padding:5px 10px;
     font:700 10px 'Space Mono', monospace;
     letter-spacing:.08em;
@@ -340,11 +338,11 @@ label {
 input {
     width:100%;
     border:1px solid var(--input-border);
-    border-radius:12px;
+    border-radius:8px;
     background:var(--input-bg);
     color:var(--fg);
     padding:14px 15px;
-    font:14px 'Syne', sans-serif;
+    font:14px Inter, system-ui, sans-serif;
     outline:none;
     transition:border-color .2s, box-shadow .2s, background .2s;
 }
@@ -358,12 +356,12 @@ button[type="submit"] {
     width:100%;
     margin-top:20px;
     border:0;
-    border-radius:12px;
+    border-radius:8px;
     padding:14px 16px;
     cursor:pointer;
-    color:#04000f;
+    color:#071018;
     background:linear-gradient(135deg, var(--primary), var(--accent));
-    font:800 14px 'Syne', sans-serif;
+    font:800 14px Inter, system-ui, sans-serif;
     transition:transform .2s, filter .2s, box-shadow .2s;
     box-shadow:0 12px 28px rgba(0,255,153,.16);
 }
@@ -376,7 +374,7 @@ button[type="submit"]:hover {
     width:auto;
     margin:0;
     border:1px solid var(--border);
-    border-radius:12px;
+    border-radius:8px;
     padding:9px 11px;
     color:var(--fg);
     background:var(--card);
@@ -387,7 +385,7 @@ button[type="submit"]:hover {
 .error {
     margin-top:14px;
     padding:11px 12px;
-    border-radius:12px;
+    border-radius:8px;
     border:1px solid rgba(255,68,102,.28);
     background:rgba(255,68,102,.08);
     color:#ff8ca4;
@@ -484,8 +482,8 @@ def ensure_user_assets(cur, user_id):
 ACCOUNT_HTML = """
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mi cuenta | QuantLab</title>
 <script>(()=>{const saved=localStorage.getItem('quantlabs-dashboard-theme');const prefersLight=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.dataset.theme=saved||(prefersLight?'light':'dark');})();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>:root{--bg:#04000f;--card:#0d0820;--surface:#090514;--border:#1e0f3a;--primary:#00ff99;--accent:#00e5ff;--magenta:#ff00cc;--fg:#fff;--muted:#9a9abb;--line:rgba(255,255,255,.08);--shadow:0 20px 50px rgba(0,0,0,.25)}html[data-theme="light"]{--bg:#f4f7fb;--card:#fff;--surface:#eef3f7;--border:#d6e0e7;--primary:#087f5b;--accent:#0b6bcb;--magenta:#9f2a7b;--fg:#121a23;--muted:#657382;--line:rgba(18,26,35,.1);--shadow:0 16px 34px rgba(21,40,58,.08)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:'Syne',sans-serif}header{height:72px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:color-mix(in srgb,var(--card) 92%,transparent)}.brand{font-weight:800}.brand em{color:var(--primary);font-style:normal}.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 72px)}aside{border-right:1px solid var(--border);padding:24px 14px;background:color-mix(in srgb,var(--card) 74%,transparent)}.nav-label{font:700 10px 'Space Mono';color:var(--muted);text-transform:uppercase;margin:8px 10px}.nav-link{display:flex;gap:10px;color:var(--muted);text-decoration:none;padding:12px;border-radius:12px}.nav-link.active,.nav-link:hover{background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--fg)}main{padding:34px}.page h1{font-size:32px;margin:0 0 8px}.page h1 span{color:var(--primary)}.sub{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:var(--shadow)}.label{font:700 11px 'Space Mono';color:var(--muted);text-transform:uppercase}.value{font-size:24px;font-weight:800;margin-top:8px;color:var(--fg)}.details{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row{display:flex;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.row b{color:var(--fg)}.pill{display:inline-block;border:1px solid color-mix(in srgb,var(--primary) 32%,var(--border));background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary);border-radius:999px;padding:5px 10px;font:700 11px 'Space Mono';text-decoration:none}.assets{margin-top:16px}.asset-group{margin-top:16px}.asset-group h4{color:var(--accent);margin:0 0 10px}.chips{display:flex;flex-wrap:wrap;gap:9px}.chip{position:relative}.chip input{position:absolute;opacity:0}.chip span{display:block;padding:9px 12px;border:1px solid var(--border);border-radius:999px;color:var(--muted);cursor:pointer;background:var(--surface)}.chip input:checked+span{color:var(--primary);border-color:color-mix(in srgb,var(--primary) 42%,var(--border));background:color-mix(in srgb,var(--primary) 10%,transparent)}button.save,button.mini{border:1px solid color-mix(in srgb,var(--primary) 35%,var(--border));background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary);border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer}.msg{margin-left:12px;color:var(--accent)}.asset-form{display:grid;grid-template-columns:1fr 160px 1fr auto;gap:10px;margin:18px 0}.asset-form input,.asset-form select,.asset-row input,.asset-row select{border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:10px;padding:11px}.asset-list{display:grid;gap:10px}.asset-row{display:grid;grid-template-columns:1fr 150px 1fr auto auto;gap:10px;align-items:center}.usage-card{margin-top:16px}.usage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}.usage-kpi{padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}.usage-kpi strong{display:block;font-size:24px;margin-top:7px;color:var(--fg)}.usage-kpi small{color:var(--muted);font:700 10px 'Space Mono';text-transform:uppercase}.usage-table{width:100%;border-collapse:collapse;margin-top:14px}.usage-table th,.usage-table td{padding:10px 0;border-bottom:1px solid var(--line);text-align:left;color:var(--fg)}.usage-table th{color:var(--muted);font:700 10px 'Space Mono';text-transform:uppercase}.usage-muted{color:var(--muted)}.danger{color:#c92a2a!important;border-color:rgba(201,42,42,.3)!important;background:rgba(201,42,42,.08)!important}.catalog-note{margin-top:18px}@media(max-width:800px){.layout{grid-template-columns:1fr}aside{display:none}.grid,.details,.usage-grid{grid-template-columns:1fr}main{padding:22px}}</style></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#071018;--card:#101923;--surface:#162230;--border:#263747;--primary:#22c58f;--accent:#5fa8ff;--magenta:#f0b84a;--fg:#f4f8fb;--muted:#9aabba;--line:rgba(255,255,255,.08);--shadow:0 20px 50px rgba(0,0,0,.25)}html[data-theme="light"]{--bg:#f4f7f8;--card:#fff;--surface:#eef4f6;--border:#d7e2e7;--primary:#008f63;--accent:#155ec2;--magenta:#b36b00;--fg:#172026;--muted:#637380;--line:rgba(18,26,35,.1);--shadow:0 16px 34px rgba(21,40,58,.08)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{height:72px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:color-mix(in srgb,var(--card) 92%,transparent)}.brand{font-weight:800}.brand em{color:var(--primary);font-style:normal}.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 72px)}aside{border-right:1px solid var(--border);padding:24px 14px;background:color-mix(in srgb,var(--card) 74%,transparent)}.nav-label{font:700 10px 'Space Mono';color:var(--muted);text-transform:uppercase;margin:8px 10px}.nav-link{display:flex;gap:10px;color:var(--muted);text-decoration:none;padding:12px;border-radius:8px}.nav-link.active,.nav-link:hover{background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--fg)}main{padding:34px}.page h1{font-size:32px;margin:0 0 8px}.page h1 span{color:var(--primary)}.sub{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px;box-shadow:var(--shadow)}.label{font:700 11px 'Space Mono';color:var(--muted);text-transform:uppercase}.value{font-size:24px;font-weight:800;margin-top:8px;color:var(--fg)}.details{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row{display:flex;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.row b{color:var(--fg)}.pill{display:inline-block;border:1px solid color-mix(in srgb,var(--primary) 32%,var(--border));background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary);border-radius:8px;padding:5px 10px;font:700 11px 'Space Mono';text-decoration:none}.assets{margin-top:16px}.asset-group{margin-top:16px}.asset-group h4{color:var(--accent);margin:0 0 10px}.chips{display:flex;flex-wrap:wrap;gap:9px}.chip{position:relative}.chip input{position:absolute;opacity:0}.chip span{display:block;padding:9px 12px;border:1px solid var(--border);border-radius:8px;color:var(--muted);cursor:pointer;background:var(--surface)}.chip input:checked+span{color:var(--primary);border-color:color-mix(in srgb,var(--primary) 42%,var(--border));background:color-mix(in srgb,var(--primary) 10%,transparent)}button.save,button.mini{border:1px solid color-mix(in srgb,var(--primary) 35%,var(--border));background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary);border-radius:8px;padding:10px 13px;font-weight:700;cursor:pointer}.msg{margin-left:12px;color:var(--accent)}.asset-form{display:grid;grid-template-columns:1fr 160px 1fr auto;gap:10px;margin:18px 0}.asset-form input,.asset-form select,.asset-row input,.asset-row select{border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:8px;padding:11px}.asset-list{display:grid;gap:10px}.asset-row{display:grid;grid-template-columns:1fr 150px 1fr auto auto;gap:10px;align-items:center}.usage-card{margin-top:16px}.usage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}.usage-kpi{padding:14px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}.usage-kpi strong{display:block;font-size:24px;margin-top:7px;color:var(--fg)}.usage-kpi small{color:var(--muted);font:700 10px 'Space Mono';text-transform:uppercase}.usage-table{width:100%;border-collapse:collapse;margin-top:14px}.usage-table th,.usage-table td{padding:10px 0;border-bottom:1px solid var(--line);text-align:left;color:var(--fg)}.usage-table th{color:var(--muted);font:700 10px 'Space Mono';text-transform:uppercase}.usage-muted{color:var(--muted)}.danger{color:#ff8fa4!important;border-color:rgba(255,95,126,.3)!important;background:rgba(255,95,126,.08)!important}.catalog-note{margin-top:18px}@media(max-width:800px){.layout{grid-template-columns:1fr}aside{display:none}.grid,.details,.usage-grid{grid-template-columns:1fr}main{padding:22px}}</style></head>
 <body><header><div class="brand">QuantLab <em>AI Capital</em></div><a href="/dashboard/" class="pill">← Dashboard</a></header><div class="layout"><aside><div class="nav-label">Plataforma</div><a href="/dashboard/" class="nav-link">⬡ Dashboard</a><a href="/auth/me" class="nav-link active">👤 Mi cuenta</a><a href="/logout" class="nav-link">⏻ Logout</a></aside><main><div class="page"><h1>Mi <span>cuenta</span></h1><div class="sub">Información de acceso, seguridad y consumo de tu usuario.</div></div><div class="grid"><div class="card"><div class="label">Usuario</div><div class="value">{{ user.username }}</div></div><div class="card"><div class="label">Rol</div><div class="value">{{ user.role }}</div></div><div class="card"><div class="label">Estado</div><div class="value">{{ 'Activo' if user.active else 'Inactivo' }}</div></div></div><div class="details"><div class="card"><div class="label">Seguridad</div><div class="row"><span>Intentos fallidos</span><b>{{ user.failed_attempts }}</b></div><div class="row"><span>Bloqueado hasta</span><b>{{ user.locked_until or '—' }}</b></div></div><div class="card"><div class="label">Historial</div><div class="row"><span>Creada</span><b>{{ user.created_at }}</b></div><div class="row"><span>Último login</span><b>{{ user.last_login_at or '—' }}</b></div></div></div><div class="card usage-card"><div class="label">Consumo de tokens</div><p class="sub">Uso agregado del Harness para este usuario en todas sus conversaciones.</p><div id="tokenUsageProfile" class="usage-grid"><div class="usage-kpi"><small>Total</small><strong>—</strong></div><div class="usage-kpi"><small>Prompt</small><strong>—</strong></div><div class="usage-kpi"><small>Respuesta</small><strong>—</strong></div><div class="usage-kpi"><small>Sesiones</small><strong>—</strong></div></div><div id="tokenUsageDetail" class="usage-muted" style="margin-top:12px">Cargando consumo…</div></div>{% if user.role == 'admin' %}<div class="card usage-card"><div class="label">Administración</div><p class="sub">Sólo el usuario admin puede crear invitaciones, activar/desactivar usuarios y cambiar roles.</p><a class="pill" href="/admin/users">Administrar usuarios</a></div>{% endif %}</main></div><script src="/dashboard/js/platform-menu.js?v=20260523-shared"></script><script>
 function fmtNum(v){return Number(v||0).toLocaleString('es-MX')}
 async function loadTokenUsage(){
@@ -745,14 +743,14 @@ def require_admin():
 ADMIN_USERS_HTML = """
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usuarios | QuantLab</title><script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
-<style>body{margin:0;background:#04000f;color:#fff;font-family:Arial}.wrap{max-width:1080px;margin:40px auto;padding:20px}.card{background:#0d0820;border:1px solid #1e0f3a;border-radius:16px;padding:20px;margin-bottom:18px}input,select,button{padding:11px;border-radius:10px;border:1px solid #2b1a48;background:#090514;color:#fff}button{background:#00ff99;color:#04000f;font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:1fr 1fr 160px auto;gap:10px}.row{display:grid;grid-template-columns:1fr 140px 100px 150px 150px;gap:10px;padding:10px 0;border-top:1px solid #24153d;align-items:center}.muted{color:#9d96b8}.link{word-break:break-all;color:#00e5ff}.mini{padding:8px}.danger{background:#ff4466;color:#fff}</style></head>
+<style>body{margin:0;background:#071018;color:#f4f8fb;font-family:Inter,Arial,sans-serif}.wrap{max-width:1080px;margin:40px auto;padding:20px}.card{background:#101923;border:1px solid #263747;border-radius:8px;padding:20px;margin-bottom:18px}input,select,button{padding:11px;border-radius:8px;border:1px solid #263747;background:#162230;color:#f4f8fb}button{background:linear-gradient(135deg,#22c58f,#5fa8ff);color:#071018;font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:1fr 1fr 160px auto;gap:10px}.row{display:grid;grid-template-columns:1fr 140px 100px 150px 150px;gap:10px;padding:10px 0;border-top:1px solid #263747;align-items:center}.muted{color:#9aabba}.link{word-break:break-all;color:#5fa8ff}.mini{padding:8px}.danger{background:#ff5f7e;color:#fff}</style></head>
 <body><div id="app" class="wrap"><p><a class="link" href="/dashboard/">← Dashboard</a></p><h1>Administración de usuarios</h1><p class="muted">Acceso exclusivo para rol admin.</p><div class="card"><h3>Crear invitación</h3><div class="grid"><input v-model="email" placeholder="email"><input v-model="username" placeholder="usuario sugerido"><select v-model="role"><option>student</option><option>teacher</option><option>trader</option><option>admin</option></select><button @click="invite">Invitar</button></div><p v-if="inviteUrl" class="link">{{inviteUrl}}</p></div><div class="card"><h3>Usuarios</h3><div class="row muted"><span>Usuario</span><span>Rol</span><span>Activo</span><span>Cambiar rol</span><span>Acción</span></div><div class="row" v-for="u in users"><span>{{u.username}}</span><span>{{u.role}}</span><span>{{u.active}}</span><select v-model="u.role" class="mini"><option>student</option><option>teacher</option><option>trader</option><option>admin</option></select><div><button class="mini" @click="saveRole(u)">Guardar</button> <button class="mini" :class="{danger:u.active}" @click="toggle(u)">{{u.active?'Desactivar':'Activar'}}</button></div></div></div></div>
 <script>Vue.createApp({data(){return{users:[],email:'',username:'',role:'student',inviteUrl:''}},mounted(){this.load()},methods:{async load(){this.users=await (await fetch('/auth/users')).json()},async invite(){let r=await fetch('/auth/invitations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:this.email,username:this.username,role:this.role})});let d=await r.json();this.inviteUrl=d.invite_url||d.error},async saveRole(u){await fetch('/auth/users/'+u.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:u.role})});this.load()},async toggle(u){await fetch('/auth/users/'+u.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({active:!u.active})});this.load()}}}).mount('#app')</script></body></html>
 """
 
 ACTIVATE_HTML = """
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Activar cuenta</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#04000f;color:#fff;font-family:Arial}.card{width:min(420px,90vw);background:#0d0820;border:1px solid #1e0f3a;border-radius:18px;padding:28px}input,button{width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border-radius:10px}input{background:#090514;color:#fff;border:1px solid #2b1a48}button{border:0;background:#00ff99;font-weight:700}.msg{margin-top:12px;color:#00e5ff}</style></head><body><div class="card"><h1>Activa tu cuenta</h1><form method="post"><input name="username" placeholder="Usuario" value="{{ username or '' }}" required><input name="password" type="password" placeholder="Contraseña" minlength="10" required><button>Activar cuenta</button></form>{% if message %}<div class="msg">{{ message }}</div>{% endif %}</div></body></html>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#071018;color:#f4f8fb;font-family:Inter,Arial,sans-serif}.card{width:min(420px,90vw);background:#101923;border:1px solid #263747;border-radius:8px;padding:28px}input,button{width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border-radius:8px}input{background:#162230;color:#f4f8fb;border:1px solid #263747}button{border:0;background:linear-gradient(135deg,#22c58f,#5fa8ff);color:#071018;font-weight:700}.msg{margin-top:12px;color:#5fa8ff}</style></head><body><div class="card"><h1>Activa tu cuenta</h1><form method="post"><input name="username" placeholder="Usuario" value="{{ username or '' }}" required><input name="password" type="password" placeholder="Contraseña" minlength="10" required><button>Activar cuenta</button></form>{% if message %}<div class="msg">{{ message }}</div>{% endif %}</div></body></html>
 """
 
 @app.route("/admin/users")
@@ -808,11 +806,11 @@ def activate_invitation(raw):
 
 
 RESET_REQUEST_HTML = """
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recuperar contraseña</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#04000f;color:#fff;font-family:Arial}.card{width:min(420px,90vw);background:#0d0820;border:1px solid #1e0f3a;border-radius:18px;padding:28px}input,button{width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border-radius:10px}input{background:#090514;color:#fff;border:1px solid #2b1a48}button{border:0;background:#00ff99;font-weight:700}.msg{margin-top:12px;color:#00e5ff}.link{word-break:break-all;color:#00e5ff}</style></head><body><div class="card"><h1>Recuperar contraseña</h1><form method="post"><input name="username" placeholder="Usuario" required><button>Generar enlace</button></form>{% if message %}<div class="msg">{{ message }}</div>{% endif %}{% if reset_url %}<div class="link">{{ reset_url }}</div>{% endif %}</div></body></html>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recuperar contraseña</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#071018;color:#f4f8fb;font-family:Inter,Arial,sans-serif}.card{width:min(420px,90vw);background:#101923;border:1px solid #263747;border-radius:8px;padding:28px}input,button{width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border-radius:8px}input{background:#162230;color:#f4f8fb;border:1px solid #263747}button{border:0;background:linear-gradient(135deg,#22c58f,#5fa8ff);color:#071018;font-weight:700}.msg{margin-top:12px;color:#5fa8ff}.link{word-break:break-all;color:#5fa8ff}</style></head><body><div class="card"><h1>Recuperar contraseña</h1><form method="post"><input name="username" placeholder="Usuario" required><button>Generar enlace</button></form>{% if message %}<div class="msg">{{ message }}</div>{% endif %}{% if reset_url %}<div class="link">{{ reset_url }}</div>{% endif %}</div></body></html>
 """
 
 RESET_HTML = """
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nueva contraseña</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#04000f;color:#fff;font-family:Arial}.card{width:min(420px,90vw);background:#0d0820;border:1px solid #1e0f3a;border-radius:18px;padding:28px}input,button{width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border-radius:10px}input{background:#090514;color:#fff;border:1px solid #2b1a48}button{border:0;background:#00ff99;font-weight:700}.msg{margin-top:12px;color:#00e5ff}</style></head><body><div class="card"><h1>Nueva contraseña</h1><form method="post"><input name="password" type="password" placeholder="Nueva contraseña" minlength="10" required><button>Actualizar</button></form>{% if message %}<div class="msg">{{ message }}</div>{% endif %}</div></body></html>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nueva contraseña</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#071018;color:#f4f8fb;font-family:Inter,Arial,sans-serif}.card{width:min(420px,90vw);background:#101923;border:1px solid #263747;border-radius:8px;padding:28px}input,button{width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border-radius:8px}input{background:#162230;color:#f4f8fb;border:1px solid #263747}button{border:0;background:linear-gradient(135deg,#22c58f,#5fa8ff);color:#071018;font-weight:700}.msg{margin-top:12px;color:#5fa8ff}</style></head><body><div class="card"><h1>Nueva contraseña</h1><form method="post"><input name="password" type="password" placeholder="Nueva contraseña" minlength="10" required><button>Actualizar</button></form>{% if message %}<div class="msg">{{ message }}</div>{% endif %}</div></body></html>
 """
 
 @app.route("/forgot-password", methods=["GET", "POST"])
