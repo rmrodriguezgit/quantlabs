@@ -4,7 +4,9 @@ import re
 import uuid
 from datetime import datetime
 from pathlib import Path
+from time import perf_counter
 from typing import Any
+from urllib import request as urllib_request
 
 import psutil
 from flask import Flask, Response, jsonify, request, send_from_directory
@@ -14,8 +16,10 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from agents.registry import AgentRegistry
 from api.auth import rate_limit, require_auth
+from api.ai_loops import loops_bp
 from api.ocean import ocean_bp
 from config import settings
+from core.models import Message, Role
 from memory.store import SessionStore, ProjectStore
 from memory.uploads import UploadStore
 from memory.vector import VectorMemory
@@ -39,6 +43,7 @@ projects = ProjectStore()
 uploads = UploadStore()
 vector_memory = VectorMemory()
 app.config["MAX_CONTENT_LENGTH"] = settings.max_upload_mb * 1024 * 1024
+app.register_blueprint(loops_bp, url_prefix="/v1/loops")
 app.register_blueprint(ocean_bp, url_prefix="/v1/ocean")
 IGNORED_LOG_LINES = ("Importing plotly failed. Interactive plots will not work.",)
 
@@ -116,6 +121,293 @@ def rag_hit_relevant(prompt: str, text: str, agent: str) -> bool:
     if (agent or "").strip() in {"execution", "codex4u", "coding"}:
         return bool(operational_overlap) and len(overlap) >= 2
     return len(overlap) >= 2
+
+
+ECC_WORKFLOWS = [
+    {
+        "id": "verification-loop",
+        "title": "Verification Loop",
+        "agent": "validation",
+        "category": "Calidad",
+        "summary": "Ejecuta una revision de build, pruebas, lint, seguridad, diffs y riesgos antes de cerrar cambios.",
+        "prompt": "Aplica el workflow ECC verification-loop. Revisa el objetivo indicado, define verificaciones necesarias, comandos sugeridos, riesgos, evidencia esperada, criterios de exito y siguiente accion. Si no puedes ejecutar algo, separa claramente lo verificado de lo pendiente.",
+    },
+    {
+        "id": "security-review",
+        "title": "Security Review",
+        "agent": "validation",
+        "category": "Seguridad",
+        "summary": "Checklist de seguridad para auth, APIs, secretos, permisos, datos sensibles y superficie de ataque.",
+        "prompt": "Aplica el workflow ECC security-review. Audita autenticacion, autorizacion, manejo de secretos, entradas de usuario, rutas expuestas, dependencias, logging, datos sensibles y controles de rollback. Prioriza hallazgos por severidad.",
+    },
+    {
+        "id": "code-review",
+        "title": "Code Review",
+        "agent": "coding",
+        "category": "Revision",
+        "summary": "Revision tecnica enfocada en bugs, regresiones, mantenibilidad y pruebas faltantes.",
+        "prompt": "Aplica el workflow ECC code-review. Prioriza bugs, riesgos funcionales, regresiones, deuda relevante y pruebas faltantes. Entrega hallazgos concretos, referencias esperadas y recomendaciones de parche minimo.",
+    },
+    {
+        "id": "harness-optimizer",
+        "title": "Harness Optimizer",
+        "agent": "planner",
+        "category": "Agentes",
+        "summary": "Mejora flujos de agentes, memoria, herramientas, prompts, continuacion y observabilidad.",
+        "prompt": "Aplica el workflow ECC harness-optimizer al sistema indicado. Revisa agentes, prompts, memoria, herramientas, UI, observabilidad, continuacion y errores operativos. Propón mejoras concretas y ordenadas por impacto.",
+    },
+    {
+        "id": "agentic-engineering",
+        "title": "Agentic Engineering",
+        "agent": "planner",
+        "category": "Arquitectura",
+        "summary": "Disena procesos agenticos con contexto, memoria, verificacion, herramientas y handoffs.",
+        "prompt": "Aplica el workflow ECC agentic-engineering. Convierte el objetivo en un sistema agentico con roles, contexto, herramientas, memoria, verificaciones, handoffs, limites y metrica de exito.",
+    },
+    {
+        "id": "frontend-patterns",
+        "title": "Frontend Patterns",
+        "agent": "coding",
+        "category": "Frontend",
+        "summary": "Audita UX, layout, responsive, estados, accesibilidad y consistencia visual.",
+        "prompt": "Aplica el workflow ECC frontend-patterns. Evalua estructura visual, estados, responsive, accesibilidad, errores, densidad, consistencia y rendimiento percibido. Devuelve cambios concretos.",
+    },
+    {
+        "id": "backend-patterns",
+        "title": "Backend Patterns",
+        "agent": "coding",
+        "category": "Backend",
+        "summary": "Revisa APIs, servicios, contratos, errores, persistencia, seguridad y observabilidad.",
+        "prompt": "Aplica el workflow ECC backend-patterns. Evalua contratos, rutas, validacion, persistencia, errores, seguridad, trazabilidad, pruebas y despliegue. Prioriza acciones.",
+    },
+    {
+        "id": "tdd-workflow",
+        "title": "TDD Workflow",
+        "agent": "coding",
+        "category": "Testing",
+        "summary": "Descompone una mejora en pruebas primero, implementacion minima y verificacion.",
+        "prompt": "Aplica el workflow ECC tdd-workflow. Define pruebas primero, casos borde, implementacion minima, refactor, comandos de verificacion y criterios de aceptacion.",
+    },
+    {
+        "id": "deployment-patterns",
+        "title": "Deployment Patterns",
+        "agent": "execution",
+        "category": "Deploy",
+        "summary": "Plan de despliegue con health checks, rollback, cache, logs y validacion publica.",
+        "prompt": "Aplica el workflow ECC deployment-patterns. Genera plan de despliegue, checks locales, checks publicos, cache busting, logs, rollback y evidencia requerida.",
+    },
+    {
+        "id": "cost-aware-llm-pipeline",
+        "title": "Cost Aware LLM Pipeline",
+        "agent": "planner",
+        "category": "LLM",
+        "summary": "Optimiza prompts, tokens, modelos, pasos, cache y costos sin perder calidad.",
+        "prompt": "Aplica el workflow ECC cost-aware-llm-pipeline. Revisa objetivo, volumen, modelo, tokens, caching, batching, truncamiento, calidad esperada y riesgos de costo.",
+    },
+]
+
+
+ECC_COMPONENTS = [
+    {
+        "id": "quantlabs",
+        "title": "QuantLabs completo",
+        "route": "/dashboard/",
+        "agent": "planner",
+        "summary": "Centro operativo para coordinar componentes, despliegues, riesgos y memoria compartida.",
+        "scope": "Plataforma completa: Harness, sitios, agentes, servicios, dashboards y despliegue.",
+    },
+    {
+        "id": "harness",
+        "title": "Harness",
+        "route": "/dashboard/harness/",
+        "agent": "planner",
+        "summary": "Orquestador central de agentes, memoria, herramientas, conversaciones y proyectos.",
+        "scope": "Rutas /harness-api, sesiones, agentes, herramientas, memoria, UI de chat y proyectos.",
+    },
+    {
+        "id": "escola",
+        "title": "ESCOLA",
+        "route": "/dashboard/escola/",
+        "agent": "planner",
+        "summary": "Análisis académico, materias, programas, temas, subtemas y evidencias documentales.",
+        "scope": "Currícula, fichas de materias, análisis pedagógico, matrices de integración y prompts académicos.",
+    },
+    {
+        "id": "ocean",
+        "title": "OCEAN",
+        "route": "/dashboard/ocean/",
+        "agent": "planner",
+        "summary": "Especialistas cognitivos, flujos pedagógicos, análisis profundo y continuidad de respuestas.",
+        "scope": "Agentes OCEAN, salud del servicio, prompts cognitivos, coordinación con ESCOLA y continuidad.",
+    },
+    {
+        "id": "polymarket",
+        "title": "Polymarket",
+        "route": "/dashboard/polymarket/",
+        "agent": "polymrkt",
+        "summary": "Mercados, señales, riesgo, Kelly, paper trading y evidencia de decisión operativa.",
+        "scope": "BTC Up/Down, Chainlink, señales, sizing, filtros de entrada, paper trading y auditoría de mercado.",
+    },
+    {
+        "id": "validation",
+        "title": "Validation",
+        "route": "/dashboard/validation/",
+        "agent": "planner",
+        "summary": "Validación cruzada, salud de servicios, controles de riesgo y evidencia verificable.",
+        "scope": "Health checks, pruebas, logs, riesgos y criterios de aceptación sin mezclar dominios externos.",
+    },
+    {
+        "id": "documents",
+        "title": "Documents",
+        "route": "/dashboard/documents/",
+        "agent": "planner",
+        "summary": "Documentos, uploads, extracción, evidencia, citas y flujos de revisión.",
+        "scope": "Carga documental, extracción de texto, citas, resúmenes y productos documentales.",
+    },
+    {
+        "id": "api",
+        "title": "API",
+        "route": "/dashboard/api/",
+        "agent": "coding",
+        "summary": "Contratos HTTP, rutas, autenticación, errores, latencia y observabilidad.",
+        "scope": "Endpoints, modelos de request/response, auth, rate limits, errores, pruebas y logs.",
+    },
+    {
+        "id": "llm",
+        "title": "LLM",
+        "route": "/llm/",
+        "agent": "planner",
+        "summary": "Modelo local, prompts, tokens, costos, truncamiento, continuidad y calidad de salida.",
+        "scope": "llama.cpp, prompt engineering, limites de tokens, markdown, continuidad y fallbacks.",
+    },
+    {
+        "id": "research",
+        "title": "Research",
+        "route": "/dashboard/research/",
+        "agent": "planner",
+        "summary": "Investigación, búsqueda, síntesis, evidencias y reportes operativos.",
+        "scope": "Búsqueda, síntesis, fuentes, reportes, hipótesis y trazabilidad documental.",
+    },
+    {
+        "id": "bitaxe",
+        "title": "Bitaxe",
+        "route": "/dashboard/bitaxe/",
+        "agent": "planner",
+        "summary": "Telemetría, hardware, métricas, alertas y operación del componente Bitaxe.",
+        "scope": "Estado de hardware, métricas, alertas, dashboards y mantenimiento.",
+    },
+]
+
+
+ECC_SAFE_AGENT_BY_WORKFLOW = {
+    "verification-loop": "planner",
+    "security-review": "planner",
+    "code-review": "coding",
+    "harness-optimizer": "planner",
+    "agentic-engineering": "planner",
+    "frontend-patterns": "coding",
+    "backend-patterns": "coding",
+    "tdd-workflow": "coding",
+    "deployment-patterns": "codex4u",
+    "cost-aware-llm-pipeline": "planner",
+}
+
+
+ECC_CROSS_DOMAIN_MARKERS = (
+    "NO TRADE",
+    "Polymarket",
+    "Kelly",
+    "Chainlink",
+    "BTC Up/Down",
+    "Precio a superar",
+    "Bid Up",
+    "Ask Up",
+    "Bid Down",
+    "Ask Down",
+)
+
+
+def ecc_workflow_by_id(workflow_id: str) -> dict[str, Any] | None:
+    target = str(workflow_id or "").strip().lower()
+    return next((item for item in ECC_WORKFLOWS if item["id"] == target), None)
+
+
+def ecc_component_by_id(component_id: str) -> dict[str, Any] | None:
+    target = str(component_id or "").strip().lower()
+    return next((item for item in ECC_COMPONENTS if item["id"] == target), None)
+
+
+def ecc_agent_for(workflow: dict[str, Any], component: dict[str, Any], requested_agent: str | None = None) -> str:
+    if requested_agent:
+        return route_agent_for_model(requested_agent)
+    component_id = component["id"]
+    if component_id == "polymarket":
+        return route_agent_for_model(component.get("agent") or workflow.get("agent") or "polymrkt")
+    safe_agent = ECC_SAFE_AGENT_BY_WORKFLOW.get(workflow["id"], component.get("agent") or "planner")
+    return route_agent_for_model(safe_agent)
+
+
+def build_ecc_prompt(workflow: dict[str, Any], component: dict[str, Any], target: str, context: str = "") -> str:
+    target_text = str(target or "").strip() or component["title"]
+    context_text = str(context or "").strip()
+    component_id = component["id"]
+    evidence_policy = (
+        "Puedes usar evidencia de mercado, trading, Chainlink, Kelly o Polymarket solo cuando el componente seleccionado sea Polymarket."
+        if component_id == "polymarket"
+        else "No uses evidencia de mercado, trading, Chainlink, Kelly, NO TRADE, BTC Up/Down ni tablas de Polymarket. Si el objetivo menciona otro componente, propon un handoff, pero manten la respuesta dentro del componente seleccionado."
+    )
+    pieces = [
+        "[ECC / Harness Control Plane]",
+        "Harness es el centro operativo. ECC es la capa de workflows reutilizables. El componente seleccionado es la frontera de contexto, memoria, herramientas y evidencia.",
+        "",
+        f"[ECC Workflow: {workflow['title']} / {workflow['id']}]",
+        workflow["prompt"],
+        "",
+        f"Componente seleccionado: {component['title']} ({component_id})",
+        f"Ruta sugerida del componente: {component.get('route') or 'sin ruta'}",
+        f"Alcance permitido: {component.get('scope') or component.get('summary') or component['title']}",
+        f"Politica de evidencia y herramientas: {evidence_policy}",
+        "",
+        f"Objetivo o modulo a trabajar: {target_text}",
+    ]
+    if context_text:
+        pieces.extend(["", "Contexto adicional proporcionado por el usuario:", context_text[:6000]])
+    pieces.extend([
+        "",
+        "Formato de salida requerido:",
+        "1. Diagnostico arquitectonico breve",
+        "2. Responsabilidad de Harness como centro y del componente seleccionado",
+        "3. Hallazgos o riesgos principales",
+        "4. Plan accionable por prioridad",
+        "5. Verificacion recomendada",
+        "6. Evidencia documental usada vs inferencia tecnica",
+        "",
+        "Responde como arquitecto de sistemas. No parafrasees JSON de entrada; transforma el objetivo en una propuesta operable.",
+    ])
+    return "\n".join(pieces)
+
+
+def sanitize_ecc_response(response: str, component_id: str) -> tuple[str, bool]:
+    if component_id == "polymarket":
+        return response or "", False
+    text = str(response or "")
+    lowered = text.lower()
+    if not any(marker.lower() in lowered for marker in ECC_CROSS_DOMAIN_MARKERS):
+        return text, False
+    evidence_index = lowered.find("evidencia del especialista")
+    if evidence_index >= 0:
+        cleaned = text[:evidence_index].rstrip()
+        if cleaned:
+            cleaned += "\n\n[Guardrail ECC] Se omitio evidencia ajena al componente seleccionado."
+            return cleaned, True
+    filtered_lines = [
+        line for line in text.splitlines()
+        if not any(marker.lower() in line.lower() for marker in ECC_CROSS_DOMAIN_MARKERS)
+    ]
+    cleaned = "\n".join(filtered_lines).strip()
+    if cleaned:
+        cleaned += "\n\n[Guardrail ECC] Se omitieron fragmentos ajenos al componente seleccionado."
+    return cleaned or "No se pudo generar una respuesta limpia para el componente seleccionado.", True
 
 
 def rag_context(user_id: str, session_id: str, agent: str, prompt: str, project_id: str | None = None) -> str:
@@ -808,6 +1100,102 @@ def models():
     return jsonify({'models': [model], 'active_model': model, 'model_status': 'activo' if model else 'sin modelo', 'rag_enabled': True})
 
 
+@app.get('/v1/ecc/catalog')
+@require_auth({'admin', 'teacher', 'trader'})
+def ecc_catalog():
+    return jsonify({
+        'source': 'rmrodriguezgit/ECC',
+        'counts': {'skills': 271, 'agents': 67, 'commands': 92, 'rulesets': 21},
+        'components': [
+            {key: item[key] for key in ('id', 'title', 'route', 'agent', 'summary', 'scope')}
+            for item in ECC_COMPONENTS
+        ],
+        'workflows': [
+            {key: item[key] for key in ('id', 'title', 'agent', 'category', 'summary')}
+            for item in ECC_WORKFLOWS
+        ],
+    })
+
+
+@app.post('/v1/ecc/run')
+@rate_limit(settings.rate_limit_per_minute)
+@require_auth({'admin', 'teacher', 'trader'})
+def ecc_run():
+    try:
+        data = request.get_json(force=True)
+        workflow = ecc_workflow_by_id(data.get('workflow_id'))
+        if not workflow:
+            return jsonify({'error': 'workflow_not_found'}), 404
+        component = ecc_component_by_id(data.get('component_id') or 'quantlabs')
+        if not component:
+            return jsonify({'error': 'component_not_found'}), 404
+        target = (data.get('target') or '').strip()
+        context = (data.get('context') or '').strip()
+        session_id = data.get('session_id') or str(uuid.uuid4())
+        project_id = (data.get('project_id') or projects.default_id()).strip()
+        project = projects.get(request.identity['user_id'], project_id)
+        project_id = project['id']
+        requested_agent = data.get('agent')
+        agent = ecc_agent_for(workflow, component, requested_agent)
+        prompt = build_ecc_prompt(workflow, component, target, context)
+        state = sessions.load(session_id, request.identity['user_id'])
+        if not state.metadata.get('title') or str(state.metadata.get('title')).lower() in {'nueva conversación', 'nueva conversacion'}:
+            state.metadata['title'] = f"ECC · {component['title']} · {workflow['title']}"
+            state.metadata['ecc_component'] = component['id']
+            state.metadata['ecc_workflow'] = workflow['id']
+            sessions.save(state, request.identity['user_id'])
+        elif state.metadata.get('ecc_component') != component['id']:
+            state.metadata['ecc_component'] = component['id']
+            state.metadata['ecc_workflow'] = workflow['id']
+            sessions.save(state, request.identity['user_id'])
+        result = engine.chat(
+            session_id,
+            prompt,
+            agent,
+            request.identity['user_id'],
+            request.identity.get('role'),
+            display_prompt=f"ECC {component['title']} · {workflow['title']}: {target or component['title']}",
+            user_message_metadata={
+                'ecc_workflow': workflow['id'],
+                'ecc_component': component['id'],
+                'ecc_target': target,
+                'ecc_isolated': True,
+            },
+        )
+        clean_response, sanitized = sanitize_ecc_response(result.get('response', ''), component['id'])
+        if sanitized:
+            result['response'] = clean_response
+            state = sessions.load(session_id, request.identity['user_id'])
+            for message in reversed(state.messages):
+                if message.role == Role.assistant:
+                    message.content = clean_response
+                    message.metadata['ecc_guardrail_sanitized'] = True
+                    break
+            state.metadata['ecc_guardrail_sanitized'] = True
+            sessions.save(state, request.identity['user_id'])
+        result.setdefault('metadata', {})['active_model'] = active_llm_model()
+        result['metadata']['project_id'] = project_id
+        result['metadata']['project_name'] = project.get('name')
+        result['metadata']['effective_agent'] = agent
+        result['metadata']['ecc_workflow'] = workflow['id']
+        result['metadata']['ecc_title'] = workflow['title']
+        result['metadata']['ecc_component'] = component['id']
+        result['metadata']['ecc_component_title'] = component['title']
+        result['metadata']['ecc_isolated'] = True
+        result['metadata']['ecc_guardrail_sanitized'] = sanitized
+        result['session_id'] = session_id
+        remember_exchange(request.identity['user_id'], session_id, agent, prompt, clean_response, project_id)
+        return jsonify({
+            'component': {key: component[key] for key in ('id', 'title', 'route', 'agent', 'summary')},
+            'workflow': {key: workflow[key] for key in ('id', 'title', 'agent', 'category', 'summary')},
+            'result': result,
+        })
+    except PermissionError as exc:
+        return jsonify({'error': str(exc)}), 403
+    except Exception as exc:
+        return jsonify({'error': 'ecc_run_failed', 'detail': str(exc)}), 500
+
+
 @app.get('/v1/memory')
 @require_auth({'admin', 'teacher', 'trader'})
 def memory():
@@ -841,6 +1229,49 @@ def rename_conversation(session_id):
 @app.delete('/v1/conversations/<session_id>')
 @require_auth({'admin', 'teacher', 'trader'})
 def delete_conversation(session_id):
+    if not sessions.delete(request.identity['user_id'], session_id):
+        return jsonify({'error': 'no encontrado'}), 404
+    return jsonify({'ok': True})
+
+
+@app.get('/v1/escola/memory')
+@require_auth({'admin', 'teacher', 'trader'})
+def escola_memory():
+    state = sessions.load(request.args.get('session_id', 'default'), request.identity['user_id'])
+    state.metadata['conversation_scope'] = 'escola'
+    sessions.save(state, request.identity['user_id'])
+    return jsonify(state.model_dump())
+
+
+@app.get('/v1/escola/conversations')
+@require_auth({'admin', 'teacher', 'trader'})
+def list_escola_conversations():
+    return jsonify({'conversations': sessions.list(request.identity['user_id'], scope='escola')})
+
+
+@app.post('/v1/escola/conversations')
+@require_auth({'admin', 'teacher', 'trader'})
+def create_escola_conversation():
+    data = request.get_json(silent=True) or {}
+    state = sessions.create(request.identity['user_id'], data.get('title') or 'Nueva conversación ESCOLA', scope='escola')
+    return jsonify({'conversation': {'id': state.session_id, 'title': state.metadata['title'], 'messages': 0}}), 201
+
+
+@app.patch('/v1/escola/conversations/<session_id>')
+@require_auth({'admin', 'teacher', 'trader'})
+def rename_escola_conversation(session_id):
+    data = request.get_json(silent=True) or {}
+    state = sessions.rename(request.identity['user_id'], session_id, data.get('title') or '')
+    if not state:
+        return jsonify({'error': 'no encontrado'}), 404
+    state.metadata['conversation_scope'] = 'escola'
+    sessions.save(state, request.identity['user_id'])
+    return jsonify({'conversation': {'id': state.session_id, 'title': state.metadata['title']}})
+
+
+@app.delete('/v1/escola/conversations/<session_id>')
+@require_auth({'admin', 'teacher', 'trader'})
+def delete_escola_conversation(session_id):
     if not sessions.delete(request.identity['user_id'], session_id):
         return jsonify({'error': 'no encontrado'}), 404
     return jsonify({'ok': True})
@@ -1071,14 +1502,78 @@ def escola_ingest():
 @require_auth({'admin', 'teacher', 'trader'})
 def escola_query():
     data = request.get_json(force=True)
+    question = data.get("question") or data.get("query") or ""
+    session_id = data.get("session_id") or request.args.get("session_id") or "default"
     try:
         result = tools.execute(
             "escola",
             role=request.identity.get("role"),
             user_id=request.identity["user_id"],
             action="query",
-            question=data.get("question") or data.get("query") or "",
+            question=question,
             top_k=data.get("top_k") or 6,
+        ).model_dump()
+        state = sessions.load(session_id, request.identity["user_id"])
+        state.metadata["conversation_scope"] = "escola"
+        output = result.get("output") or result
+        answer = output.get("answer") or {}
+        state.messages.append(Message(role=Role.user, content=question, metadata={"agent": "ESCOLA"}))
+        state.messages.append(Message(
+            role=Role.assistant,
+            content=answer.get("response") or output.get("copy_ready") or "",
+            metadata={
+                "agent": "ESCOLA",
+                "summary": answer.get("summary"),
+                "confidence": answer.get("confidence"),
+                "pending": answer.get("pending") or [],
+                "source": answer.get("source") or output.get("source"),
+                "copy_ready": output.get("copy_ready"),
+                "evidence": output.get("evidence") or [],
+                "formatted_json": output.get("formatted_json"),
+            },
+        ))
+        sessions.maybe_title_from_first_prompt(state, question)
+        sessions.save(state, request.identity["user_id"])
+        result["session_id"] = state.session_id
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except PermissionError as exc:
+        return jsonify({"error": str(exc)}), 403
+    return jsonify(result)
+
+
+@app.post('/v1/escola/rag/search')
+@require_auth({'admin', 'teacher', 'trader'})
+def escola_rag_search():
+    data = request.get_json(force=True)
+    question = data.get("question") or data.get("query") or ""
+    try:
+        result = tools.execute(
+            "escola",
+            role=request.identity.get("role"),
+            user_id=request.identity["user_id"],
+            action="rag_search",
+            question=question,
+            top_k=data.get("top_k") or 8,
+        ).model_dump()
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except PermissionError as exc:
+        return jsonify({"error": str(exc)}), 403
+    return jsonify(result)
+
+
+@app.post('/v1/escola/rag/index')
+@require_auth({'admin'})
+def escola_rag_index():
+    data = request.get_json(silent=True) or {}
+    try:
+        result = tools.execute(
+            "escola",
+            role=request.identity.get("role"),
+            user_id=request.identity["user_id"],
+            action="chroma_index",
+            force=bool(data.get("force")),
         ).model_dump()
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
@@ -1159,6 +1654,28 @@ def delete_file(file_id):
 @app.get('/v1/metrics')
 def metrics():
     return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
+
+
+@app.get('/v1/research/health')
+@require_auth({'admin', 'teacher', 'trader'})
+def research_health():
+    base_url = os.environ.get("OPEN_NOTEBOOK_API_URL", "http://open_notebook:5055").rstrip("/")
+    started = perf_counter()
+    payload = {
+        "service": "open_notebook",
+        "base_url": base_url,
+        "ok": False,
+    }
+    try:
+        req = urllib_request.Request(f"{base_url}/health", headers={"User-Agent": "quantlabs-health/1.0"})
+        with urllib_request.urlopen(req, timeout=5) as response:
+            status_code = response.getcode()
+        payload.update({"ok": 200 <= status_code < 300, "status_code": status_code})
+    except Exception as exc:
+        payload.update({"error": str(exc)})
+    payload["latency_ms"] = round((perf_counter() - started) * 1000)
+    status = 200 if payload["ok"] else 503
+    return jsonify(payload), status
 
 
 @app.get('/healthz')

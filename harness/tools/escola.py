@@ -19,6 +19,7 @@ class EscolaTool(BaseTool):
         top_k: int = 6,
         path: str | None = None,
         name: str | None = None,
+        force: bool = False,
         **_,
     ):
         if role not in {"admin", "teacher", "trader"}:
@@ -47,4 +48,10 @@ class EscolaTool(BaseTool):
             return supervisor.ingest_upload(user_id=user_id, file_id=file_id, tags=tags or [])
         if action == "query":
             return supervisor.query(question or "", top_k=top_k)
+        if action == "rag_search":
+            return supervisor.rag_search(question or "", top_k=top_k)
+        if action == "chroma_index":
+            if role != "admin":
+                raise PermissionError("escola chroma index requires admin role")
+            return supervisor.ensure_chroma_index(force=bool(force))
         raise ValueError("unsupported escola action")

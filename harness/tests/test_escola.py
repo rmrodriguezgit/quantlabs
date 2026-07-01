@@ -42,9 +42,15 @@ def test_escola_ingests_upload_and_returns_copy_ready_answer(tmp_path, monkeypat
 
 def test_escola_humanizes_json_fragments_in_copy_ready(tmp_path, monkeypatch):
     from config import settings
+    import escola.supervisor as supervisor_module
 
     monkeypatch.setattr(settings, "upload_root", str(tmp_path / "uploads"))
     monkeypatch.setattr(settings, "artifact_root", str(tmp_path / "artifacts"))
+    monkeypatch.setattr(
+        supervisor_module.requests,
+        "post",
+        lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("LLM disabled in unit test")),
+    )
     meta = _upload_text(
         "admin-user",
         "base.json",
@@ -210,6 +216,149 @@ def test_escola_database_manager_answers_subjects_and_content(tmp_path, monkeypa
     content = supervisor.query("Dame el contenido de LARRDS")
     assert "Comprender la realidad social" in content["answer"]["response"]
     assert "1.1: Marco conceptual" in content["answer"]["response"]
+
+
+def test_escola_uses_local_llm_for_curricular_integration(tmp_path, monkeypatch):
+    from config import settings
+    import escola.supervisor as supervisor_module
+
+    monkeypatch.setattr(settings, "artifact_root", str(tmp_path / "artifacts"))
+    db_file = tmp_path / "bd.json"
+    db_file.write_text(
+        """
+        {
+          "programas": [{
+            "_id": "actuaria",
+            "programa": "Licenciatura en Actuaría",
+            "semestres": [{
+              "semestre": 1,
+              "materias": [
+                {"clave": "LAR105", "nombre": "Prácticas Preliminares de la Profesión", "creditos": 5},
+                {"clave": "LARRDS", "nombre": "Radiografía Social", "creditos": 3}
+              ]
+            }]
+          }],
+          "materias": [{
+            "programa_id": "actuaria",
+            "clave": "LAR105",
+            "nombre": "Prácticas Preliminares de la Profesión",
+            "semestre": 1,
+            "fines_aprendizaje": "Preparar un proyecto integrador mediante auditorías administrativas.",
+            "unidades": [{"numero_romano": "I", "nombre": "SIMULACIÓN DE NEGOCIOS", "temas": [{"numero": "1.1", "nombre": "Simuladores de negocios"}]}]
+          }, {
+            "programa_id": "actuaria",
+            "clave": "LARRDS",
+            "nombre": "Radiografía Social",
+            "semestre": 1,
+            "fines_aprendizaje": "Comprender la realidad social."
+          }],
+          "optativas": []
+        }
+        """,
+        encoding="utf-8",
+    )
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"choices": [{"message": {"content": "Análisis curricular integrado de LAR105 con matriz."}}]}
+
+    calls = []
+
+    def fake_post(url, json, timeout):
+        calls.append({"url": url, "json": json, "timeout": timeout})
+        return FakeResponse()
+
+    monkeypatch.setattr(supervisor_module.requests, "post", fake_post)
+
+    supervisor = EscolaSupervisor(tmp_path / "artifacts")
+    supervisor.database.import_file(db_file, name="facultad")
+    result = supervisor.query("LAR105 cómo lo integro con temas y subtemas del semestre")
+
+    assert result["answer"]["source"] == "database_llm_analysis"
+    assert "Análisis curricular integrado" in result["answer"]["response"]
+    assert "Materia relacionada | Tema | Subtema" in result["answer"]["response"]
+    assert calls
+    assert "Borrador analitico" in calls[0]["json"]["messages"][1]["content"]
+    assert "Prompt base: integracion curricular" in calls[0]["json"]["messages"][0]["content"]
+
+
+def test_escola_curricular_analysis_continues_from_last_response(tmp_path, monkeypatch):
+    from config import settings
+    import escola.supervisor as supervisor_module
+
+    monkeypatch.setattr(settings, "artifact_root", str(tmp_path / "artifacts"))
+    monkeypatch.setattr(supervisor_module, "PAGE_CHAR_LIMIT", 900)
+    monkeypatch.setattr(
+        supervisor_module.requests,
+        "post",
+        lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("LLM disabled in unit test")),
+    )
+    db_file = tmp_path / "bd.json"
+    db_file.write_text(
+        """
+        {
+          "programas": [{
+            "_id": "actuaria",
+            "programa": "Licenciatura en Actuaría",
+            "semestres": [{
+              "semestre": 1,
+              "materias": [
+                {"clave": "LAR105", "nombre": "Prácticas Preliminares de la Profesión", "creditos": 5},
+                {"clave": "LARRDS", "nombre": "Radiografía Social", "creditos": 3},
+                {"clave": "LARTHC", "nombre": "Taller de Habilidades Comunicativas", "creditos": 5}
+              ]
+            }]
+          }],
+          "materias": [{
+            "programa_id": "actuaria",
+            "clave": "LAR105",
+            "nombre": "Prácticas Preliminares de la Profesión",
+            "semestre": 1,
+            "fines_aprendizaje": "Preparar un proyecto integrador mediante auditorías administrativas.",
+            "unidades": [{"numero_romano": "I", "nombre": "SIMULACIÓN DE NEGOCIOS", "temas": [{"numero": "1.1", "nombre": "Simuladores de negocios"}]}]
+          }, {
+            "programa_id": "actuaria",
+            "clave": "LARRDS",
+            "nombre": "Radiografía Social",
+            "semestre": 1,
+            "fines_aprendizaje": "Comprender la realidad social.",
+            "unidades": [{"numero_romano": "I", "nombre": "INDIVIDUO Y SOCIEDAD", "temas": [
+              {"numero": "1.1", "nombre": "Realidad social", "subtemas": [{"numero": "1.1.1", "nombre": "Contexto"}]},
+              {"numero": "1.2", "nombre": "Investigación social", "subtemas": [{"numero": "1.2.1", "nombre": "Observación"}]}
+            ]}]
+          }, {
+            "programa_id": "actuaria",
+            "clave": "LARTHC",
+            "nombre": "Taller de Habilidades Comunicativas",
+            "semestre": 1,
+            "fines_aprendizaje": "Aplicar normas ortográficas y coherencia textual.",
+            "unidades": [{"numero_romano": "I", "nombre": "COMUNICACIÓN", "temas": [
+              {"numero": "1.1", "nombre": "Texto académico", "subtemas": [{"numero": "1.1.1", "nombre": "Coherencia"}]},
+              {"numero": "1.2", "nombre": "Argumentación", "subtemas": [{"numero": "1.2.1", "nombre": "Evidencia"}]}
+            ]}]
+          }],
+          "optativas": []
+        }
+        """,
+        encoding="utf-8",
+    )
+
+    supervisor = EscolaSupervisor(tmp_path / "artifacts")
+    supervisor.database.import_file(db_file, name="facultad")
+    result = supervisor.query("Busca LAR-105 e integra temas y subtemas del semestre")
+
+    assert result["answer"]["source"] == "database_analysis_paged"
+    assert "Continuación disponible" in result["answer"]["response"]
+
+    continuation = supervisor.query("continuar")
+
+    assert continuation["answer"]["source"] == "continuation"
+    assert continuation["answer"]["response"]
+    assert "respuesta anterior" in continuation["answer"]["summary"]
+    assert "Materia relacionada | Tema | Subtema" in continuation["answer"]["response"]
 
 
 def test_escola_tool_requires_admin_for_ingest(tmp_path, monkeypatch):
