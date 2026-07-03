@@ -1,0 +1,477 @@
+:root {
+  --casa-surface: rgba(255,255,255,.76);
+  --casa-surface-strong: rgba(255,255,255,.92);
+  --casa-border: rgba(24,31,56,.12);
+  --casa-shadow: 0 24px 70px rgba(20,35,70,.14);
+  --casa-ink: #172033;
+  --casa-muted: #667085;
+  --casa-blue: #2f7df6;
+  --casa-green: #22a06b;
+  --casa-red: #d92d20;
+}
+
+body.casa-harness-page {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--casa-ink);
+  background:
+    linear-gradient(135deg, rgba(240,246,255,.96), rgba(248,250,252,.98) 46%, rgba(235,248,245,.9));
+}
+
+.casa-shell {
+  min-height: 100vh;
+}
+
+.casa-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px clamp(16px, 3vw, 34px);
+  border-bottom: 1px solid var(--casa-border);
+  background: rgba(255,255,255,.78);
+  backdrop-filter: blur(20px);
+}
+
+.casa-brand,
+.casa-link-pill,
+.casa-app-tile,
+.casa-modal-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.casa-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.casa-brand img {
+  width: 38px;
+  height: 38px;
+}
+
+.casa-brand strong,
+.casa-brand small {
+  display: block;
+}
+
+.casa-brand strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.casa-brand small {
+  color: var(--casa-muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.casa-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.casa-harness-page .response-status {
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--casa-surface-strong);
+  border: 1px solid var(--casa-border);
+  box-shadow: none;
+}
+
+.casa-harness-page .response-status small {
+  display: none;
+}
+
+.casa-link-pill,
+.casa-menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--casa-border);
+  background: var(--casa-surface-strong);
+  box-shadow: 0 10px 22px rgba(20,35,70,.08);
+}
+
+.casa-link-pill {
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.casa-menu-button {
+  width: 42px;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.casa-menu-button span {
+  width: 18px;
+  height: 2px;
+  border-radius: 99px;
+  background: var(--casa-ink);
+}
+
+.casa-workspace {
+  width: min(1540px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 22px 0 34px;
+}
+
+.casa-command-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.casa-app-tile {
+  display: grid;
+  gap: 7px;
+  min-height: 104px;
+  padding: 17px;
+  border: 1px solid var(--casa-border);
+  border-radius: 8px;
+  background: var(--casa-surface);
+  box-shadow: 0 16px 46px rgba(20,35,70,.1);
+  backdrop-filter: blur(18px);
+}
+
+.casa-app-tile.primary {
+  background: linear-gradient(135deg, rgba(47,125,246,.95), rgba(34,160,107,.9));
+  color: #fff;
+}
+
+.casa-app-tile span {
+  width: fit-content;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(23,32,51,.08);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.casa-app-tile.primary span {
+  background: rgba(255,255,255,.2);
+}
+
+.casa-app-tile strong {
+  align-self: end;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.casa-harness-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.casa-left-panel,
+.casa-chat-card {
+  border: 1px solid var(--casa-border);
+  border-radius: 8px;
+  background: var(--casa-surface);
+  box-shadow: var(--casa-shadow);
+  backdrop-filter: blur(20px);
+}
+
+.casa-left-panel {
+  position: sticky;
+  top: 84px;
+  display: grid;
+  gap: 14px;
+  max-height: calc(100vh - 104px);
+  overflow: auto;
+  padding: 14px;
+}
+
+.casa-new-chat,
+.casa-side-action {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--casa-border);
+  cursor: pointer;
+  text-align: left;
+  font-weight: 700;
+}
+
+.casa-new-chat {
+  color: #fff;
+  background: var(--casa-blue);
+  text-align: center;
+}
+
+.casa-side-action {
+  padding: 0 12px;
+  background: rgba(255,255,255,.64);
+  color: var(--casa-ink);
+}
+
+.casa-panel-block {
+  display: grid;
+  gap: 8px;
+}
+
+.casa-chat-history {
+  min-height: 220px;
+}
+
+.casa-harness-page .section-label,
+.casa-harness-page .eyebrow {
+  color: var(--casa-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.casa-harness-page .chat-search {
+  min-height: 38px;
+  border-radius: 8px;
+}
+
+.casa-harness-page .chat-list {
+  max-height: none;
+}
+
+.casa-theme-slot {
+  padding-top: 6px;
+}
+
+.casa-chat-card {
+  min-height: calc(100vh - 124px);
+  padding: clamp(16px, 2vw, 24px);
+}
+
+.casa-harness-page .card-head,
+.casa-harness-page .command-center,
+.casa-harness-page .diagnostic-panel,
+.casa-telemetry-strip {
+  border-radius: 8px;
+}
+
+.casa-harness-page .card-head {
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.casa-harness-page .chat-title-block h3 {
+  font-size: clamp(22px, 3vw, 34px);
+  letter-spacing: 0;
+}
+
+.casa-harness-page .chat-controls {
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.casa-command-center {
+  background: rgba(255,255,255,.68);
+  border: 1px solid var(--casa-border);
+}
+
+.casa-harness-page .quick-actions button,
+.casa-harness-page select,
+.casa-harness-page input,
+.casa-harness-page #chatForm button {
+  border-radius: 8px;
+}
+
+.casa-telemetry-strip {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.casa-harness-page .messages {
+  min-height: 430px;
+  max-height: calc(100vh - 470px);
+}
+
+.casa-harness-page #chatForm {
+  border-radius: 8px;
+  background: rgba(255,255,255,.86);
+}
+
+.casa-nav-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+}
+
+.casa-nav-modal.open {
+  display: block;
+}
+
+.casa-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15,23,42,.42);
+  backdrop-filter: blur(10px);
+}
+
+.casa-modal-panel {
+  position: relative;
+  width: min(980px, calc(100% - 32px));
+  max-height: calc(100vh - 56px);
+  overflow: auto;
+  margin: 28px auto;
+  padding: 22px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 30px 90px rgba(15,23,42,.25);
+}
+
+.casa-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.casa-modal-head h2 {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 42px);
+  letter-spacing: 0;
+}
+
+.casa-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.casa-modal-link {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-areas:
+    "icon title"
+    "icon hint";
+  column-gap: 12px;
+  align-items: center;
+  min-height: 78px;
+  padding: 14px;
+  border: 1px solid var(--casa-border);
+  border-radius: 8px;
+  background: rgba(248,250,252,.9);
+}
+
+.casa-modal-link:hover,
+.casa-modal-link.active {
+  border-color: rgba(47,125,246,.55);
+  background: rgba(239,246,255,.96);
+}
+
+.casa-modal-link span {
+  grid-area: icon;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--casa-blue);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.casa-modal-link strong {
+  grid-area: title;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.casa-modal-link small {
+  grid-area: hint;
+  min-width: 0;
+  color: var(--casa-muted);
+  font-size: 12px;
+}
+
+.casa-modal-link.danger span {
+  background: var(--casa-red);
+}
+
+@media (max-width: 1080px) {
+  .casa-command-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .casa-harness-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .casa-left-panel {
+    position: static;
+    max-height: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .casa-chat-history {
+    grid-column: 1 / -1;
+  }
+
+  .casa-modal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .casa-topbar,
+  .casa-top-actions,
+  .casa-harness-page .card-head {
+    align-items: stretch;
+  }
+
+  .casa-topbar,
+  .casa-harness-page .card-head {
+    flex-direction: column;
+  }
+
+  .casa-top-actions {
+    flex-wrap: wrap;
+  }
+
+  .casa-harness-page .response-status,
+  .casa-top-actions .session-pill {
+    flex: 1 1 160px;
+  }
+
+  .casa-command-row,
+  .casa-left-panel,
+  .casa-modal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .casa-workspace {
+    width: min(100% - 20px, 1540px);
+    padding-top: 12px;
+  }
+
+  .casa-modal-panel {
+    width: calc(100% - 20px);
+    margin: 10px auto;
+    max-height: calc(100vh - 20px);
+    padding: 16px;
+  }
+}

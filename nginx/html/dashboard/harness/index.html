@@ -3,14 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Agent Harness</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="../css/style.css?v=20260614-template">
-  <link rel="stylesheet" href="./css/harness.css?v=20260602-harness-reeng-1">
+  <link rel="stylesheet" href="./css/harness.css?v=20260622-command-center">
+  <link rel="stylesheet" href="/dashboard/css/quantlabs-vue-shell.css?v=20260614-vue-shell">
+  <link rel="stylesheet" href="/dashboard/css/model-chat-workbench.css?v=20260615-sidepanel-width-force">
+  <link rel="stylesheet" href="/css/casaos-quantlabs-20260625-v3.css">
 </head>
-<body>
+<body class="ql-harness-template ql-workbench-ready ql-shell-v2 ql-wb-harness">
   <div class="app-shell">
     <aside class="sidebar">
       <a href="/" class="brand-block">
@@ -22,25 +28,40 @@
       </a>
 
       <nav class="primary-nav">
-        <button id="newConversation" class="nav-item active"><span class="nav-icon">＋</span>Nuevo chat</button>
-        <button id="searchNav" class="nav-item" type="button"><span class="nav-icon">⌕</span>Buscar</button>
-        <button id="pluginsNav" class="nav-item" type="button"><span class="nav-icon">◫</span>Complementos</button>
-        <button id="automationsNav" class="nav-item" type="button"><span class="nav-icon">◌</span>Automatizaciones</button>
-        <button id="artifactsNav" class="nav-item" type="button"><span class="nav-icon">◇</span>Artefactos</button>
-        <button id="projectNav" class="nav-item" type="button"><span class="nav-icon">▣</span>Proyecto</button>
+        <button id="newConversation" class="nav-item active"><span class="nav-icon">NEW</span>Nuevo chat</button>
+        <button id="searchNav" class="nav-item" type="button"><span class="nav-icon">SR</span>Buscar</button>
+        <button id="pluginsNav" class="nav-item" type="button"><span class="nav-icon">PLG</span>Complementos</button>
+        <button id="automationsNav" class="nav-item" type="button"><span class="nav-icon">AUTO</span>Automatizaciones</button>
+        <button id="artifactsNav" class="nav-item" type="button"><span class="nav-icon">ART</span>Artefactos</button>
+        <button id="projectNav" class="nav-item" type="button"><span class="nav-icon">PRJ</span>Proyecto</button>
       </nav>
 
       <section class="chat-list-wrap">
-        <div class="section-label">Chats</div>
-        <input id="chatSearch" class="chat-search" placeholder="Buscar chats…" hidden>
+        <div class="chat-list-head">
+          <div class="section-label">Chats</div>
+          <input id="chatSearch" class="chat-search" placeholder="Buscar chats...">
+        </div>
         <div id="chatList" class="chat-list"></div>
       </section>
 
       <div class="sidebar-footer">
         <div id="themeSlot"></div>
-        <a href="/dashboard/" class="footer-item"><span class="nav-icon">⬡</span>Dashboard</a>
-        <a href="/dashboard/polymarket/" class="footer-item"><span class="nav-icon">▰</span>Polymarket</a>
-        <a href="/auth/me" class="footer-item"><span class="nav-icon">⚙️</span>Configuración</a>
+        <div class="section-label platform-label">Plataforma</div>
+        <a href="/dashboard/" class="footer-item"><span class="nav-icon">DB</span>Dashboard</a>
+        <a href="/dashboard/polymarket/" class="footer-item"><span class="nav-icon">PM</span>Polymarket</a>
+        <a href="/dashboard/validation/" class="footer-item"><span class="nav-icon">VA</span>Validation</a>
+        <a href="/dashboard/ocean/" class="footer-item"><span class="nav-icon">OC</span>OCEAN</a>
+        <a href="/dashboard/documents/" class="footer-item"><span class="nav-icon">DC</span>Documents</a>
+        <a href="/dashboard/escola/" class="footer-item"><span class="nav-icon">ES</span>ESCOLA</a>
+        <a href="/dashboard/ecc/" class="footer-item"><span class="nav-icon">ECC</span>ECC</a>
+        <a href="/dashboard/api/" class="footer-item"><span class="nav-icon">API</span>API QuantLab</a>
+        <a href="/llm/" class="footer-item"><span class="nav-icon">LLM</span>LLM Local</a>
+        <a href="/dashboard/bitaxe/" class="footer-item"><span class="nav-icon">BX</span>BitAxe Miner</a>
+        <a href="/jupyter/" class="footer-item" target="_blank" rel="noopener"><span class="nav-icon">JP</span>Jupyter Diario</a>
+        <a href="/jupyter-gpu/" class="footer-item" target="_blank" rel="noopener"><span class="nav-icon">GPU</span>Jupyter GPU</a>
+        <div class="section-label platform-label">Cuenta</div>
+        <a href="/auth/me" class="footer-item"><span class="nav-icon">ME</span>Mi cuenta</a>
+        <a href="/logout" class="footer-item danger"><span class="nav-icon">OUT</span>Cerrar sesión</a>
       </div>
     </aside>
 
@@ -64,21 +85,33 @@
             <div class="chat-title-block">
               <h3 id="activeConversationTitle">Cargando…</h3>
             </div>
-            <div class="chat-controls">
+          <div class="chat-controls">
+              <label class="mode-select-label">
+                <span>Modo</span>
+                <select id="workMode"></select>
+              </label>
               <select id="agent">
-                <option value="finance">📈 Finance</option>
-                <option value="polymrkt">◇ Polymrkt</option>
-                <option value="file_analyst">▤ File Analyst</option>
+                <option value="finance">FN Finance</option>
+                <option value="polymrkt">PM Polymrkt</option>
+                <option value="file_analyst">FA File Analyst</option>
                 <option value="dexter">DX Dexter Research</option>
-                <option value="codex4u">⌘ Codex4U Ubuntu/Docker</option>
-                <option value="coding">⌘ Coding</option>
-                <option value="planner">🧭 Planner</option>
-                <option value="research">🔎 Research</option>
-                <option value="validation">✓ Validation</option>
-                <option value="execution">⚙ Execution</option>
+                <option value="codex4u">C4 Codex4U Ubuntu/Docker</option>
+                <option value="coding">CD Coding</option>
+                <option value="planner">PL Planner</option>
+                <option value="research">RS Research</option>
+                <option value="validation">VA Validation</option>
+                <option value="execution">EX Execution</option>
               </select>
             </div>
           </div>
+          <section class="command-center" aria-label="Acciones rapidas de Harness">
+            <div class="command-copy">
+              <strong>¿Qué quieres lograr?</strong>
+              <span id="modeHint">Elige un modo y Harness preparará el agente adecuado.</span>
+            </div>
+            <div id="quickActions" class="quick-actions"></div>
+            <a class="guide-link" href="./HARNESS_ECC_GUIDE.md" target="_blank" rel="noopener">Guía Harness + ECC</a>
+          </section>
           <div id="tokenUsage" class="token-usage">prompt 0 · respuesta 0 · sesión 0</div>
           <div id="contextStats" class="context-stats compact" hidden></div>
           <div id="diagnosticPanel" class="diagnostic-panel">
@@ -136,6 +169,9 @@
     })();
   </script>
   <script src="../js/session.js?v=20260517-user"></script>
-  <script src="./js/harness.js?v=20260602-harness-reeng-1"></script>
+  <script src="./js/harness.js?v=20260630-rag-ingestion"></script>
+<script src="/dashboard/js/platform-menu.js?v=20260625-casaos-menu"></script>
+<script src="/dashboard/js/model-chat-workbench.js?v=20260615-sidepanel-width-force"></script>
+  <script src="/dashboard/harness/loops-entry.js?v=20260629-menu-entry"></script>
 </body>
 </html>

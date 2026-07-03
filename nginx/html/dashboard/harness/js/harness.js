@@ -6,6 +6,7 @@ const el={
   attachBtn:document.getElementById('attachBtn'), fileInput:document.getElementById('fileInput'), chatForm:document.getElementById('chatForm'),
   promptInput:document.getElementById('prompt'), messages:document.getElementById('messages'), chatList:document.getElementById('chatList'),
   stopRunBtn:document.getElementById('stopRunBtn'), runBtn:document.getElementById('runBtn'),
+  workMode:document.getElementById('workMode'), quickActions:document.getElementById('quickActions'), modeHint:document.getElementById('modeHint'),
   newConversation:document.getElementById('newConversation'), activeConversationTitle:document.getElementById('activeConversationTitle'), attachmentPreview:document.getElementById('attachmentPreview'),
   responseStatus:document.getElementById('responseStatus'), tokenUsage:document.getElementById('tokenUsage'), diagnosticPanel:document.getElementById('diagnosticPanel'),
   searchNav:document.getElementById('searchNav'), pluginsNav:document.getElementById('pluginsNav'), automationsNav:document.getElementById('automationsNav'), artifactsNav:document.getElementById('artifactsNav'), projectNav:document.getElementById('projectNav'),
@@ -13,20 +14,80 @@ const el={
   modelStatusPill:document.getElementById('modelStatusPill'), openAttachmentPreview:document.getElementById('openAttachmentPreview'), attachmentModal:document.getElementById('attachmentModal')
 };
 const AGENTS={
-  planner:{icon:'🧭',label:'Planner',className:'agent-planner'},
-  coding:{icon:'⌘',label:'Coding',className:'agent-coding'},
-  finance:{icon:'📈',label:'Finance',className:'agent-finance'},
-  polymrkt:{icon:'◇',label:'Polymrkt',className:'agent-polymrkt'},
+  planner:{icon:'PL',label:'Planner',className:'agent-planner'},
+  coding:{icon:'CD',label:'Coding',className:'agent-coding'},
+  file_analyst:{icon:'FA',label:'File Analyst',className:'agent-research'},
+  finance:{icon:'FN',label:'Finance',className:'agent-finance'},
+  polymrkt:{icon:'PM',label:'Polymrkt',className:'agent-polymrkt'},
   dexter:{icon:'DX',label:'Dexter Research',className:'agent-dexter'},
-  codex4u:{icon:'⌘',label:'Codex4U',className:'agent-coding'},
-  research:{icon:'🔎',label:'Research',className:'agent-research'},
-  validation:{icon:'✓',label:'Validation',className:'agent-validation'},
-  execution:{icon:'⚙',label:'Execution',className:'agent-execution'},
+  codex4u:{icon:'C4',label:'Codex4U',className:'agent-coding'},
+  research:{icon:'RS',label:'Research',className:'agent-research'},
+  validation:{icon:'VA',label:'Validation',className:'agent-validation'},
+  execution:{icon:'EX',label:'Execution',className:'agent-execution'},
   buho:{icon:'BH',label:'BUHO Legal',className:'agent-validation'}
 };
-const DEFAULT_AGENT_ORDER=['finance','polymrkt','dexter','buho','codex4u','coding','planner','research','validation','execution'];
+const DEFAULT_AGENT_ORDER=['planner','finance','polymrkt','dexter','file_analyst','buho','codex4u','coding','research','validation','execution'];
+const WORK_MODES=[
+  {id:'general',label:'Plan general',agent:'planner',hint:'Convierte una idea ambigua en plan, riesgos, dependencias y siguiente paso.',placeholder:'Describe el objetivo. Ej. quiero reorganizar ESCOLA con OCEAN y ECC.',template:'Actua como arquitecto de sistemas de QuantLabs. Convierte la solicitud en diagnostico, riesgos, plan por prioridad, verificacion y siguiente paso unico.',actions:[
+    ['Plan de arquitectura','Diseña una arquitectura para que Harness sea el centro operativo y coordine los componentes de QuantLabs.'],
+    ['Priorizar pendientes','Ordena estos pendientes por impacto, riesgo y dependencias.'],
+    ['Decidir siguiente paso','Dame el siguiente paso unico, con criterio de exito y evidencia esperada.']
+  ]},
+  {id:'ecc',label:'ECC / workflow',agent:'planner',hint:'Usa ECC para convertir una tarea en workflow reutilizable con memoria, evidencia y handoffs.',placeholder:'Ej. usa ECC para auditar ESCOLA y proponer un flujo con OCEAN.',template:'Usa el enfoque ECC: workflow, agente recomendado, contexto requerido, herramientas, memoria, handoffs, verificaciones y evidencia. Separa hallazgos de inferencias.',actions:[
+    ['Workflow para ESCOLA','Crea un workflow ECC para integrar una materia de ESCOLA con OCEAN y generar matriz curricular.'],
+    ['Auditar Harness','Aplica ECC harness-optimizer para simplificar la interfaz y mejorar continuidad de chats.'],
+    ['Verificación ECC','Aplica verification-loop a esta mejora y dime que evidencia falta.']
+  ]},
+  {id:'academic',label:'ESCOLA / OCEAN',agent:'planner',hint:'Analisis curricular y pedagogico sin mezclar evidencia financiera o Polymarket.',placeholder:'Ej. analiza LAR105 e integralas con las materias del semestre 1.',template:'Trabaja solo en el dominio academico ESCOLA/OCEAN. No uses evidencia de trading, Polymarket, Kelly, BTC ni NO TRADE. Separa informacion documental de inferencia pedagogica.',actions:[
+    ['Plan curricular','Analiza una materia por clave, identifica semestre y relaciona temas/subtemas con las demas materias.'],
+    ['Matriz integradora','Genera matriz: materia relacionada, tema, subtema, relacion, actividad, evidencia y competencia.'],
+    ['Prompt generico','Mejora este prompt para que funcione con cualquier materia, programa y semestre.']
+  ]},
+  {id:'legal',label:'BUHO Legal',agent:'buho',hint:'Investigacion legal RAG con verificacion de citas y evidencia recuperada.',placeholder:'Ej. BUHO revisa este contrato y lista riesgos, citas verificadas y siguientes pasos.',template:'Trabaja como BUHO, agente legal RAG. No sustituyas asesoria legal. Usa solo evidencia recuperada, verifica citas, separa issue, regla/evidencia, analisis, riesgos y siguientes pasos.',actions:[
+    ['Investigar precedente','BUHO: busca precedentes sobre jurisdiccion personal en e-commerce y verifica citas.'],
+    ['Revisar contrato','BUHO: analiza contrato de servicios cloud, riesgos GDPR, responsabilidad, terminacion y evidencias.'],
+    ['Verificar citas','BUHO: verifica estas citas y marca no encontradas o no vigentes.']
+  ]},
+  {id:'market',label:'Finance',agent:'finance',hint:'Analisis financiero general, MEXC, señales y explicacion de mercado.',placeholder:'Ej. analiza BTC/USDT y dame escenario, riesgos y decision.',template:'Actua como analista financiero. Entrega tesis, datos clave, escenarios, riesgo, invalidacion y decision. No ejecutes ordenes live.',actions:[
+    ['Analizar token','Analiza BTC/USDT con escenario base, alcista, bajista, invalidacion y riesgo.'],
+    ['Scanner MEXC','Busca oportunidades tipo MEXC spot y resume señales accionables.'],
+    ['Explicar decision','Explica en lenguaje simple por que entrar, esperar o descartar.']
+  ]},
+  {id:'polymarket',label:'Polymarket',agent:'polymrkt',hint:'Señales BTC Up/Down 5m/15m con filtros, Kelly y decision NO TRADE/UP/DOWN.',placeholder:'Ej. revisa señal Polymarket BTC Up/Down 5m y 15m.',template:'Trabaja solo el dominio Polymarket. Usa señal coordinada 5m/15m, edge, spread, liquidez, Kelly conservador, filtros de entrada y decision auditable. No ejecutes ordenes live.',actions:[
+    ['Señal BTC','Genera señal coordinada BTC Up/Down 5m y 15m con decision y filtros.'],
+    ['Auditar estrategia','Audita por que una señal dio NO TRADE y que filtro bloqueo la entrada.'],
+    ['Mejorar prediccion','Compara 5m vs 15m y propone mejora de prediccion sin sobreoperar.']
+  ]},
+  {id:'build',label:'Programar / servidor',agent:'codex4u',hint:'Cambios tecnicos en Ubuntu/Docker/UI/API con verificacion y rollback.',placeholder:'Ej. revisa 502 en ESCOLA y corrige la ruta.',template:'Actua como ingeniero de implementacion. Lee contexto real, propone cambio minimo, comandos de verificacion, rollback y riesgos. No rompas produccion.',actions:[
+    ['Corregir 502','Diagnostica un 502 en un componente de QuantLabs y plantea correccion verificable.'],
+    ['Mejorar UI','Simplifica una pantalla manteniendo funcionalidad, responsive y modo dia/noche.'],
+    ['Revisar deploy','Crea plan de deploy con health checks, logs, cache y rollback.']
+  ]},
+  {id:'review',label:'Validar / auditar',agent:'validation',hint:'Revisa riesgos, pruebas, logs, seguridad y evidencia antes de cerrar.',placeholder:'Ej. audita la integracion ECC + Harness y lista riesgos.',template:'Actua como auditor tecnico. Prioriza bugs, riesgos, regresiones, seguridad, pruebas faltantes y evidencia verificable. No mezcles dominios no solicitados.',actions:[
+    ['Auditoria tecnica','Audita este componente y dame hallazgos por severidad.'],
+    ['Checklist cierre','Genera checklist de cierre con pruebas, logs, health checks y rollback.'],
+    ['Riesgos seguridad','Revisa auth, permisos, secretos, entradas y exposicion de APIs.']
+  ]},
+  {id:'research',label:'Investigar',agent:'research',hint:'Busqueda, sintesis, fuentes, hipotesis y plan de investigacion.',placeholder:'Ej. investiga mejores patrones para agentes academicos con memoria.',template:'Actua como investigador. Resume hallazgos, fuentes necesarias, incertidumbres, hipotesis y decisiones recomendadas.',actions:[
+    ['Investigar tema','Investiga este tema y separa hechos, inferencias y dudas.'],
+    ['Comparar opciones','Compara tres enfoques y recomienda uno con tradeoffs.'],
+    ['Plan de estudio','Crea plan de investigacion con preguntas, fuentes y entregables.']
+  ]},
+  {id:'rag_ingestion',label:'Ingesta RAG',agent:'file_analyst',hint:'Normaliza cualquier entrada antes de LangChain + ChromaDB: schema, chunks, metadata, embeddings, consulta y evidencia.',placeholder:'Ej. diseña ingesta para PDFs, CSVs y notas hacia ChromaDB con consulta RAG.',template:'Actua como arquitecto RAG de QuantLabs. Diseña un flujo LangChain + ChromaDB para aceptar cualquier entrada de datos sin procesarla en crudo. Entrega: 1) clasificacion de fuente y formato, 2) normalizacion a documento canonico con source_id, tenant, timestamp, permisos, idioma, entidades y hash, 3) limpieza y deduplicacion, 4) chunking por tipo de dato, 5) metadata obligatoria, 6) embeddings y coleccion ChromaDB, 7) retriever con filtros, 8) prompt de consulta con citas, 9) validacion de calidad, privacidad y rollback, 10) MVP incremental. Separa lo que ya existe de lo que falta implementar.',actions:[
+    ['Ingesta ESCOLA','Usa la ingesta ESCOLA ya preparada en storage/vectorstores/chromadb/escola/: revisa manifest, canonical_chunks.jsonl, filtros por programa/semestre/materia y diseña la conexión LangChain + ChromaDB para la colección escola_curriculum.'],
+    ['Blueprint ingesta','Diseña el blueprint para ingerir PDFs, CSV, markdown, JSON, logs y notas hacia LangChain + ChromaDB con normalizacion previa.'],
+    ['Schema canonico','Define el schema canonico de documento, metadata, chunk y evidencia para ChromaDB.'],
+    ['Consulta RAG','Diseña el flujo de consulta: filtros, retriever, contexto citado, respuesta y evaluacion de calidad.']
+  ]},
+  {id:'documents',label:'Documentos',agent:'file_analyst',hint:'Analiza archivos adjuntos, extrae evidencia y genera conclusiones.',placeholder:'Adjunta archivo y pide: analiza riesgos, resumen ejecutivo o evidencias.',template:'Analiza los archivos activos. Entrega resumen ejecutivo, evidencia, riesgos, conclusiones y plan de accion. Cita lo encontrado y separa inferencia.',actions:[
+    ['Resumen ejecutivo','Analiza el archivo adjunto y genera resumen ejecutivo con riesgos.'],
+    ['Extraer evidencia','Extrae evidencia clave y separa cita documental de interpretacion.'],
+    ['Plan de accion','Convierte el documento en tareas, responsables sugeridos y prioridades.']
+  ]}
+];
 let tokenSnapshot={last_prompt_tokens:0,last_completion_tokens:0,tokens_generated_total:0};
 let agentTouched=false;
+let activeModeId='general';
 function orderedAgents(agentNames=DEFAULT_AGENT_ORDER){
   const incoming=[...(agentNames||[])];
   const known=DEFAULT_AGENT_ORDER;
@@ -36,9 +97,39 @@ function orderedAgents(agentNames=DEFAULT_AGENT_ORDER){
 function renderAgentSelect(agentNames=DEFAULT_AGENT_ORDER){
   const names=orderedAgents(agentNames);
   if(!el.agent)return;
-  const previous=agentTouched?el.agent.value:'finance';
-  el.agent.innerHTML=names.map(x=>{const m=AGENTS[x]||{icon:'✦',label:x};return `<option value="${x}">${m.icon} ${m.label}</option>`}).join('');
-  el.agent.value=names.includes(previous)?previous:(names.includes('finance')?'finance':names[0]);
+  const mode=activeMode();
+  const previous=agentTouched?el.agent.value:(mode?.agent||'planner');
+  el.agent.innerHTML=names.map(x=>{const m=AGENTS[x]||{icon:'QL',label:x};return `<option value="${x}">${m.icon} ${m.label}</option>`}).join('');
+  el.agent.value=names.includes(previous)?previous:(names.includes('planner')?'planner':names[0]);
+}
+function activeMode(){
+  return WORK_MODES.find(mode=>mode.id===activeModeId)||WORK_MODES[0];
+}
+function renderModeSelect(){
+  if(!el.workMode)return;
+  el.workMode.innerHTML=WORK_MODES.map(mode=>`<option value="${esc(mode.id)}">${esc(mode.label)}</option>`).join('');
+  el.workMode.value=activeModeId;
+}
+function setWorkMode(modeId,{focus=false}={}){
+  const next=WORK_MODES.find(mode=>mode.id===modeId)||WORK_MODES[0];
+  activeModeId=next.id;
+  if(el.workMode)el.workMode.value=next.id;
+  if(el.modeHint)el.modeHint.textContent=next.hint;
+  if(el.promptInput)el.promptInput.placeholder=next.placeholder;
+  if(el.agent && !agentTouched)el.agent.value=next.agent;
+  renderQuickActions(next);
+  if(focus)el.promptInput?.focus();
+}
+function renderQuickActions(mode=activeMode()){
+  if(!el.quickActions)return;
+  el.quickActions.innerHTML=(mode.actions||[]).map(([label,prompt])=>`<button type="button" data-mode-action="${esc(mode.id)}" data-prompt="${esc(prompt)}">${esc(label)}</button>`).join('');
+}
+function applyModePrompt(message){
+  const mode=activeMode();
+  const text=String(message||'').trim();
+  if(!text)return text;
+  if(/^\s*\[Modo Harness:/i.test(text))return text;
+  return `[Modo Harness: ${mode.label}]\nAgente recomendado: ${mode.agent}\nInstrucciones del modo: ${mode.template}\n\nSolicitud del usuario:\n${text}`;
 }
 let attachedFiles=[], currentSessionId='default', currentProjectId='quantlabs-workspace', selectedFileId=null, activeFileIds=new Set(), conversations=[], projects=[], currentProject=null, microserviceCatalog={nodes:[],edges:[],recommended_flows:[]}, lastAgents=[], lastTools=[], lastSystem={}, lastMemory={}, lastStatus={};
 let currentChatController=null, isRunning=false;
@@ -52,8 +143,11 @@ async function api(path,opts={}){
     try{data=text?JSON.parse(text):{}}catch(e){throw new Error('Respuesta JSON inválida del Harness')}
   }else{
     const isHtml=/^\s*<!doctype|^\s*<html/i.test(text);
-    if(r.status===0||r.status===401||r.status===403||r.type==='opaqueredirect'||isHtml){
+    if(r.status===0||r.status===401||r.status===403||r.type==='opaqueredirect'){
       throw new Error('Sesión expirada o API no disponible. Recarga e inicia sesión nuevamente.');
+    }
+    if(r.status>=500||isHtml){
+      throw new Error(`Harness no disponible temporalmente (HTTP ${r.status}). Reintenta en unos segundos.`);
     }
     throw new Error((text||`HTTP ${r.status}`).slice(0,180));
   }
@@ -157,6 +251,7 @@ function renderTextBlock(text=''){
   if(jsonValue)return renderJsonBlock(jsonValue);
   if(/Reglas operativas vigentes:/i.test(trimmed))return renderOperationalRules(trimmed);
   if(/^Endpoints institucionales disponibles:/i.test(trimmed))return renderEndpointBlock(trimmed);
+  if(hasMarkdownStructure(trimmed))return renderRichMarkdownBlock(trimmed);
   if(isSimpleBulletList(trimmed))return renderBulletList(trimmed);
   return `<div class="text-block">${inlineFormat(trimmed).replace(/\n/g,'<br>')}</div>`;
 }
@@ -196,6 +291,44 @@ function isSimpleBulletList(text=''){
 function renderBulletList(text=''){
   const items=text.split('\n').map(line=>line.trim()).filter(Boolean).map(line=>line.replace(/^-\s*/,''));
   return `<ul class="md-list">${items.map(item=>`<li>${inlineFormat(item)}</li>`).join('')}</ul>`;
+}
+function hasMarkdownStructure(text=''){
+  const lines=text.split('\n').map(line=>line.trim()).filter(Boolean);
+  return lines.some(line=>/^#{1,4}\s+/.test(line)||/^[-*]\s+/.test(line)||/^\d+\.\s+/.test(line));
+}
+function renderRichMarkdownBlock(text=''){
+  const lines=text.split('\n');
+  let html='', paragraph=[], list=[], ordered=false;
+  const flushParagraph=()=>{
+    if(!paragraph.length)return;
+    html+=`<div class="text-block">${inlineFormat(paragraph.join(' '))}</div>`;
+    paragraph=[];
+  };
+  const flushList=()=>{
+    if(!list.length)return;
+    const tag=ordered?'ol':'ul';
+    html+=`<${tag} class="md-list">${list.map(item=>`<li>${inlineFormat(item)}</li>`).join('')}</${tag}>`;
+    list=[];ordered=false;
+  };
+  lines.forEach(raw=>{
+    const line=raw.trim();
+    if(!line){flushParagraph();flushList();return}
+    const heading=line.match(/^(#{1,4})\s+(.+)$/);
+    if(heading){
+      flushParagraph();flushList();
+      const level=Math.min(4,Math.max(3,heading[1].length+1));
+      html+=`<h${level} class="md-heading">${inlineFormat(heading[2])}</h${level}>`;
+      return;
+    }
+    const bullet=line.match(/^[-*]\s+(.+)$/);
+    if(bullet){flushParagraph();if(ordered)flushList();list.push(bullet[1]);return}
+    const numbered=line.match(/^\d+\.\s+(.+)$/);
+    if(numbered){flushParagraph();if(list.length&&!ordered)flushList();ordered=true;list.push(numbered[1]);return}
+    flushList();
+    paragraph.push(line);
+  });
+  flushParagraph();flushList();
+  return html || `<div class="text-block">${inlineFormat(text).replace(/\n/g,'<br>')}</div>`;
 }
 function renderOperationalRules(text=''){
   const lines=text.split('\n').map(line=>line.trim()).filter(Boolean);
@@ -275,7 +408,7 @@ function messageActions(role,hasRag=false){
 function addMessage(role,body,{autoScroll=true,duration='',ragContext=''}={}){
   const item=document.createElement('div');
   const agentName=role==='user'?'user':detectAgent(body);
-  const meta=AGENTS[agentName]||{icon:'✦',label:'Agent',className:'agent-generic'};
+  const meta=AGENTS[agentName]||{icon:'QL',label:'Agent',className:'agent-generic'};
   item.className=`msg ${role==='user'?'msg-user':`msg-agent ${meta.className}`}`;
   item.dataset.raw=body;
   item.dataset.role=role;
@@ -330,7 +463,11 @@ function renderHistory(items=[],{preserveScroll=true}={}){
 function renderConversationList(){
   const term=(el.chatSearch?.value||'').toLowerCase().trim();
   const visible=term?conversations.filter(c=>String(c.title||'').toLowerCase().includes(term)):conversations;
-  el.chatList.innerHTML=visible.map(c=>`<div class="chat-row ${c.id===currentSessionId?'active':''}" data-id="${c.id}"><div class="chat-title">${esc(c.title)}${typeof c.messages==='number'?` · ${c.messages}`:''}</div><div class="chat-actions"><button class="icon-btn rename-chat" title="Renombrar">✎</button><button class="icon-btn delete-chat" title="Borrar">⌫</button></div></div>`).join('') || '<div class="empty">Sin resultados.</div>';
+  el.chatList.innerHTML=visible.map(c=>{
+    const count=typeof c.messages==='number'?`${c.messages} mensaje${c.messages===1?'':'s'}`:'Conversacion';
+    const initial=String(c.title||'Q').trim().charAt(0).toUpperCase()||'Q';
+    return `<div class="chat-row ${c.id===currentSessionId?'active':''}" data-id="${c.id}"><span class="chat-dot">${esc(initial)}</span><div class="chat-copy"><div class="chat-title">${esc(c.title)}</div><small>${count}</small></div><div class="chat-actions"><button class="icon-btn rename-chat" title="Renombrar">Edit</button><button class="icon-btn delete-chat" title="Borrar">Del</button></div></div>`;
+  }).join('') || '<div class="empty">Sin resultados.</div>';
   const current=conversations.find(c=>c.id===currentSessionId); if(el.activeConversationTitle) el.activeConversationTitle.textContent=current?.title||'Nueva conversación';
 }
 function shouldAutoTitleCurrentChat(){
@@ -459,7 +596,7 @@ async function loadSession(sessionId,{preserveScroll=true,force=false}={}){
   const latest=(m.tasks||[]).at(-1);
   if(latest?.status==='running')setResponseStatus('request','Request','Procesando respuesta del agente');
 }
-async function refresh(){try{const status=await get(`/status?session_id=${encodeURIComponent(currentSessionId||'default')}`);renderOperationalStatus(status);lastTools=status.tools||[];lastSystem=status.system||{};if(el.tools)el.tools.innerHTML=lastTools.map(x=>`<li>${esc(x)}</li>`).join('');if(el.system)el.system.textContent=JSON.stringify(lastSystem,null,2);const a=await get('/agents');lastAgents=orderedAgents(a.agents||DEFAULT_AGENT_ORDER);renderAgentSelect(lastAgents);if(el.agents)el.agents.innerHTML=lastAgents.map(x=>{const m=AGENTS[x]||{icon:'✦',label:x};return `<li class="agent-item ${m.className||'agent-generic'}"><span>${m.icon}</span>${m.label}</li>`}).join('');try{renderModelStatus(await get('/models'))}catch(e){}if(currentSessionId&&!isRunning)await loadSession(currentSessionId,{preserveScroll:true});renderOperationalStatus(status)}catch(e){renderAgentSelect(DEFAULT_AGENT_ORDER);setResponseStatus('error','Error','No fue posible consultar el harness');if(el.system)el.system.textContent='No fue posible consultar el harness.'}}
+async function refresh(){try{const status=await get(`/status?session_id=${encodeURIComponent(currentSessionId||'default')}`);renderOperationalStatus(status);lastTools=status.tools||[];lastSystem=status.system||{};if(el.tools)el.tools.innerHTML=lastTools.map(x=>`<li>${esc(x)}</li>`).join('');if(el.system)el.system.textContent=JSON.stringify(lastSystem,null,2);const a=await get('/agents');lastAgents=orderedAgents(a.agents||DEFAULT_AGENT_ORDER);renderAgentSelect(lastAgents);if(el.agents)el.agents.innerHTML=lastAgents.map(x=>{const m=AGENTS[x]||{icon:'QL',label:x};return `<li class="agent-item ${m.className||'agent-generic'}"><span>${m.icon}</span>${m.label}</li>`}).join('');try{renderModelStatus(await get('/models'))}catch(e){}if(currentSessionId&&!isRunning)await loadSession(currentSessionId,{preserveScroll:true});renderOperationalStatus(status)}catch(e){renderAgentSelect(DEFAULT_AGENT_ORDER);setResponseStatus('error','Error','No fue posible consultar el harness');if(el.system)el.system.textContent='No fue posible consultar el harness.'}}
 el.attachBtn.onclick=()=>el.fileInput.click();
 el.agent.onchange=()=>{agentTouched=true};
 el.fileInput.onchange=async()=>{for(const file of el.fileInput.files){const fd=new FormData();fd.append('file',file);try{const data=await api('/files',{method:'POST',body:fd});attachedFiles.unshift(data.file);selectedFileId=data.file.id;activeFileIds.add(data.file.id)}catch(e){alert(e.message||'No fue posible subir el archivo')}}el.fileInput.value='';renderAttachments()};
@@ -482,7 +619,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAttachmentModal
 function setActiveNav(button){[el.searchNav,el.pluginsNav,el.automationsNav,el.artifactsNav,el.projectNav].forEach(b=>b?.classList.remove('active'));button?.classList.add('active')}
 function openPanel(kind,title,html){el.sidePanelKicker.textContent=kind;el.sidePanelTitle.textContent=title;el.sidePanelBody.innerHTML=html;el.sidePanel.classList.add('open');el.panelBackdrop.classList.add('open');el.sidePanel.setAttribute('aria-hidden','false')}
 function closePanel(){el.sidePanel.classList.remove('open');el.panelBackdrop.classList.remove('open');el.sidePanel.setAttribute('aria-hidden','true');[el.searchNav,el.pluginsNav,el.automationsNav,el.artifactsNav,el.projectNav].forEach(b=>b?.classList.remove('active'))}
-function openSearch(){setActiveNav(el.searchNav);el.chatSearch.hidden=false;el.chatSearch.focus();const hits=conversations.map(c=>`<div class="search-hit" data-open-chat="${c.id}"><strong>${esc(c.title)}</strong><div class="panel-mini">${c.messages||0} mensajes</div></div>`).join('')||'<div class="empty">No hay chats todavía.</div>';openPanel('Buscar','Buscar en chats',`<div class="panel-card"><h4>⌕ Búsqueda rápida</h4><p>Escribe en el campo de la barra izquierda para filtrar tus chats. También puedes abrir cualquiera desde aquí.</p></div><div class="search-results">${hits}</div>`)}
+function openSearch(){setActiveNav(el.searchNav);el.chatSearch.hidden=false;el.chatSearch.focus();const hits=conversations.map(c=>`<div class="search-hit" data-open-chat="${c.id}"><strong>${esc(c.title)}</strong><div class="panel-mini">${c.messages||0} mensajes</div></div>`).join('')||'<div class="empty">No hay chats todavía.</div>';openPanel('Buscar','Buscar en chats',`<div class="panel-card"><h4>Busqueda rapida</h4><p>Escribe en el campo de la barra izquierda para filtrar tus chats. Tambien puedes abrir cualquiera desde aqui.</p></div><div class="search-results">${hits}</div>`)}
 function renderMicroserviceCatalog(){
   const nodes=microserviceCatalog.nodes||[];
   const edges=microserviceCatalog.edges||[];
@@ -607,18 +744,18 @@ el.messages.onclick=async e=>{
   if(e.target.closest('.retry-message')){await sendPrompt(raw);return}
 };
 function routeAgentFromPrompt(message=''){
-  const match=String(message||'').match(/^\s*(finance|polymrkt|dexter|buho|codex4u|coding|planner|research|validation|execution)\s*:\s*(.+)$/is);
-  if(!match)return {agent:el.agent.value||'finance',message};
+  const match=String(message||'').match(/^\s*(finance|polymrkt|dexter|file_analyst|codex4u|coding|planner|research|validation|execution)\s*:\s*(.+)$/is);
+  if(!match)return {agent:el.agent.value||activeMode().agent||'planner',message,prefixed:false};
   const agent=match[1].toLowerCase();
   const routedMessage=match[2].trim();
   if(el.agent && [...el.agent.options].some(option=>option.value===agent))el.agent.value=agent;
-  return {agent,message:routedMessage||message};
+  return {agent,message:routedMessage||message,prefixed:true};
 }
 async function sendPrompt(message){
   if(isRunning)return;
   const route=routeAgentFromPrompt(message);
   const selectedAgent=route.agent;
-  const outboundMessage=route.message;
+  const outboundMessage=route.prefixed?route.message:applyModePrompt(route.message);
   currentChatController=new AbortController();
   el.promptInput.value='';
   const userMessageEl=addMessage('user',message,{autoScroll:true});
@@ -652,6 +789,26 @@ el.stopRunBtn.onclick=()=>{
   if(!currentChatController)return;
   currentChatController.abort();
 };
+if(el.workMode)el.workMode.onchange=()=>{agentTouched=false;setWorkMode(el.workMode.value,{focus:true})};
+if(el.quickActions)el.quickActions.onclick=e=>{
+  const btn=e.target.closest('[data-mode-action]');
+  if(!btn)return;
+  agentTouched=false;
+  setWorkMode(btn.dataset.modeAction,{focus:true});
+  if(el.promptInput)el.promptInput.value=btn.dataset.prompt||'';
+};
 el.chatForm.onsubmit=async e=>{e.preventDefault();const message=el.promptInput.value.trim();if(!message)return;await sendPrompt(message)};
+renderModeSelect();
+setWorkMode(activeModeId);
 renderAgentSelect(DEFAULT_AGENT_ORDER);
+function preloadFromUrl(){
+  const params=new URLSearchParams(window.location.search);
+  const mode=params.get('mode');
+  const prompt=params.get('prompt');
+  const agent=params.get('agent');
+  if(mode&&WORK_MODES.some(item=>item.id===mode)){agentTouched=false;setWorkMode(mode)}
+  if(agent&&el.agent&&[...el.agent.options].some(option=>option.value===agent)){agentTouched=true;el.agent.value=agent}
+  if(prompt&&el.promptInput)el.promptInput.value=prompt;
+}
+preloadFromUrl();
 (async()=>{try{setResponseStatus('idle','Idle','Listo para recibir prompt');attachedFiles=(await get('/files')).files||[];activeFileIds=new Set(attachedFiles.map(f=>f.id));renderAttachments();await loadProjects();await loadMicroserviceCatalog();await loadConversations();await refresh()}catch(e){setResponseStatus('error','Error','No fue posible consultar el harness');renderAgentSelect(DEFAULT_AGENT_ORDER);if(el.system)el.system.textContent='No fue posible consultar el harness.'}})();setInterval(refresh,5000);

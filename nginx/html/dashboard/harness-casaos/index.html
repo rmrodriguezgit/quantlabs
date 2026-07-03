@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Harness CasaOS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/dashboard/css/style.css?v=20260614-template">
+  <link rel="stylesheet" href="/dashboard/harness/css/harness.css?v=20260622-command-center">
+  <link rel="stylesheet" href="/dashboard/css/model-chat-workbench.css?v=20260615-sidepanel-width-force">
+  <link rel="stylesheet" href="/css/casaos-quantlabs-20260625-v3.css">
+  <link rel="stylesheet" href="./casaos-harness.css?v=20260629-casaos-shell">
+</head>
+<body class="ql-harness-template ql-workbench-ready ql-shell-v2 ql-wb-harness casa-harness-page">
+  <div class="casa-shell">
+    <header class="casa-topbar">
+      <a class="casa-brand" href="/dashboard/" aria-label="QuantLabs Dashboard">
+        <img src="/assets/quantlabs-logo.svg" alt="">
+        <span>
+          <strong>QuantLabs</strong>
+          <small>Harness CasaOS</small>
+        </span>
+      </a>
+      <div class="casa-top-actions">
+        <div id="responseStatus" class="response-status idle"><span></span><strong>Idle</strong><small>Listo</small></div>
+        <div id="modelStatusPill" class="session-pill model-status-pill"><span>Modelo: consultando...</span></div>
+        <a class="casa-link-pill" href="/dashboard/harness/">Original</a>
+        <button id="openCasaMenu" class="casa-menu-button" type="button" aria-haspopup="dialog" aria-controls="casaNavModal">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="casa-workspace">
+      <section class="casa-command-row" aria-label="Accesos de trabajo">
+        <a class="casa-app-tile primary" href="/dashboard/harness/loops/">
+          <span>Loops</span>
+          <strong>Corridas y evidencia</strong>
+        </a>
+        <a class="casa-app-tile" href="/dashboard/ecc/">
+          <span>ECC</span>
+          <strong>Workflows y coordinación</strong>
+        </a>
+        <a class="casa-app-tile" href="/dashboard/polymarket/">
+          <span>Polymarket</span>
+          <strong>Señales 5m / 15m</strong>
+        </a>
+        <a class="casa-app-tile" href="/ops/">
+          <span>CasaOS</span>
+          <strong>Operación del host</strong>
+        </a>
+      </section>
+
+      <section class="casa-harness-grid">
+        <aside class="casa-left-panel">
+          <button id="newConversation" class="casa-new-chat" type="button">Nuevo chat</button>
+          <div class="casa-panel-block">
+            <div class="section-label">Explorar</div>
+            <button id="searchNav" class="casa-side-action" type="button">Buscar</button>
+            <button id="pluginsNav" class="casa-side-action" type="button">Complementos</button>
+            <button id="automationsNav" class="casa-side-action" type="button">Automatizaciones</button>
+            <button id="artifactsNav" class="casa-side-action" type="button">Artefactos</button>
+            <button id="projectNav" class="casa-side-action" type="button">Proyecto</button>
+          </div>
+          <div class="casa-panel-block casa-chat-history">
+            <div class="chat-list-head">
+              <div class="section-label">Chats</div>
+              <input id="chatSearch" class="chat-search" placeholder="Buscar chats...">
+            </div>
+            <div id="chatList" class="chat-list"></div>
+          </div>
+          <div id="themeSlot" class="casa-theme-slot"></div>
+        </aside>
+
+        <article class="harness-card chat-card casa-chat-card">
+          <div class="card-head">
+            <div class="chat-title-block">
+              <p class="eyebrow">Agente operativo</p>
+              <h3 id="activeConversationTitle">Cargando...</h3>
+            </div>
+            <div class="chat-controls">
+              <label class="mode-select-label">
+                <span>Modo</span>
+                <select id="workMode"></select>
+              </label>
+              <select id="agent">
+                <option value="finance">FN Finance</option>
+                <option value="polymrkt">PM Polymrkt</option>
+                <option value="file_analyst">FA File Analyst</option>
+                <option value="dexter">DX Dexter Research</option>
+                <option value="codex4u">C4 Codex4U Ubuntu/Docker</option>
+                <option value="coding">CD Coding</option>
+                <option value="planner">PL Planner</option>
+                <option value="research">RS Research</option>
+                <option value="validation">VA Validation</option>
+                <option value="execution">EX Execution</option>
+              </select>
+            </div>
+          </div>
+
+          <section class="command-center casa-command-center" aria-label="Acciones rapidas de Harness">
+            <div class="command-copy">
+              <strong>¿Qué quieres lograr?</strong>
+              <span id="modeHint">Elige un modo y Harness preparará el agente adecuado.</span>
+            </div>
+            <div id="quickActions" class="quick-actions"></div>
+            <a class="guide-link" href="/dashboard/harness/HARNESS_ECC_GUIDE.md" target="_blank" rel="noopener">Guía Harness + ECC</a>
+          </section>
+
+          <div class="casa-telemetry-strip">
+            <div id="tokenUsage" class="token-usage">prompt 0 · respuesta 0 · sesión 0</div>
+            <div id="contextStats" class="context-stats compact" hidden></div>
+          </div>
+          <div id="diagnosticPanel" class="diagnostic-panel"></div>
+          <div id="messages" class="messages"></div>
+          <div id="attachments" class="attachments"></div>
+          <button id="openAttachmentPreview" class="attachment-preview-trigger" type="button">Ver qué entendió Hermes</button>
+          <form id="chatForm">
+            <input id="fileInput" type="file" hidden multiple>
+            <button id="attachBtn" type="button" class="attach-btn" title="Agregar archivos">+</button>
+            <input id="prompt" placeholder="Pide una tarea al harness...">
+            <button id="stopRunBtn" type="button" class="stop-run-btn" title="Detener ejecución" hidden>■</button>
+            <button id="runBtn" type="submit">Ejecutar</button>
+          </form>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <section id="casaNavModal" class="casa-nav-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="casaNavTitle">
+    <div class="casa-modal-backdrop" data-close-casa-menu></div>
+    <div class="casa-modal-panel">
+      <header class="casa-modal-head">
+        <div>
+          <p class="eyebrow">Navegación QuantLabs</p>
+          <h2 id="casaNavTitle">¿A dónde deseas ir?</h2>
+        </div>
+        <button id="closeCasaMenu" class="panel-close" type="button" aria-label="Cerrar">×</button>
+      </header>
+      <div class="casa-modal-grid">
+        <a href="/dashboard/" class="casa-modal-link"><span>DB</span><strong>Command Center</strong><small>Vista general</small></a>
+        <a href="/dashboard/harness/" class="casa-modal-link"><span>AH</span><strong>Harness original</strong><small>Pantalla actual</small></a>
+        <a href="/dashboard/harness-casaos/" class="casa-modal-link active"><span>OS</span><strong>Harness CasaOS</strong><small>Esta versión</small></a>
+        <a href="/dashboard/harness/loops/" class="casa-modal-link"><span>LP</span><strong>Loops</strong><small>Corridas y agentes</small></a>
+        <a href="/dashboard/polymarket/" class="casa-modal-link"><span>PM</span><strong>Polymarket</strong><small>Mercados y señales</small></a>
+        <a href="/dashboard/ocean/" class="casa-modal-link"><span>OC</span><strong>OCEAN</strong><small>Razonamiento local</small></a>
+        <a href="/dashboard/escola/" class="casa-modal-link"><span>ES</span><strong>ESCOLA</strong><small>Académico</small></a>
+        <a href="/dashboard/ecc/" class="casa-modal-link"><span>EC</span><strong>ECC</strong><small>Workflows</small></a>
+        <a href="/dashboard/documents/" class="casa-modal-link"><span>DC</span><strong>Documents</strong><small>Archivos y evidencia</small></a>
+        <a href="/dashboard/validation/" class="casa-modal-link"><span>VA</span><strong>Validation</strong><small>Auditoría</small></a>
+        <a href="/dashboard/api/" class="casa-modal-link"><span>API</span><strong>API QuantLab</strong><small>Servicios</small></a>
+        <a href="/research/" class="casa-modal-link"><span>RS</span><strong>Research Notebook</strong><small>Investigación</small></a>
+        <a href="/ops/" class="casa-modal-link"><span>CO</span><strong>CasaOS Ops</strong><small>Host apps</small></a>
+        <a href="/llm/" class="casa-modal-link"><span>LLM</span><strong>LLM Local</strong><small>Modelos</small></a>
+        <a href="/jupyter/" class="casa-modal-link" target="_blank" rel="noopener"><span>JP</span><strong>Jupyter Diario</strong><small>Notebook</small></a>
+        <a href="/jupyter-gpu/" class="casa-modal-link" target="_blank" rel="noopener"><span>GPU</span><strong>Jupyter GPU</strong><small>Acelerado</small></a>
+        <a href="/logout" class="casa-modal-link danger"><span>OUT</span><strong>Cerrar sesión</strong><small>Salir</small></a>
+      </div>
+    </div>
+  </section>
+
+  <aside id="sidePanel" class="side-panel" aria-hidden="true">
+    <div class="side-panel-head">
+      <div>
+        <p class="eyebrow" id="sidePanelKicker">Panel</p>
+        <h2 id="sidePanelTitle">Buscar</h2>
+      </div>
+      <button id="closeSidePanel" class="panel-close" type="button">×</button>
+    </div>
+    <div id="sidePanelBody" class="side-panel-body"></div>
+  </aside>
+  <div id="panelBackdrop" class="panel-backdrop"></div>
+
+  <div id="attachmentModal" class="attachment-modal" aria-hidden="true">
+    <div class="attachment-modal-backdrop" data-close-attachment></div>
+    <section class="attachment-modal-panel">
+      <div class="attachment-modal-head">
+        <div>
+          <p class="eyebrow">Archivo adjunto</p>
+          <h2>Qué entendió Hermes</h2>
+        </div>
+        <button class="panel-close" type="button" data-close-attachment>×</button>
+      </div>
+      <div id="attachmentPreview" class="attachment-preview empty">Selecciona un archivo adjunto para ver qué entendió Hermes.</div>
+    </section>
+  </div>
+
+  <script src="/dashboard/js/theme.js?v=20260531-theme-1"></script>
+  <script>
+    (function(){
+      const slot=document.getElementById('themeSlot');
+      if(slot&&window.QuantLabsTheme){
+        slot.appendChild(window.QuantLabsTheme.button());
+        window.QuantLabsTheme.apply(window.QuantLabsTheme.current());
+      }
+    })();
+  </script>
+  <script src="/dashboard/js/session.js?v=20260517-user"></script>
+  <script src="/dashboard/harness/js/harness.js?v=20260630-rag-ingestion"></script>
+  <script src="/dashboard/js/model-chat-workbench.js?v=20260615-sidepanel-width-force"></script>
+  <script src="/dashboard/harness/loops-entry.js?v=20260628-ai-loops-ui"></script>
+  <script src="./casaos-harness.js?v=20260629-casaos-shell"></script>
+</body>
+</html>

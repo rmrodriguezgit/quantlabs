@@ -1,0 +1,570 @@
+/* QuantLabs x CasaOS UI layer
+   Inspired by CasaOS surface language: calm panels, 8px radii, glass top bars,
+   app-grid affordances, and clear running/idle states. */
+:root {
+  --casa-bg: #0b1018;
+  --casa-bg-soft: #101722;
+  --casa-panel: rgba(18, 25, 36, .82);
+  --casa-panel-solid: #121925;
+  --casa-panel-2: rgba(25, 35, 49, .88);
+  --casa-border: rgba(158, 179, 196, .18);
+  --casa-border-strong: rgba(158, 179, 196, .32);
+  --casa-text: #f4f8fb;
+  --casa-muted: #9aa8b5;
+  --casa-primary: #22c58f;
+  --casa-primary-2: #18a876;
+  --casa-accent: #62a8ff;
+  --casa-warning: #f0b84f;
+  --casa-danger: #ff6f8d;
+  --casa-radius: 8px;
+  --casa-shadow: 0 24px 60px rgba(0, 0, 0, .26);
+  --casa-soft-shadow: 0 14px 36px rgba(0, 0, 0, .18);
+}
+
+html[data-theme="light"] {
+  --casa-bg: #eef3f5;
+  --casa-bg-soft: #f6fafb;
+  --casa-panel: rgba(255, 255, 255, .88);
+  --casa-panel-solid: #ffffff;
+  --casa-panel-2: rgba(247, 250, 251, .94);
+  --casa-border: rgba(24, 43, 56, .13);
+  --casa-border-strong: rgba(24, 43, 56, .24);
+  --casa-text: #172026;
+  --casa-muted: #667681;
+  --casa-primary: #00a66a;
+  --casa-primary-2: #008f63;
+  --casa-accent: #1967d2;
+  --casa-warning: #a76500;
+  --casa-danger: #c43d5b;
+  --casa-shadow: 0 24px 60px rgba(31, 45, 61, .10);
+  --casa-soft-shadow: 0 12px 32px rgba(31, 45, 61, .07);
+}
+
+html, body { min-height: 100%; }
+body {
+  background:
+    radial-gradient(circle at 10% -8%, color-mix(in srgb, var(--casa-accent) 18%, transparent), transparent 28%),
+    radial-gradient(circle at 92% 0%, color-mix(in srgb, var(--casa-primary) 16%, transparent), transparent 25%),
+    linear-gradient(180deg, var(--casa-bg), color-mix(in srgb, var(--casa-bg) 86%, #000 14%));
+  color: var(--casa-text);
+}
+body::before {
+  opacity: .75;
+  background-size: 44px 44px !important;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--casa-accent) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--casa-primary) 10%, transparent) 1px, transparent 1px) !important;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.74) 42%, transparent 100%);
+}
+
+header,
+.site-nav,
+.nav {
+  background: color-mix(in srgb, var(--casa-panel-solid) 86%, transparent) !important;
+  border-bottom: 1px solid var(--casa-border) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .10);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+
+aside,
+.sidebar,
+.mmenu-panel {
+  background: color-mix(in srgb, var(--casa-panel-solid) 84%, transparent) !important;
+  border-color: var(--casa-border) !important;
+  box-shadow: 12px 0 34px rgba(0, 0, 0, .12);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+
+.logo-icon,
+.brand-mark,
+.brand .logo {
+  border-radius: var(--casa-radius) !important;
+  background: var(--casa-panel-2);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--casa-primary) 18%, transparent);
+}
+.logo-badge,
+.hero-badge,
+.session-pill,
+.tag,
+.chip,
+.pill,
+.sector-kicker {
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--casa-primary) 10%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--casa-primary) 30%, transparent) !important;
+  color: var(--casa-primary) !important;
+}
+
+.nav-link,
+.nav-links a,
+.footer-item,
+.module-tile,
+.lane-list a {
+  border-radius: var(--casa-radius) !important;
+}
+.nav-link:hover,
+.nav-links a:hover,
+.nav-link.active,
+.module-tile:hover,
+.lane-list a:hover {
+  background: color-mix(in srgb, var(--casa-primary) 8%, transparent) !important;
+  border-color: color-mix(in srgb, var(--casa-primary) 26%, transparent) !important;
+  color: var(--casa-text) !important;
+}
+
+main,
+.home-shell,
+.poly-page,
+.validation-page,
+.docs-page,
+.escola-page,
+.ocean-page,
+.ecc-page,
+.research-page,
+.llm-page {
+  color: var(--casa-text);
+}
+
+.command-card,
+.ops-kpi,
+.module-tile,
+.panel,
+.panel-card,
+.status-card,
+.lane-card,
+.window-card,
+.evidence-row,
+.infra-row,
+.discovery-row,
+.mini-stat,
+.order-row,
+.guard-row,
+.activity-row,
+.api-panel,
+.api-card,
+.metric-card,
+.ops-panel,
+.harness-card,
+.diagnostic-panel,
+.product-card,
+.feature-grid article,
+.hardware-grid article,
+.package-grid article,
+.sector-grid article,
+.stock-card,
+.watchlist,
+.market-console,
+.hero-visual,
+.site-card,
+.terminal,
+.float,
+.ts-card,
+.decision-card,
+.delivery-panel div,
+.hardware-copy,
+.hardware-media,
+.bento-card,
+.card,
+.app-card {
+  background: linear-gradient(180deg, var(--casa-panel), color-mix(in srgb, var(--casa-panel-solid) 88%, transparent)) !important;
+  border: 1px solid var(--casa-border) !important;
+  border-radius: var(--casa-radius) !important;
+  box-shadow: var(--casa-soft-shadow);
+}
+
+.command-card:hover,
+.ops-kpi:hover,
+.module-tile:hover,
+.panel:hover,
+.panel-card:hover,
+.api-card:hover,
+.metric-card:hover,
+.product-card:hover,
+.feature-grid article:hover,
+.package-grid article:hover,
+.sector-grid article:hover,
+.stock-card:hover,
+.site-card:hover {
+  border-color: color-mix(in srgb, var(--casa-primary) 38%, transparent) !important;
+  box-shadow: var(--casa-shadow), 0 0 0 1px color-mix(in srgb, var(--casa-primary) 14%, transparent);
+}
+
+.card-head,
+.panel-head,
+.console-top,
+.term-head,
+.tx-table th,
+.row.head {
+  background: linear-gradient(180deg, var(--casa-panel-2), color-mix(in srgb, var(--casa-panel-solid) 86%, transparent)) !important;
+  border-color: var(--casa-border) !important;
+}
+
+button,
+.btn,
+.icon-btn,
+.theme-button,
+.nav-login,
+.nav-primary,
+.btn-logout,
+.action-row a,
+.final-cta a,
+.hero-actions a,
+input[type="button"],
+input[type="submit"] {
+  border-radius: var(--casa-radius) !important;
+  border-color: var(--casa-border-strong) !important;
+  box-shadow: none;
+}
+.btn.primary,
+.btn-primary,
+.nav-primary,
+.action-row a:first-child,
+.hero-actions a:first-child {
+  background: linear-gradient(180deg, var(--casa-primary), var(--casa-primary-2)) !important;
+  border-color: color-mix(in srgb, var(--casa-primary) 72%, transparent) !important;
+  color: #04130d !important;
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--casa-primary) 20%, transparent);
+}
+.btn.secondary,
+.btn-ghost,
+.icon-btn,
+.theme-button,
+.nav-login,
+.action-row a + a,
+.hero-actions a + a {
+  background: var(--casa-panel-2) !important;
+  color: var(--casa-text) !important;
+}
+
+input,
+select,
+textarea,
+.chat-search,
+.filter-label select,
+.control-field select,
+.rule-grid input,
+pre,
+.log-box,
+.tx-table-wrap,
+.table-wrap {
+  background: color-mix(in srgb, var(--casa-bg-soft) 86%, #000 14%) !important;
+  color: var(--casa-text) !important;
+  border: 1px solid var(--casa-border) !important;
+  border-radius: var(--casa-radius) !important;
+}
+
+h1, h2, h3, h4,
+.page-header h1,
+.section-heading h2,
+.hero h1 {
+  letter-spacing: 0 !important;
+  color: var(--casa-text);
+}
+.eyebrow,
+.stat-delta,
+.product-kicker,
+.b-sym,
+.b-lab,
+.nav-label,
+.stat-label,
+.card-head p,
+.panel-head p {
+  color: var(--casa-primary) !important;
+}
+small, p, .muted, .sub-sec, .hero-sub, .note,
+.feature-grid p, .package-grid p, .sector-grid p,
+.stock-card li, .console-note {
+  color: var(--casa-muted);
+}
+
+.ops-kpi strong,
+.stat-value,
+.metric-card strong,
+.hardware-grid strong,
+.package-grid strong,
+.sector-grid strong,
+.b-price,
+.sig-big {
+  color: var(--casa-text) !important;
+}
+.ops-kpi.primary,
+.module-tile.live,
+.panel-card.primary,
+.featured {
+  border-color: color-mix(in srgb, var(--casa-primary) 45%, transparent) !important;
+  box-shadow: 0 20px 50px color-mix(in srgb, var(--casa-primary) 12%, transparent);
+}
+
+.module-band,
+.stats-row,
+.feature-grid,
+.package-grid,
+.sector-grid,
+.product-grid,
+.metric-grid {
+  gap: 14px !important;
+}
+.module-tile,
+.lane-list a {
+  transition: transform .16s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.module-tile:hover,
+.lane-list a:hover,
+.command-card:hover,
+.product-card:hover {
+  transform: translateY(-1px);
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: color-mix(in srgb, var(--casa-bg) 86%, #000 14%); }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--casa-primary) 62%, var(--casa-border));
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--casa-bg) 86%, #000 14%);
+}
+
+@media (max-width: 860px) {
+  header, .site-nav { gap: 12px; }
+  main { padding-left: 18px !important; padding-right: 18px !important; }
+  aside { box-shadow: none; }
+  .stats-row, .module-band, .feature-grid, .package-grid, .sector-grid, .product-grid { grid-template-columns: 1fr !important; }
+}
+
+/* v3: visible CasaOS integration pass */
+:root {
+  --casa-bg: #edf3f6;
+  --casa-bg-soft: #f8fbfc;
+  --casa-panel: rgba(255, 255, 255, .86);
+  --casa-panel-solid: #ffffff;
+  --casa-panel-2: #f6fafb;
+  --casa-border: rgba(36, 54, 66, .14);
+  --casa-border-strong: rgba(36, 54, 66, .28);
+  --casa-text: #172026;
+  --casa-muted: #657582;
+  --casa-primary: #00a66a;
+  --casa-primary-2: #008f63;
+  --casa-accent: #1967d2;
+  --casa-warning: #a76500;
+  --casa-danger: #c43d5b;
+  --casa-shadow: 0 18px 44px rgba(31, 45, 61, .10);
+  --bg: var(--casa-bg) !important;
+  --bg-2: #e6edf1 !important;
+  --bg-3: #dce7ec !important;
+  --surface: rgba(255, 255, 255, .72) !important;
+  --surface-2: rgba(255, 255, 255, .92) !important;
+  --surface-solid: #ffffff !important;
+  --screen: #ffffff !important;
+  --screen-2: #f6fafb !important;
+  --border: var(--casa-border) !important;
+  --border-strong: var(--casa-border-strong) !important;
+  --text: var(--casa-text) !important;
+  --fg: var(--casa-text) !important;
+  --muted: var(--casa-muted) !important;
+  --primary: var(--casa-primary) !important;
+  --primary-2: var(--casa-primary-2) !important;
+  --accent: var(--casa-accent) !important;
+  --card: var(--casa-panel-solid) !important;
+  --card2: var(--casa-panel-2) !important;
+  --radius: 8px !important;
+}
+
+html[data-theme="dark"] {
+  --casa-bg: #0f151e;
+  --casa-bg-soft: #141d28;
+  --casa-panel: rgba(24, 34, 47, .88);
+  --casa-panel-solid: #18222f;
+  --casa-panel-2: #202d3b;
+  --casa-border: rgba(180, 198, 214, .18);
+  --casa-border-strong: rgba(180, 198, 214, .34);
+  --casa-text: #f4f8fb;
+  --casa-muted: #a6b5c2;
+  --casa-primary: #22c58f;
+  --casa-primary-2: #18a876;
+  --casa-accent: #62a8ff;
+  --casa-shadow: 0 22px 54px rgba(0, 0, 0, .30);
+}
+
+body {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--casa-primary) 10%, transparent) 0 1px, transparent 1px 38px),
+    linear-gradient(225deg, color-mix(in srgb, var(--casa-accent) 8%, transparent) 0 1px, transparent 1px 38px),
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--casa-accent) 20%, transparent), transparent 31%),
+    radial-gradient(circle at 88% 2%, color-mix(in srgb, var(--casa-primary) 22%, transparent), transparent 28%),
+    linear-gradient(180deg, var(--casa-bg), var(--casa-bg-soft)) !important;
+  color: var(--casa-text) !important;
+}
+
+.bg-field,
+.bg-grid,
+.hero-atmos,
+.aurora,
+.orb,
+.orb1,
+.orb2,
+.orb3,
+.final-glow,
+.final-grid-deco {
+  display: none !important;
+}
+
+.nav,
+.site-nav,
+header {
+  min-height: 66px;
+  background: color-mix(in srgb, var(--casa-panel-solid) 82%, transparent) !important;
+  border-bottom: 1px solid var(--casa-border) !important;
+  box-shadow: 0 16px 38px rgba(31, 45, 61, .10) !important;
+}
+
+.hero,
+.home-hero,
+.page-header,
+.chat-topbar,
+.workspace-header {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--casa-panel-solid) 62%, transparent), color-mix(in srgb, var(--casa-panel-2) 40%, transparent)) !important;
+  border: 1px solid var(--casa-border) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--casa-shadow) !important;
+  padding: clamp(24px, 4vw, 42px) !important;
+}
+
+.hero-grid,
+.command-grid,
+.module-band,
+.ops-kpis,
+.stats-row,
+.product-grid,
+.feature-grid,
+.package-grid,
+.sector-grid,
+.metric-grid,
+.site-bento {
+  gap: 16px !important;
+}
+
+.hero-screen,
+.terminal,
+.market-console,
+.command-card,
+.ops-kpi,
+.module-tile,
+.lane-list a,
+.panel,
+.panel-card,
+.harness-card,
+.api-card,
+.metric-card,
+.product-card,
+.feature-grid article,
+.package-grid article,
+.sector-grid article,
+.site-card,
+.stock-card,
+.watchlist,
+.hardware-copy,
+.hardware-media,
+.delivery-panel div,
+.float,
+.ts-card,
+.decision-card {
+  background: linear-gradient(180deg, var(--casa-panel), color-mix(in srgb, var(--casa-panel-solid) 96%, transparent)) !important;
+  border: 1px solid var(--casa-border-strong) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--casa-shadow) !important;
+}
+
+.module-tile,
+.lane-list a,
+.ops-kpi,
+.command-card,
+.product-card,
+.feature-grid article,
+.package-grid article,
+.sector-grid article {
+  position: relative;
+  overflow: hidden;
+}
+.module-tile::before,
+.lane-list a::before,
+.ops-kpi::before,
+.command-card::before,
+.product-card::before,
+.feature-grid article::before,
+.package-grid article::before,
+.sector-grid article::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--casa-primary), var(--casa-accent));
+  opacity: .85;
+}
+
+.module-tile:hover,
+.lane-list a:hover,
+.ops-kpi:hover,
+.command-card:hover,
+.product-card:hover,
+.feature-grid article:hover,
+.package-grid article:hover,
+.sector-grid article:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--casa-primary) 55%, var(--casa-border)) !important;
+  box-shadow: var(--casa-shadow), 0 0 0 3px color-mix(in srgb, var(--casa-primary) 14%, transparent) !important;
+}
+
+.logo-badge,
+.session-pill,
+.hero-badge,
+.tag,
+.chip,
+.pill,
+.sector-kicker,
+.nav-link.active,
+.module-tile span,
+.ops-kpi small,
+.card-head span,
+.panel-head span {
+  background: color-mix(in srgb, var(--casa-primary) 13%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--casa-primary) 34%, transparent) !important;
+  color: var(--casa-primary) !important;
+  border-radius: 999px !important;
+}
+
+.btn,
+.btn-primary,
+.btn-ghost,
+.icon-btn,
+.nav-primary,
+.nav-login,
+.theme-button,
+.btn-logout,
+.action-row a,
+.hero-actions a,
+.final-cta a,
+button {
+  border-radius: 8px !important;
+}
+
+.btn-primary,
+.nav-primary,
+.btn.primary,
+.action-row a:first-child,
+.hero-actions a:first-child {
+  background: linear-gradient(180deg, var(--casa-primary), var(--casa-primary-2)) !important;
+  color: #03130d !important;
+  border-color: var(--casa-primary) !important;
+}
+
+h1, h2, h3, h4, .hero h1, .page-header h1 {
+  color: var(--casa-text) !important;
+  letter-spacing: 0 !important;
+}
+.eyebrow,
+.product-kicker,
+.stat-label,
+.nav-label,
+.card-head p,
+.panel-head p {
+  color: var(--casa-primary) !important;
+}

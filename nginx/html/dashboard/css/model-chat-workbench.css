@@ -1,0 +1,1205 @@
+/* QuantLabs Model Workbench v2: compact command shell shared by Harness, OCEAN, Documents, ESCOLA and LLM Local. */
+:root {
+  --ql-shell-bg: #090f18;
+  --ql-shell-panel: rgba(15, 23, 35, .84);
+  --ql-shell-panel-strong: rgba(17, 27, 41, .94);
+  --ql-shell-border: rgba(143, 167, 190, .16);
+  --ql-shell-border-hot: rgba(87, 211, 156, .38);
+  --ql-shell-text: #edf5fb;
+  --ql-shell-muted: #95a6b8;
+  --ql-shell-green: #5dd39e;
+  --ql-shell-blue: #7fb2ff;
+  --ql-shell-amber: #ffd166;
+  --ql-shell-red: #ff6b8a;
+}
+
+body.ql-shell-v2 {
+  background:
+    radial-gradient(900px 420px at 22% -10%, rgba(91, 141, 255, .13), transparent 64%),
+    radial-gradient(720px 320px at 100% 6%, rgba(93, 211, 158, .12), transparent 60%),
+    var(--ql-shell-bg) !important;
+}
+
+body.ql-shell-v2 main {
+  isolation: isolate;
+}
+
+.ql-command-shell {
+  position: sticky;
+  top: 12px;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: min(100%, 1320px);
+  margin: 0 auto 14px;
+  padding: 9px;
+  border: 1px solid var(--ql-shell-border);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ql-shell-panel-strong) 92%, transparent);
+  box-shadow: 0 22px 60px -40px rgba(0, 0, 0, .85);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
+.ql-command-main,
+.ql-command-actions,
+.ql-status-bubbles,
+.ql-drawer-actions,
+.ql-modal-actions,
+.ql-drawer-bubbles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ql-app-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 5px 12px 5px 5px;
+  border: 1px solid rgba(93, 211, 158, .34);
+  border-radius: 14px;
+  background: rgba(93, 211, 158, .10);
+  color: var(--ql-shell-text);
+  cursor: pointer;
+}
+
+.ql-app-badge span {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--ql-shell-green), #2d9a75);
+  color: #05130d;
+  font: 900 11px/1 "Space Mono", ui-monospace, monospace;
+}
+
+.ql-app-badge strong {
+  font: 850 13px/1 "Inter", system-ui, sans-serif;
+}
+
+.ql-bubble {
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--ql-shell-border);
+  border-radius: 999px;
+  color: var(--ql-shell-muted);
+  background: rgba(255, 255, 255, .035);
+  font: 800 11px/1 "Inter", system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.ql-bubble i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ql-shell-blue);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--ql-shell-blue) 70%, transparent);
+}
+
+.ql-bubble strong {
+  color: var(--ql-shell-text);
+}
+
+.ql-bubble.ok i { background: var(--ql-shell-green); box-shadow: 0 0 14px rgba(93, 211, 158, .72); }
+.ql-bubble.info i { background: var(--ql-shell-blue); }
+.ql-bubble.warn i { background: var(--ql-shell-amber); box-shadow: 0 0 14px rgba(255, 209, 102, .72); }
+.ql-bubble.error i { background: var(--ql-shell-red); box-shadow: 0 0 14px rgba(255, 107, 138, .72); }
+
+.ql-icon-command,
+.ql-drawer-actions button,
+.ql-modal-actions button,
+.ql-round-btn {
+  min-height: 36px;
+  border: 1px solid var(--ql-shell-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .045);
+  color: var(--ql-shell-text);
+  font: 850 12px/1 "Inter", system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+
+.ql-icon-command,
+.ql-drawer-actions button,
+.ql-modal-actions button {
+  padding: 0 12px;
+}
+
+.ql-icon-command:hover,
+.ql-drawer-actions button:hover,
+.ql-modal-actions button:hover,
+.ql-round-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--ql-shell-border-hot);
+  background: rgba(93, 211, 158, .10);
+}
+
+.ql-icon-command.primary,
+.ql-modal-actions .primary {
+  border-color: rgba(93, 211, 158, .5);
+  background: linear-gradient(180deg, var(--ql-shell-green), #2d9a75);
+  color: #04130d;
+}
+
+.ql-round-btn {
+  width: 36px;
+  padding: 0;
+}
+
+.ql-right-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  width: min(380px, calc(100vw - 28px));
+  padding: 18px;
+  border-left: 1px solid var(--ql-shell-border);
+  background: linear-gradient(180deg, rgba(15, 23, 35, .98), rgba(8, 13, 22, .98));
+  box-shadow: -28px 0 80px rgba(0, 0, 0, .45);
+  transform: translateX(104%);
+  transition: transform .22s ease;
+  overflow: auto;
+}
+
+.ql-right-drawer.open {
+  transform: translateX(0);
+}
+
+.ql-drawer-head,
+.ql-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.ql-drawer-head p,
+.ql-modal-head p {
+  margin: 0 0 5px;
+  color: var(--ql-shell-green);
+  font: 900 10px/1 "Space Mono", ui-monospace, monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.ql-drawer-head h2,
+.ql-modal-head h2 {
+  margin: 0;
+  color: var(--ql-shell-text);
+  font: 850 22px/1.1 "Inter", system-ui, sans-serif;
+}
+
+.ql-drawer-section {
+  padding: 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--ql-shell-border);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .035);
+}
+
+.ql-drawer-section h3 {
+  margin: 0 0 10px;
+  color: var(--ql-shell-text);
+  font-size: 14px;
+}
+
+.ql-drawer-section p {
+  margin: 0;
+  color: var(--ql-shell-muted);
+  line-height: 1.5;
+}
+
+.ql-drawer-actions,
+.ql-drawer-bubbles {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.ql-command-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: none;
+}
+
+.ql-command-modal.open {
+  display: block;
+}
+
+.ql-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 5, 10, .62);
+  backdrop-filter: blur(5px);
+}
+
+.ql-modal-card {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(720px, calc(100vw - 36px));
+  max-height: calc(100vh - 60px);
+  transform: translate(-50%, -50%);
+  padding: 18px;
+  border: 1px solid var(--ql-shell-border-hot);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(17, 27, 41, .98), rgba(9, 15, 24, .98));
+  box-shadow: 0 34px 110px rgba(0, 0, 0, .62);
+  overflow: auto;
+}
+
+.ql-modal-body {
+  display: grid;
+  gap: 14px;
+}
+
+.ql-template-field {
+  display: grid;
+  gap: 7px;
+  color: var(--ql-shell-muted);
+  font: 800 10px/1 "Space Mono", ui-monospace, monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.ql-template-field select,
+.ql-template-preview {
+  width: 100%;
+  border: 1px solid var(--ql-shell-border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .045);
+  color: var(--ql-shell-text);
+}
+
+.ql-template-field select {
+  min-height: 44px;
+  padding: 0 12px;
+  font: 800 14px/1 "Inter", system-ui, sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.ql-template-preview {
+  min-height: 118px;
+  padding: 14px;
+  color: #d9e5ee;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.ql-modal-actions {
+  flex-wrap: wrap;
+}
+
+.ql-workbench-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 200;
+  max-width: min(420px, calc(100vw - 44px));
+  padding: 13px 15px;
+  border: 1px solid rgba(93, 211, 158, .36);
+  border-radius: 14px;
+  background: rgba(12, 20, 32, .95);
+  color: var(--ql-shell-text);
+  box-shadow: 0 22px 56px -22px rgba(0, 0, 0, .75);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+.ql-workbench-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Shared decluttering */
+body.ql-shell-v2 .ql-workbench-bar,
+body.ql-shell-v2 .ql-workbench-grid {
+  display: none !important;
+}
+
+body.ql-shell-v2 .workspace,
+body.ql-shell-v2 .ocean-shell,
+body.ql-shell-v2 .docs-shell,
+body.ql-shell-v2 .escola-shell,
+body.ql-shell-v2 .llm-shell {
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+body.ql-shell-v2 .harness-card.chat-card,
+body.ql-shell-v2 .chat-panel,
+body.ql-shell-v2 .llm-chat,
+body.ql-shell-v2 .chat-stage,
+body.ql-shell-v2 .docs-panel,
+body.ql-shell-v2 .panel {
+  border-radius: 18px !important;
+  border-color: var(--ql-shell-border) !important;
+  background: color-mix(in srgb, var(--ql-shell-panel) 92%, transparent) !important;
+  box-shadow: 0 24px 80px -58px rgba(0, 0, 0, .86) !important;
+}
+
+body.ql-shell-v2 .messages,
+body.ql-shell-v2 .chat-log,
+body.ql-shell-v2 .chat-window,
+body.ql-shell-v2 .chat-stream,
+body.ql-shell-v2 .message-stream {
+  border-color: rgba(143, 167, 190, .13) !important;
+  background:
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.016) 1px, transparent 1px),
+    rgba(5, 10, 18, .48) !important;
+  background-size: 48px 48px !important;
+}
+
+body.ql-shell-v2 textarea,
+body.ql-shell-v2 input,
+body.ql-shell-v2 select {
+  outline: none;
+}
+
+body.ql-shell-v2 textarea:focus,
+body.ql-shell-v2 input:focus,
+body.ql-shell-v2 select:focus {
+  border-color: rgba(93, 211, 158, .55) !important;
+  box-shadow: 0 0 0 3px rgba(93, 211, 158, .13) !important;
+}
+
+body.ql-shell-v2 #runBtn,
+body.ql-shell-v2 #sendBtn,
+body.ql-shell-v2 #queryBtn,
+body.ql-shell-v2 #processBtn,
+body.ql-shell-v2 .send-action,
+body.ql-shell-v2 .primary-action {
+  border-color: rgba(93, 211, 158, .48) !important;
+  background: linear-gradient(180deg, var(--ql-shell-green), #2d9a75) !important;
+  color: #04130d !important;
+  font-weight: 850 !important;
+}
+
+/* Harness: reduce the heavy left rail and keep the conversation dominant. */
+body.ql-wb-harness .app-shell {
+  grid-template-columns: 236px minmax(0, 1fr) !important;
+}
+
+body.ql-wb-harness .sidebar {
+  position: relative;
+  gap: 14px !important;
+  padding: 16px 10px 12px !important;
+  background: rgba(8, 13, 22, .74) !important;
+  backdrop-filter: blur(18px);
+}
+
+body.ql-wb-harness .brand-block {
+  padding-inline: 8px !important;
+}
+
+body.ql-wb-harness .nav-item,
+body.ql-wb-harness .footer-item {
+  min-height: 42px;
+  border-radius: 11px !important;
+  font-size: 13px;
+}
+
+body.ql-wb-harness .nav-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(93, 211, 158, .15);
+  border-radius: 10px;
+  background: rgba(93, 211, 158, .08);
+  color: var(--ql-shell-green);
+  font: 900 10px/1 "Space Mono", ui-monospace, monospace;
+}
+
+body.ql-left-collapsed.ql-wb-harness .app-shell {
+  grid-template-columns: 78px minmax(0, 1fr) !important;
+}
+
+body.ql-left-collapsed.ql-wb-harness .sidebar {
+  align-items: center;
+}
+
+body.ql-left-collapsed.ql-wb-harness .brand-block strong,
+body.ql-left-collapsed.ql-wb-harness .brand-block span,
+body.ql-left-collapsed.ql-wb-harness .nav-item,
+body.ql-left-collapsed.ql-wb-harness .footer-item,
+body.ql-left-collapsed.ql-wb-harness .section-label,
+body.ql-left-collapsed.ql-wb-harness .chat-list,
+body.ql-left-collapsed.ql-wb-harness .chat-search,
+body.ql-left-collapsed.ql-wb-harness #themeSlot {
+  font-size: 0 !important;
+}
+
+body.ql-left-collapsed.ql-wb-harness .nav-item,
+body.ql-left-collapsed.ql-wb-harness .footer-item {
+  justify-content: center;
+  padding: 8px !important;
+}
+
+body.ql-left-collapsed.ql-wb-harness .chat-list-wrap {
+  flex: 0 0 auto;
+}
+
+body.ql-left-collapsed:not(.ql-wb-harness) .layout {
+  grid-template-columns: 78px minmax(0, 1fr) !important;
+}
+
+body.ql-left-collapsed:not(.ql-wb-harness) aside:not(.sidebar) {
+  width: 78px !important;
+  padding: 16px 10px !important;
+}
+
+body.ql-left-collapsed:not(.ql-wb-harness) aside:not(.sidebar) .nav-label,
+body.ql-left-collapsed:not(.ql-wb-harness) aside:not(.sidebar) .nav-divider,
+body.ql-left-collapsed:not(.ql-wb-harness) aside:not(.sidebar) #themeSlot,
+body.ql-left-collapsed:not(.ql-wb-harness) aside:not(.sidebar) .nav-link span:not(.nav-icon) {
+  display: none !important;
+}
+
+body.ql-left-collapsed:not(.ql-wb-harness) aside:not(.sidebar) .nav-link {
+  justify-content: center;
+  padding-inline: 8px !important;
+}
+
+body.ql-wb-harness .workspace {
+  padding: 18px !important;
+}
+
+body.ql-wb-harness .workspace-header {
+  display: none !important;
+}
+
+body.ql-wb-harness .chat-card {
+  height: calc(100vh - 88px) !important;
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+body.ql-wb-harness .diagnostic-panel {
+  grid-template-columns: repeat(5, minmax(130px, 1fr)) !important;
+}
+
+body.ql-wb-harness .token-usage,
+body.ql-wb-harness .chat-meta {
+  color: var(--ql-shell-muted) !important;
+}
+
+/* Other UIs: make controls read as hidden panels instead of permanent clutter. */
+body.ql-wb-llm .llm-control-panel,
+body.ql-wb-documents .ingest-panel {
+  border-radius: 18px !important;
+}
+
+body.ql-wb-escola .escola-shell {
+  grid-template-rows: auto auto minmax(0, 1fr) !important;
+  gap: 12px !important;
+}
+
+body.ql-wb-escola .chat-topbar {
+  min-height: 0 !important;
+  align-items: center !important;
+  border-radius: 18px !important;
+  padding: 14px 16px !important;
+  background:
+    linear-gradient(135deg, rgba(15, 23, 35, .96), rgba(10, 18, 27, .92)) !important;
+  box-shadow: 0 20px 56px -42px rgba(0, 0, 0, .85) !important;
+}
+
+body.ql-wb-escola .chat-topbar h1 {
+  font-size: clamp(22px, 2vw, 30px) !important;
+}
+
+body.ql-wb-escola .top-actions {
+  margin-left: auto;
+}
+
+body.ql-wb-escola .metric {
+  min-width: 92px !important;
+  padding: 8px 10px !important;
+  border-radius: 12px !important;
+}
+
+body.ql-wb-escola .metric span {
+  font-size: 11px !important;
+}
+
+body.ql-wb-escola .metric strong {
+  font-size: 14px !important;
+}
+
+body.ql-wb-escola .ghost-action,
+body.ql-wb-escola .primary-action.slim {
+  height: 38px !important;
+  border-radius: 12px !important;
+}
+
+body.ql-wb-escola .chat-stage {
+  min-height: 0 !important;
+}
+
+body.ql-wb-escola .chat-stream {
+  padding: 18px !important;
+}
+
+body.ql-wb-escola .message-body {
+  border-radius: 14px !important;
+}
+
+html[data-theme="light"] body.ql-wb-escola .chat-topbar {
+  background: linear-gradient(135deg, #ffffff, #f3f8fb) !important;
+  border: 1px solid rgba(27, 43, 56, .12) !important;
+  color: #17242f !important;
+}
+
+html[data-theme="light"] body.ql-wb-escola .chat-topbar .eyebrow {
+  color: #12946a !important;
+}
+
+html[data-theme="light"] body.ql-wb-escola .metric {
+  background: #ffffff !important;
+  border-color: rgba(27, 43, 56, .12) !important;
+}
+
+html[data-theme="light"] body.ql-wb-escola .metric span {
+  color: #5f7180 !important;
+}
+
+html[data-theme="light"] body.ql-wb-escola .metric strong {
+  color: #17242f !important;
+}
+
+html[data-theme="light"] body.ql-wb-escola .ghost-action {
+  background: #ffffff !important;
+  border-color: rgba(27, 43, 56, .14) !important;
+  color: #17242f !important;
+}
+
+body.ql-focus-mode .ql-command-shell {
+  opacity: .36;
+}
+
+body.ql-focus-mode .ql-command-shell:hover {
+  opacity: 1;
+}
+
+body.ql-focus-mode.ql-wb-harness .sidebar,
+body.ql-focus-mode .llm-control-panel,
+body.ql-focus-mode .docs-panel:not(.result-panel),
+body.ql-focus-mode .chat-topbar {
+  display: none !important;
+}
+
+body.ql-focus-mode.ql-wb-harness .app-shell {
+  grid-template-columns: 1fr !important;
+}
+
+@media (max-width: 980px) {
+  .ql-command-shell {
+    position: static;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ql-command-main,
+  .ql-command-actions,
+  .ql-status-bubbles {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .ql-command-actions .ql-icon-command {
+    flex: 1 1 140px;
+  }
+
+  body.ql-wb-harness .app-shell,
+  body.ql-left-collapsed.ql-wb-harness .app-shell {
+    grid-template-columns: 1fr !important;
+  }
+
+  body.ql-wb-harness .sidebar {
+    display: none !important;
+  }
+
+  body.ql-wb-harness .chat-card {
+    height: calc(100vh - 128px) !important;
+  }
+}
+
+@media (max-width: 620px) {
+  .ql-status-bubbles {
+    display: none;
+  }
+
+  .ql-modal-actions button,
+  .ql-drawer-actions button {
+    width: 100%;
+  }
+}
+
+html[data-theme="light"] body.ql-shell-v2 {
+  --ql-shell-bg: #eef3f5;
+  --ql-shell-panel: rgba(255, 255, 255, .88);
+  --ql-shell-panel-strong: rgba(255, 255, 255, .96);
+  --ql-shell-border: rgba(31, 49, 64, .13);
+  --ql-shell-text: #172026;
+  --ql-shell-muted: #627380;
+}
+
+html[data-theme="light"] .ql-right-drawer,
+html[data-theme="light"] .ql-modal-card,
+html[data-theme="light"] .ql-command-shell {
+  background: var(--ql-shell-panel-strong);
+}
+
+html[data-theme="light"] .ql-template-preview,
+html[data-theme="light"] .ql-template-field select,
+html[data-theme="light"] .ql-drawer-section {
+  background: #f7fafb;
+}
+
+/* Light mode polish: crisp, calm, and fully readable across the shared chat UIs. */
+html[data-theme="light"] body.ql-shell-v2 {
+  --ql-shell-bg: #f3f7fa;
+  --ql-shell-panel: rgba(255, 255, 255, .92);
+  --ql-shell-panel-strong: rgba(255, 255, 255, .98);
+  --ql-shell-border: rgba(27, 43, 56, .14);
+  --ql-shell-border-hot: rgba(18, 148, 106, .34);
+  --ql-shell-text: #17242f;
+  --ql-shell-muted: #5f7180;
+  --ql-shell-green: #12946a;
+  --ql-shell-blue: #2563eb;
+  --ql-shell-amber: #b7791f;
+  --ql-shell-red: #c2415d;
+  background:
+    radial-gradient(900px 420px at 22% -10%, rgba(37, 99, 235, .10), transparent 64%),
+    radial-gradient(720px 320px at 100% 6%, rgba(18, 148, 106, .10), transparent 60%),
+    linear-gradient(180deg, #f8fbfd 0%, #edf3f7 100%) !important;
+  color: var(--ql-shell-text) !important;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .workspace,
+html[data-theme="light"] body.ql-shell-v2 .ocean-shell,
+html[data-theme="light"] body.ql-shell-v2 .docs-shell,
+html[data-theme="light"] body.ql-shell-v2 .escola-shell,
+html[data-theme="light"] body.ql-shell-v2 .llm-shell,
+html[data-theme="light"] body.ql-shell-v2 .app-shell {
+  background: transparent !important;
+  color: var(--ql-shell-text) !important;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .ql-command-shell {
+  border-color: rgba(27, 43, 56, .12);
+  background: rgba(255, 255, 255, .90);
+  box-shadow: 0 18px 48px -34px rgba(31, 49, 64, .42);
+}
+
+html[data-theme="light"] body.ql-shell-v2 .ql-app-badge {
+  border-color: rgba(18, 148, 106, .24);
+  background: #ecfdf5;
+  color: #123026;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .ql-app-badge span,
+html[data-theme="light"] body.ql-shell-v2 .ql-icon-command.primary,
+html[data-theme="light"] body.ql-shell-v2 .ql-modal-actions .primary,
+html[data-theme="light"] body.ql-shell-v2 #runBtn,
+html[data-theme="light"] body.ql-shell-v2 #sendBtn,
+html[data-theme="light"] body.ql-shell-v2 #queryBtn,
+html[data-theme="light"] body.ql-shell-v2 #processBtn,
+html[data-theme="light"] body.ql-shell-v2 .send-action,
+html[data-theme="light"] body.ql-shell-v2 .primary-action {
+  background: linear-gradient(180deg, #34d399, #10b981) !important;
+  color: #052e20 !important;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .ql-bubble {
+  border-color: rgba(27, 43, 56, .12);
+  background: #ffffff;
+  color: #617383;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .ql-bubble strong,
+html[data-theme="light"] body.ql-shell-v2 .ql-drawer-head h2,
+html[data-theme="light"] body.ql-shell-v2 .ql-modal-head h2,
+html[data-theme="light"] body.ql-shell-v2 .ql-drawer-section h3 {
+  color: #17242f;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .ql-icon-command,
+html[data-theme="light"] body.ql-shell-v2 .ql-drawer-actions button,
+html[data-theme="light"] body.ql-shell-v2 .ql-modal-actions button,
+html[data-theme="light"] body.ql-shell-v2 .ql-round-btn {
+  border-color: rgba(27, 43, 56, .13);
+  background: #ffffff;
+  color: #243442;
+  box-shadow: 0 10px 24px -20px rgba(31, 49, 64, .55);
+}
+
+html[data-theme="light"] body.ql-shell-v2 .ql-icon-command:hover,
+html[data-theme="light"] body.ql-shell-v2 .ql-drawer-actions button:hover,
+html[data-theme="light"] body.ql-shell-v2 .ql-modal-actions button:hover,
+html[data-theme="light"] body.ql-shell-v2 .ql-round-btn:hover {
+  border-color: rgba(18, 148, 106, .32);
+  background: #ecfdf5;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .ql-right-drawer,
+html[data-theme="light"] body.ql-shell-v2 .ql-modal-card {
+  border-color: rgba(27, 43, 56, .14);
+  background: #ffffff;
+  box-shadow: 0 30px 90px rgba(31, 49, 64, .18);
+}
+
+html[data-theme="light"] body.ql-shell-v2 .ql-modal-backdrop {
+  background: rgba(31, 49, 64, .24);
+}
+
+html[data-theme="light"] body.ql-shell-v2 .ql-drawer-section,
+html[data-theme="light"] body.ql-shell-v2 .ql-template-preview,
+html[data-theme="light"] body.ql-shell-v2 .ql-template-field select {
+  border-color: rgba(27, 43, 56, .12);
+  background: #f8fbfd;
+  color: #17242f;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .harness-card.chat-card,
+html[data-theme="light"] body.ql-shell-v2 .chat-panel,
+html[data-theme="light"] body.ql-shell-v2 .llm-chat,
+html[data-theme="light"] body.ql-shell-v2 .chat-stage,
+html[data-theme="light"] body.ql-shell-v2 .docs-panel,
+html[data-theme="light"] body.ql-shell-v2 .panel {
+  border-color: rgba(27, 43, 56, .12) !important;
+  background: rgba(255, 255, 255, .96) !important;
+  box-shadow: 0 20px 58px -44px rgba(31, 49, 64, .38) !important;
+  color: #17242f !important;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .messages,
+html[data-theme="light"] body.ql-shell-v2 .chat-log,
+html[data-theme="light"] body.ql-shell-v2 .chat-window,
+html[data-theme="light"] body.ql-shell-v2 .chat-stream,
+html[data-theme="light"] body.ql-shell-v2 .message-stream {
+  border-color: rgba(27, 43, 56, .10) !important;
+  background:
+    linear-gradient(rgba(22, 36, 48, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 36, 48, .03) 1px, transparent 1px),
+    #f8fbfd !important;
+  color: #17242f !important;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .msg-agent,
+html[data-theme="light"] body.ql-shell-v2 .message.assistant,
+html[data-theme="light"] body.ql-shell-v2 .chat-message.assistant {
+  background: #ffffff !important;
+  border-color: rgba(27, 43, 56, .12) !important;
+  color: #17242f !important;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .msg-user,
+html[data-theme="light"] body.ql-shell-v2 .message.user,
+html[data-theme="light"] body.ql-shell-v2 .chat-message.user {
+  background: #eaf5ff !important;
+  border-color: #bdd8ff !important;
+  color: #17242f !important;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .msg-body,
+html[data-theme="light"] body.ql-shell-v2 .message-body,
+html[data-theme="light"] body.ql-shell-v2 .text-block,
+html[data-theme="light"] body.ql-shell-v2 .panel-card p,
+html[data-theme="light"] body.ql-shell-v2 pre {
+  color: #17242f !important;
+}
+
+html[data-theme="light"] body.ql-shell-v2 input,
+html[data-theme="light"] body.ql-shell-v2 select,
+html[data-theme="light"] body.ql-shell-v2 textarea {
+  border-color: rgba(27, 43, 56, .16) !important;
+  background: #ffffff !important;
+  color: #17242f !important;
+}
+
+html[data-theme="light"] body.ql-shell-v2 input::placeholder,
+html[data-theme="light"] body.ql-shell-v2 textarea::placeholder {
+  color: #7b8c99 !important;
+}
+
+html[data-theme="light"] body.ql-wb-harness .sidebar,
+html[data-theme="light"] body.ql-shell-v2 aside:not(.sidebar) {
+  background: rgba(255, 255, 255, .92) !important;
+  border-color: rgba(27, 43, 56, .12) !important;
+  box-shadow: 12px 0 38px -30px rgba(31, 49, 64, .35) !important;
+}
+
+html[data-theme="light"] body.ql-wb-harness .nav-icon {
+  border-color: rgba(18, 148, 106, .18);
+  background: #ecfdf5;
+  color: #0f7c5a;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .nav-link,
+html[data-theme="light"] body.ql-shell-v2 .nav-item,
+html[data-theme="light"] body.ql-shell-v2 .footer-item {
+  color: #526574 !important;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .nav-link:hover,
+html[data-theme="light"] body.ql-shell-v2 .nav-item:hover,
+html[data-theme="light"] body.ql-shell-v2 .footer-item:hover,
+html[data-theme="light"] body.ql-shell-v2 .nav-link.active,
+html[data-theme="light"] body.ql-shell-v2 .nav-item.active {
+  background: #eef7f4 !important;
+  border-color: rgba(18, 148, 106, .18) !important;
+  color: #17242f !important;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .diagnostic-panel div,
+html[data-theme="light"] body.ql-shell-v2 .panel-card,
+html[data-theme="light"] body.ql-shell-v2 .panel-list li,
+html[data-theme="light"] body.ql-shell-v2 .search-hit,
+html[data-theme="light"] body.ql-shell-v2 .attachment-chip,
+html[data-theme="light"] body.ql-shell-v2 .attachment-preview {
+  border-color: rgba(27, 43, 56, .11) !important;
+  background: #f8fbfd !important;
+  color: #17242f !important;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .chat-card form,
+html[data-theme="light"] body.ql-shell-v2 .chat-composer,
+html[data-theme="light"] body.ql-shell-v2 .composer {
+  background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.98) 34%) !important;
+}
+
+html[data-theme="light"] body.ql-shell-v2 .ql-workbench-toast {
+  border-color: rgba(18, 148, 106, .24);
+  background: #ffffff;
+  color: #17242f;
+  box-shadow: 0 22px 58px -28px rgba(31, 49, 64, .42);
+}
+
+/* Harness sidebar v3: compact conversation rail inspired by modern chat apps. */
+body.ql-wb-harness .app-shell {
+  grid-template-columns: 264px minmax(0, 1fr) !important;
+}
+
+body.ql-wb-harness .sidebar {
+  gap: 12px !important;
+  padding: 14px 10px !important;
+  background:
+    linear-gradient(180deg, rgba(12, 18, 28, .94), rgba(8, 12, 20, .98)) !important;
+  border-right: 1px solid rgba(143, 167, 190, .13) !important;
+}
+
+body.ql-wb-harness .brand-block {
+  min-height: 44px;
+  padding: 6px 8px !important;
+  border-radius: 14px;
+}
+
+body.ql-wb-harness .brand-block .logo-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+}
+
+body.ql-wb-harness .brand-block strong {
+  font: 850 14px/1.1 "Inter", system-ui, sans-serif !important;
+}
+
+body.ql-wb-harness .brand-block span {
+  font-size: 11px !important;
+}
+
+body.ql-wb-harness .primary-nav {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px !important;
+  padding: 0 2px 8px;
+  border-bottom: 1px solid rgba(143, 167, 190, .10);
+}
+
+body.ql-wb-harness .primary-nav .nav-item {
+  min-height: 38px !important;
+  gap: 8px !important;
+  padding: 8px !important;
+  border: 1px solid rgba(143, 167, 190, .10) !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, .035) !important;
+  color: rgba(237, 245, 251, .82) !important;
+  font-size: 11px !important;
+  font-weight: 800;
+}
+
+body.ql-wb-harness .primary-nav .nav-item:first-child {
+  grid-column: 1 / -1;
+  min-height: 44px !important;
+  justify-content: center;
+  border-color: rgba(93, 211, 158, .34) !important;
+  background: rgba(93, 211, 158, .12) !important;
+  color: #effff8 !important;
+  font-size: 13px !important;
+}
+
+body.ql-wb-harness .primary-nav .nav-item:hover,
+body.ql-wb-harness .primary-nav .nav-item.active {
+  transform: none !important;
+  border-color: rgba(93, 211, 158, .28) !important;
+  background: rgba(93, 211, 158, .10) !important;
+}
+
+body.ql-wb-harness .nav-icon {
+  width: 25px !important;
+  height: 25px !important;
+  flex-basis: 25px !important;
+  border-radius: 9px !important;
+  font-size: 9px !important;
+}
+
+body.ql-wb-harness .chat-list-wrap {
+  gap: 8px !important;
+  min-height: 0;
+  padding: 2px 2px 0;
+}
+
+body.ql-wb-harness .chat-list-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+body.ql-wb-harness .section-label {
+  padding: 4px 8px 0 !important;
+  color: rgba(149, 166, 184, .78) !important;
+  font-size: 10px !important;
+}
+
+body.ql-wb-harness .chat-search {
+  width: 100% !important;
+  min-height: 32px;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  border-color: rgba(143, 167, 190, .12) !important;
+  background: rgba(255, 255, 255, .045) !important;
+  color: var(--ql-shell-text) !important;
+  font-size: 12px !important;
+  padding: 0 10px !important;
+}
+
+body.ql-wb-harness .chat-list {
+  gap: 4px !important;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+
+body.ql-wb-harness .chat-row {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: 28px minmax(0, 1fr) auto !important;
+  gap: 9px !important;
+  min-height: 48px;
+  padding: 7px 7px 7px 8px !important;
+  border: 1px solid transparent;
+  border-radius: 13px !important;
+  color: rgba(237, 245, 251, .88) !important;
+}
+
+body.ql-wb-harness .chat-row:hover {
+  background: rgba(255, 255, 255, .055) !important;
+  border-color: rgba(143, 167, 190, .12);
+}
+
+body.ql-wb-harness .chat-row.active {
+  background: rgba(93, 211, 158, .12) !important;
+  border-color: rgba(93, 211, 158, .26);
+}
+
+body.ql-wb-harness .chat-row.active::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--ql-shell-green);
+}
+
+body.ql-wb-harness .chat-dot {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  border-radius: 10px;
+  background: rgba(127, 178, 255, .12);
+  color: #9cc4ff;
+  font: 900 10px/1 "Space Mono", ui-monospace, monospace;
+}
+
+body.ql-wb-harness .chat-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+body.ql-wb-harness .chat-title {
+  font-size: 13px !important;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+body.ql-wb-harness .chat-copy small {
+  color: rgba(149, 166, 184, .72);
+  font-size: 11px;
+}
+
+body.ql-wb-harness .chat-actions {
+  align-self: center;
+  gap: 3px !important;
+}
+
+body.ql-wb-harness .icon-btn {
+  width: 30px !important;
+  height: 28px !important;
+  border: 1px solid rgba(143, 167, 190, .10) !important;
+  border-radius: 9px !important;
+  background: rgba(255, 255, 255, .04) !important;
+  color: rgba(237, 245, 251, .70) !important;
+  font: 850 10px/1 "Inter", system-ui, sans-serif !important;
+}
+
+body.ql-wb-harness .icon-btn:hover {
+  color: var(--ql-shell-text) !important;
+  border-color: rgba(93, 211, 158, .26) !important;
+  background: rgba(93, 211, 158, .10) !important;
+}
+
+body.ql-wb-harness .sidebar-footer {
+  max-height: 39vh;
+  overflow: auto;
+  gap: 3px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid rgba(143, 167, 190, .10) !important;
+  scrollbar-width: thin;
+}
+
+body.ql-wb-harness .footer-item {
+  min-height: 33px !important;
+  padding: 5px 7px !important;
+  border-radius: 10px !important;
+  font-size: 11px !important;
+  color: rgba(237, 245, 251, .74) !important;
+}
+
+body.ql-wb-harness .footer-item.danger {
+  color: #ff9aac !important;
+}
+
+body.ql-wb-harness .platform-label {
+  padding-top: 9px !important;
+}
+
+body.ql-left-collapsed.ql-wb-harness .app-shell {
+  grid-template-columns: 72px minmax(0, 1fr) !important;
+}
+
+body.ql-left-collapsed.ql-wb-harness .sidebar {
+  padding-inline: 8px !important;
+}
+
+body.ql-left-collapsed.ql-wb-harness .primary-nav {
+  grid-template-columns: 1fr;
+}
+
+body.ql-left-collapsed.ql-wb-harness .chat-search,
+body.ql-left-collapsed.ql-wb-harness .platform-label,
+body.ql-left-collapsed.ql-wb-harness .chat-copy,
+body.ql-left-collapsed.ql-wb-harness .chat-actions {
+  display: none !important;
+}
+
+body.ql-left-collapsed.ql-wb-harness .chat-row {
+  grid-template-columns: 1fr !important;
+  justify-items: center;
+  padding: 7px !important;
+}
+
+body.ql-left-collapsed.ql-wb-harness .chat-list-head {
+  display: block;
+}
+
+html[data-theme="light"] body.ql-wb-harness .sidebar {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(247, 250, 251, .98)) !important;
+}
+
+html[data-theme="light"] body.ql-wb-harness .primary-nav {
+  border-bottom-color: rgba(27, 43, 56, .10);
+}
+
+html[data-theme="light"] body.ql-wb-harness .primary-nav .nav-item,
+html[data-theme="light"] body.ql-wb-harness .chat-search,
+html[data-theme="light"] body.ql-wb-harness .icon-btn {
+  border-color: rgba(27, 43, 56, .10) !important;
+  background: #ffffff !important;
+  color: #2b3b48 !important;
+}
+
+html[data-theme="light"] body.ql-wb-harness .primary-nav .nav-item:first-child,
+html[data-theme="light"] body.ql-wb-harness .chat-row.active {
+  border-color: rgba(18, 148, 106, .22) !important;
+  background: #ecfdf5 !important;
+  color: #17242f !important;
+}
+
+html[data-theme="light"] body.ql-wb-harness .chat-row {
+  color: #243442 !important;
+}
+
+html[data-theme="light"] body.ql-wb-harness .chat-row:hover {
+  background: #f4f8fa !important;
+  border-color: rgba(27, 43, 56, .10);
+}
+
+html[data-theme="light"] body.ql-wb-harness .chat-dot {
+  background: #eaf2ff;
+  color: #2563eb;
+}
+
+html[data-theme="light"] body.ql-wb-harness .chat-copy small,
+html[data-theme="light"] body.ql-wb-harness .section-label {
+  color: #647684 !important;
+}
+
+html[data-theme="light"] body.ql-wb-harness .footer-item {
+  color: #526574 !important;
+}
+
+/* Harness side panel width fix: override global aside shell sizing. */
+body.ql-wb-harness #sidePanel.side-panel {
+  width: min(920px, 94vw) !important;
+  max-width: 94vw !important;
+}
+
+body.ql-wb-harness #sidePanel.side-panel.open {
+  transform: translateX(0) !important;
+}

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ECC | QuantLabs AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=20260614-template">
+  <link rel="stylesheet" href="/dashboard/css/quantlabs-vue-shell.css?v=20260614-vue-shell">
+  <link rel="stylesheet" href="./css/ecc.css?v=20260622-ecc-1">
+  <link rel="stylesheet" href="/css/casaos-quantlabs-20260625-v3.css">
+</head>
+<body class="ecc-page">
+<header>
+  <a href="/dashboard/" class="logo"><img class="logo-icon" src="/assets/quantlabs-logo.svg" alt="QuantLabs"><span class="logo-name">QuantLabs AI</span><span class="logo-badge">ECC</span></a>
+  <div class="header-right">
+    <div class="session-pill"><div class="session-dot"></div><span>Agent harness OS</span></div>
+    <a href="https://github.com/rmrodriguezgit/ECC" class="session-pill" target="_blank" rel="noopener">Repositorio</a>
+    <a href="/dashboard/harness/" class="session-pill">Harness</a>
+  </div>
+</header>
+
+<div class="layout">
+  <aside></aside>
+  <main class="ecc-shell">
+    <section class="ecc-hero fade">
+      <div class="hero-copy">
+        <p class="eyebrow">EVERYTHING CLAUDE CODE</p>
+        <h1>ECC como sistema operativo de trabajo agentico.</h1>
+        <p class="hero-lead">Un apartado para operar, auditar e instalar el ecosistema ECC dentro de QuantLabs: skills, agentes, reglas, hooks, comandos y patrones cross-harness para Codex, Claude Code, Cursor, OpenCode, Gemini y terminal workflows.</p>
+        <div class="hero-actions">
+          <a class="primary-link" href="#operador">Ejecutar workflow</a>
+          <a class="secondary-link" href="#catalogo">Ver catalogo</a>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img src="./assets/hero.png" alt="ECC agent harness operating system">
+      </div>
+    </section>
+
+    <section class="ecc-kpis fade" id="catalogo">
+      <article><small>Skills</small><strong>271</strong><span>workflows reutilizables</span></article>
+      <article><small>Agentes</small><strong>67</strong><span>roles especializados</span></article>
+      <article><small>Comandos</small><strong>92</strong><span>operacion slash/CLI</span></article>
+      <article><small>Rulesets</small><strong>21</strong><span>capas por lenguaje</span></article>
+    </section>
+
+    <section class="ecc-operator fade" id="operador">
+      <article class="ecc-panel operator-panel">
+        <div class="operator-head">
+          <div>
+            <p class="eyebrow">OPERADOR ECC</p>
+            <h2>Ejecutar workflow en Harness</h2>
+          </div>
+          <span id="eccRunState">Listo</span>
+        </div>
+        <form id="eccRunForm" class="operator-form">
+          <label>
+            <span>Componente</span>
+            <select id="eccComponent"></select>
+          </label>
+          <label>
+            <span>Workflow</span>
+            <select id="eccWorkflow"></select>
+          </label>
+          <label>
+            <span>Objetivo o modulo</span>
+            <input id="eccTarget" type="text" placeholder="Ej. integrar ESCOLA con OCEAN sin contaminar Polymarket">
+          </label>
+          <label class="operator-context">
+            <span>Contexto adicional</span>
+            <textarea id="eccContext" rows="5" placeholder="Describe qué quieres auditar, mejorar o verificar."></textarea>
+          </label>
+          <button id="eccRunBtn" class="primary-link" type="submit">Ejecutar en Harness</button>
+        </form>
+      </article>
+
+      <article class="ecc-panel result-panel">
+        <div class="operator-head">
+          <div>
+            <p class="eyebrow">RESULTADO</p>
+            <h2 id="eccResultTitle">Sin ejecución todavía</h2>
+            <p id="eccResultMeta" class="result-meta">Centro: Harness</p>
+          </div>
+          <a id="eccHarnessLink" class="secondary-link hidden" href="/dashboard/harness/">Abrir en Harness</a>
+        </div>
+        <div id="eccResult" class="ecc-result empty">Selecciona un workflow y ejecútalo. El resultado queda guardado como conversación de Harness.</div>
+      </article>
+    </section>
+
+    <section class="ecc-grid fade">
+      <article class="ecc-card">
+        <div class="card-head"><div><p>CAPA 1</p><h2>Skills</h2></div><span>271</span></div>
+        <p>Flujos especializados para TDD, seguridad, verificacion, frontend, backend, agentes, investigacion, costos, automatizacion y dominios tecnicos.</p>
+        <ul>
+          <li>verification-loop</li>
+          <li>agentic-engineering</li>
+          <li>security-review</li>
+          <li>frontend-patterns</li>
+        </ul>
+      </article>
+
+      <article class="ecc-card">
+        <div class="card-head"><div><p>CAPA 2</p><h2>Agentes</h2></div><span>67</span></div>
+        <p>Roles listos para revision, arquitectura, exploracion de codigo, resolucion de builds, seguridad, rendimiento, documentacion y coordinacion.</p>
+        <ul>
+          <li>planner</li>
+          <li>code-reviewer</li>
+          <li>security-reviewer</li>
+          <li>harness-optimizer</li>
+        </ul>
+      </article>
+
+      <article class="ecc-card">
+        <div class="card-head"><div><p>CAPA 3</p><h2>Reglas y hooks</h2></div><span>21</span></div>
+        <p>Reglas comunes y por lenguaje para estilo, testing, seguridad, performance y patrones, reforzadas con hooks de verificacion.</p>
+        <ul>
+          <li>common</li>
+          <li>typescript / python / go</li>
+          <li>web / swift / php</li>
+          <li>security + testing</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="ecc-split fade" id="quickstart">
+      <article class="ecc-panel">
+        <p class="eyebrow">QUICK START</p>
+        <h2>Rutas recomendadas</h2>
+        <div class="command-list">
+          <div><span>Codex plugin marketplace</span><code>codex plugin marketplace add rmrodriguezgit/ECC</code></div>
+          <div><span>Manual sync a Codex</span><code>npm install && bash scripts/sync-ecc-to-codex.sh</code></div>
+          <div><span>Claude / target adapter</span><code>node scripts/install-apply.js --target claude --profile developer</code></div>
+          <div><span>Auditoria local</span><code>node scripts/doctor.js --target codex</code></div>
+        </div>
+      </article>
+
+      <article class="ecc-panel accent">
+        <p class="eyebrow">USO EN QUANTLABS</p>
+        <h2>Donde encaja</h2>
+        <div class="fit-list">
+          <div><strong>Harness</strong><span>operacion de agentes, memoria, tareas y herramientas.</span></div>
+          <div><strong>ESCOLA</strong><span>analisis curricular con reglas, evidencia y verificacion.</span></div>
+          <div><strong>OCEAN</strong><span>especialistas cognitivos con workflows reutilizables.</span></div>
+          <div><strong>Validation</strong><span>checklists de riesgo, testing y seguridad.</span></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="guide-band fade">
+      <a href="https://github.com/rmrodriguezgit/ECC/blob/main/the-shortform-guide.md" target="_blank" rel="noopener">
+        <img src="./assets/shortform-header.png" alt="ECC shortform guide">
+        <strong>Shorthand Guide</strong>
+        <small>Setup, fundamentos y filosofia.</small>
+      </a>
+      <a href="https://github.com/rmrodriguezgit/ECC/blob/main/the-longform-guide.md" target="_blank" rel="noopener">
+        <img src="./assets/longform-header.png" alt="ECC longform guide">
+        <strong>Longform Guide</strong>
+        <small>Memoria, tokens, evals y paralelizacion.</small>
+      </a>
+      <a href="https://github.com/rmrodriguezgit/ECC/blob/main/the-security-guide.md" target="_blank" rel="noopener">
+        <img src="./assets/security-header.png" alt="ECC security guide">
+        <strong>Security Guide</strong>
+        <small>Sandboxing, sanitizacion y AgentShield.</small>
+      </a>
+    </section>
+  </main>
+</div>
+
+<script src="../js/platform-menu.js?v=20260625-casaos-menu"></script>
+<script src="../js/session.js?v=20260517-user"></script>
+<script src="./js/ecc.js?v=20260622-concurrent"></script>
+</body>
+</html>
