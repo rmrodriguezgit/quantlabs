@@ -79,19 +79,23 @@ class SessionStore:
             changed = True
         return changed
 
-    def create(self, user_id, title='Nueva conversación') -> SessionState:
+    def create(self, user_id, title='Nueva conversación', scope: str | None = None) -> SessionState:
         state = SessionState(session_id=str(uuid.uuid4()))
         self._ensure_meta(state, title, user_id=user_id)
+        if scope:
+            state.metadata['conversation_scope'] = scope
         self.save(state, user_id)
         return state
 
-    def list(self, user_id):
+    def list(self, user_id, scope: str | None = None):
         user_root = self._user_root(user_id)
         items = []
         for path in user_root.glob('*.json'):
             try:
                 state = SessionState.model_validate_json(path.read_text())
                 self._ensure_meta(state, user_id=user_id)
+                if not self._matches_scope(state, scope):
+                    continue
                 items.append({
                     'id': state.session_id,
                     'title': state.metadata.get('title') or 'Nueva conversación',
@@ -102,6 +106,19 @@ class SessionStore:
             except Exception:
                 pass
         return sorted(items, key=lambda x: x.get('updated_at') or '', reverse=True)
+
+    def _matches_scope(self, state: SessionState, scope: str | None = None) -> bool:
+        actual = str((state.metadata or {}).get('conversation_scope') or '').strip().lower()
+        has_escola_messages = any(
+            str((msg.metadata or {}).get('agent') or '').strip().lower() == 'escola'
+            for msg in state.messages
+        )
+        if scope:
+            requested = str(scope).strip().lower()
+            if requested == 'escola':
+                return actual == 'escola' or has_escola_messages
+            return actual in {'', requested} and not has_escola_messages
+        return actual != 'escola' and not has_escola_messages
 
     def token_usage(self, user_id):
         user_root = self._user_root(user_id)

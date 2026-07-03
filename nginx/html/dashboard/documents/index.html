@@ -8,7 +8,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css?v=20260614-template">
-  <link rel="stylesheet" href="./css/documents.css?v=20260609-prompt">
+  <link rel="stylesheet" href="./css/documents.css?v=20260622-bridge">
+  <link rel="stylesheet" href="/dashboard/css/quantlabs-vue-shell.css?v=20260614-vue-shell">
+  <link rel="stylesheet" href="/dashboard/css/model-chat-workbench.css?v=20260615-harness-links-v4">
+  <link rel="stylesheet" href="/css/casaos-quantlabs-20260625-v3.css">
 </head>
 <body class="docs-page">
 <header>
@@ -31,6 +34,18 @@
         <div class="docs-chip"><span>Estado</span><strong id="statusChip">--</strong></div>
         <div class="docs-chip"><span>Confianza</span><strong id="confidenceChip">--</strong></div>
         <div class="docs-chip"><span>Siguiente</span><strong id="nextAgentChip">--</strong></div>
+      </div>
+    </section>
+
+    <section class="docs-bridge fade" aria-label="Integracion Harness ECC">
+      <div>
+        <strong>Documents independiente</strong>
+        <span>Procesa archivos aquí; abre Harness/ECC/Research en paralelo para análisis, workflows, evidencia o síntesis.</span>
+      </div>
+      <div class="bridge-actions">
+        <button type="button" data-doc-bridge="harness">Analizar en Harness</button>
+        <button type="button" data-doc-bridge="ecc">Workflow ECC</button>
+        <button type="button" data-doc-bridge="research">Enviar a Research</button>
       </div>
     </section>
 
@@ -89,8 +104,9 @@
     </section>
   </main>
 </div>
-<script src="../js/platform-menu.js?v=20260607-documents"></script>
+<script src="../js/platform-menu.js?v=20260625-casaos-menu"></script>
 <script src="../js/session.js?v=20260517-user"></script>
-<script src="./js/documents.js?v=20260609-prompt"></script>
+<script src="./js/documents.js?v=20260622-bridge"></script>
+<script src="/dashboard/js/model-chat-workbench.js?v=20260615-harness-links-v4"></script>
 </body>
 </html>

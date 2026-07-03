@@ -443,16 +443,25 @@ class EscolaDatabaseManager:
         return any(term in lowered for term in plan_terms)
 
     def _detect_subject(self, lowered: str, data: dict[str, Any]) -> dict[str, Any] | None:
+        lowered = re.sub(r"\b([a-z]{2,8})[-\s]+(\d{2,6})\b", lambda m: f"{m.group(1)}{m.group(2)}", lowered)
         subject = self._detect_subject_code(lowered, data)
         if subject:
             return subject
+        query_terms = {
+            term for term in re.findall(r"[\wáéíóúñü]+", lowered)
+            if len(term) >= 4 and term not in {"materia", "materias", "busca", "buscar", "localiza", "semestre", "programa"}
+        }
         for subject in data.get("materias") or []:
             name = self._norm(subject.get("nombre"))
             if name and name in lowered:
                 return subject
+            name_terms = set(re.findall(r"[\wáéíóúñü]+", name))
+            if query_terms and len(query_terms & name_terms) >= min(2, len(query_terms)):
+                return self._merge_plan_subject(data, subject)
         return None
 
     def _detect_subject_code(self, lowered: str, data: dict[str, Any]) -> dict[str, Any] | None:
+        lowered = re.sub(r"\b([a-z]{2,8})[-\s]+(\d{2,6})\b", lambda m: f"{m.group(1)}{m.group(2)}", lowered)
         candidates = re.findall(r"\b[A-Z]{5,12}\b|\b[A-Z]{2,8}[0-9][0-9A-Z]{1,6}\b", str(lowered).upper())
         for code in candidates:
             for subject in data.get("materias") or []:

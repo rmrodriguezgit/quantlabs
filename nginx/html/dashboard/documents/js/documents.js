@@ -46,6 +46,36 @@ function setBusy(isBusy, text = '') {
   $('topStatus').textContent = isBusy ? 'Analizando documento' : 'Document Intelligence listo';
 }
 
+function currentDocumentContext() {
+  const file = selectedFile ? selectedFile.name : ($('fileId').value.trim() || $('filePath').value.trim() || 'documento pendiente');
+  const prompt = $('extractionPrompt').value.trim() || 'Extrae evidencia, riesgos, campos clave y plan de accion.';
+  return `Documento: ${file}. Guia: ${prompt}`;
+}
+
+function openHarness(mode, prompt) {
+  window.open(`/dashboard/harness/?mode=${encodeURIComponent(mode)}&prompt=${encodeURIComponent(prompt)}`, '_blank', 'noopener');
+}
+
+function openEcc(component, workflow, target, context) {
+  window.open(`/dashboard/ecc/?component=${encodeURIComponent(component)}&workflow=${encodeURIComponent(workflow)}&target=${encodeURIComponent(target)}&context=${encodeURIComponent(context)}`, '_blank', 'noopener');
+}
+
+function bindBridge() {
+  document.querySelectorAll('[data-doc-bridge]').forEach(button => {
+    button.addEventListener('click', () => {
+      const context = currentDocumentContext();
+      const action = button.dataset.docBridge;
+      if (action === 'harness') {
+        openHarness('documents', `Analiza el documento con evidencia trazable. ${context}`);
+      } else if (action === 'ecc') {
+        openEcc('documents', 'verification-loop', 'Flujo documental con evidencia y revision humana', context);
+      } else if (action === 'research') {
+        window.open(`/research/?topic=${encodeURIComponent(context)}`, '_blank', 'noopener');
+      }
+    });
+  });
+}
+
 function badge(el, state) {
   el.classList.remove('badge-ok', 'badge-warn', 'badge-bad');
   if (state) el.classList.add(state);
@@ -159,6 +189,7 @@ async function handleProcess() {
 }
 
 function bind() {
+  bindBridge();
   $('documentFile').addEventListener('change', event => {
     selectedFile = event.target.files?.[0] || null;
     if (selectedFile) {
