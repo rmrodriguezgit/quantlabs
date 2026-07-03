@@ -13,14 +13,15 @@ from .jupyter_gpu import JupyterGPUTool
 from .file_analyst import FileAnalystTool
 from .document_intelligence import DocumentIntelligenceTool
 from .escola import EscolaTool
+from .buho import BuhoTool
 
 
 class ToolRegistry:
     allowed_by_role = {
         'guest': {'financial', 'web_api', 'polymarket', 'deep_research', 'dexter_research'},
-        'admin': {'shell', 'python', 'file', 'docker', 'financial', 'web_api', 'mexc_spot', 'polymarket', 'paper_trading', 'deep_research', 'dexter_research', 'jupyter_gpu', 'file_analyst', 'document_intelligence', 'escola'},
-        'teacher': {'python', 'file', 'financial', 'web_api', 'docker', 'polymarket', 'deep_research', 'dexter_research', 'jupyter_gpu', 'file_analyst', 'document_intelligence', 'escola'},
-        'trader': {'python', 'file', 'financial', 'web_api', 'docker', 'mexc_spot', 'polymarket', 'paper_trading', 'deep_research', 'dexter_research', 'jupyter_gpu', 'file_analyst', 'document_intelligence', 'escola'},
+        'admin': {'shell', 'python', 'file', 'docker', 'financial', 'web_api', 'mexc_spot', 'polymarket', 'paper_trading', 'deep_research', 'dexter_research', 'jupyter_gpu', 'file_analyst', 'document_intelligence', 'escola', 'buho'},
+        'teacher': {'python', 'file', 'financial', 'web_api', 'docker', 'polymarket', 'deep_research', 'dexter_research', 'jupyter_gpu', 'file_analyst', 'document_intelligence', 'escola', 'buho'},
+        'trader': {'python', 'file', 'financial', 'web_api', 'docker', 'mexc_spot', 'polymarket', 'paper_trading', 'deep_research', 'dexter_research', 'jupyter_gpu', 'file_analyst', 'document_intelligence', 'escola', 'buho'},
     }
 
     def __init__(self):
@@ -42,6 +43,7 @@ class ToolRegistry:
                 FileAnalystTool(),
                 DocumentIntelligenceTool(),
                 EscolaTool(),
+                BuhoTool(),
             ]
         }
 

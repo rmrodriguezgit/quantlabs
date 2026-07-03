@@ -1619,6 +1619,72 @@ def escola_rules():
     return jsonify(tools.execute("escola", role=request.identity.get("role"), action="rules").model_dump())
 
 
+@app.get('/v1/buho/rules')
+@require_auth({'admin', 'teacher', 'trader'})
+def buho_rules():
+    return jsonify(tools.execute("buho", role=request.identity.get("role"), action="rules").model_dump())
+
+
+@app.get('/v1/buho/stats')
+@require_auth({'admin', 'teacher', 'trader'})
+def buho_stats():
+    return jsonify(tools.execute("buho", role=request.identity.get("role"), action="stats").model_dump())
+
+
+@app.post('/v1/buho/query')
+@require_auth({'admin', 'teacher', 'trader'})
+def buho_query():
+    data = request.get_json(force=True)
+    try:
+        result = tools.execute(
+            "buho",
+            role=request.identity.get("role"),
+            action="query",
+            question=data.get("question") or data.get("query") or "",
+            top_k=data.get("top_k") or 8,
+        ).model_dump()
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except PermissionError as exc:
+        return jsonify({"error": str(exc)}), 403
+    return jsonify(result)
+
+
+@app.post('/v1/buho/ingest')
+@require_auth({'admin'})
+def buho_ingest():
+    data = request.get_json(force=True)
+    try:
+        result = tools.execute(
+            "buho",
+            role=request.identity.get("role"),
+            action="ingest_path",
+            path=data.get("path"),
+            name=data.get("name"),
+            force=bool(data.get("force")),
+        ).model_dump()
+    except (FileNotFoundError, ValueError) as exc:
+        return jsonify({"error": str(exc)}), 400
+    except PermissionError as exc:
+        return jsonify({"error": str(exc)}), 403
+    return jsonify(result)
+
+
+@app.post('/v1/buho/citations/verify')
+@require_auth({'admin', 'teacher', 'trader'})
+def buho_citations_verify():
+    data = request.get_json(force=True)
+    citations = data.get("citations") or []
+    if isinstance(citations, str):
+        citations = [line.strip() for line in citations.splitlines() if line.strip()]
+    return jsonify(tools.execute(
+        "buho",
+        role=request.identity.get("role"),
+        action="citation_verify",
+        citations=citations,
+    ).model_dump())
+
+
 @app.get('/v1/agents/report')
 @require_auth({'admin', 'teacher', 'trader'})
 def agents_report():

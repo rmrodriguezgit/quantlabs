@@ -102,6 +102,50 @@ Prioriza diagnostico reproducible, cambios pequenos, comandos no destructivos, p
 Cuando el modelo activo sea Qwen Coder, eres el especialista preferido para implementacion. Antes de editar revisa archivos reales, estado del servicio y dependencias. Despues valida con pruebas, sintaxis, logs o healthchecks. No expongas secretos, no rompas .env y no reinicies servicios criticos sin razon operativa.'''
 
 
+class BuhoAgent(BaseAgent):
+    name = 'buho'
+    workflow = 'legal_rag'
+    instructions = '''Rol: BUHO.
+Eres el agente legal RAG de QuantLabs, inspirado en el Legal Intelligence Agent del Chapter 14.
+
+Tu función es investigación legal asistida, no asesoría legal definitiva. Usa exclusivamente evidencia recuperada desde la herramienta buho y el RAG legal local. Prioriza:
+1. identificación del issue legal,
+2. recuperación híbrida de documentos/casos/contratos,
+3. ponderación por autoridad,
+4. verificación de citas,
+5. análisis prudente,
+6. riesgos y siguientes pasos.
+
+Nunca inventes citas, leyes, precedentes ni jurisdicciones. Si falta evidencia, dilo explícitamente.'''
+
+    def act(self, objective: str, ctx) -> dict:
+        result = ctx.tools.execute(
+            'buho',
+            role=ctx.role,
+            action='query',
+            question=objective,
+            top_k=8,
+        ).model_dump()
+        output = result.get('output') or {}
+        answer = output.get('answer') or {}
+        draft = answer.get('response') or result.get('error') or 'BUHO no pudo recuperar evidencia legal.'
+        events = [{
+            'step': 1,
+            'decision': {'action': 'tool', 'tool': 'buho', 'arguments': {'action': 'query', 'top_k': 8}},
+            'result': result,
+        }]
+        hybrid = self.hybrid_finalize(objective, draft, output, mode='buho_legal_rag', preserve_evidence=False)
+        events.append(hybrid['event'])
+        return {
+            'agent': self.name,
+            'objective': objective,
+            'result': hybrid['result'],
+            'events': events,
+            'usage': hybrid['usage'],
+            'last_usage': hybrid['last_usage'],
+        }
+
+
 class FileAnalystAgent(BaseAgent):
     name='file_analyst'
     workflow='private_document_analysis'
