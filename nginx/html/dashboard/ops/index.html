@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuantLabs Ops</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --text: #101820;
+      --muted: #607086;
+      --line: #d8e0ea;
+      --accent: #10d99b;
+      --accent-2: #2f6fed;
+      --danger: #c2410c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c1117;
+        --panel: #111923;
+        --text: #ecf3fa;
+        --muted: #9fb0c4;
+        --line: #253244;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 32px auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-start;
+      margin-bottom: 22px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 780px;
+    }
+    .status {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 12px 14px;
+      border-radius: 8px;
+      min-width: 210px;
+      font-size: 13px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 8px;
+      vertical-align: -1px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+    .card span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .card a {
+      color: var(--text);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 14px;
+      width: fit-content;
+      font-size: 13px;
+      font-weight: 700;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+    .band {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 18px;
+      margin-top: 18px;
+    }
+    .band h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 8px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .warn {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .app-recommendations {
+      margin-top: 18px;
+    }
+    .app-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .app-head p {
+      max-width: 760px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 9px;
+      color: var(--muted);
+      font-size: 12px;
+      background: color-mix(in srgb, var(--accent-2) 7%, transparent);
+      white-space: nowrap;
+    }
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .app-card {
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel) 94%, var(--accent-2));
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 164px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .app-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+    .app-meta {
+      color: var(--muted);
+      display: block;
+      font-size: 12px;
+      margin-bottom: 7px;
+      text-transform: uppercase;
+    }
+    .app-card strong {
+      font-size: 16px;
+    }
+    .app-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .app-actions a {
+      margin-top: 0;
+    }
+    .card-link {
+      color: var(--text);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      white-space: nowrap;
+    }
+    @media (max-width: 920px) {
+      .apps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .app-head { flex-direction: column; }
+    }
+    @media (max-width: 560px) {
+      .apps-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 920px) {
+      header { flex-direction: column; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      main { width: min(100% - 20px, 1180px); margin: 18px auto; }
+      .grid { grid-template-columns: 1fr; }
+      table, tbody, tr, td, th { display: block; }
+      th { display: none; }
+      td { padding: 8px 0; }
+      td::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        margin-bottom: 3px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/casaos-quantlabs-20260625-v3.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>QuantLabs Ops</h1>
+        <p>Harness sigue siendo el centro de decisiones. CasaOS queda como panel operativo para contenedores, logs, recursos y arranque de servicios.</p>
+      </div>
+      <div class="status"><span class="dot"></span>Ops Layer preparado para CasaOS</div>
+    </header>
+
+    <section class="grid" aria-label="Accesos principales">
+      <article class="card">
+        <div><strong>Harness</strong><span>Centro de mando, memoria, ruteo y coordinacion entre agentes.</span></div>
+        <a href="/dashboard/harness/">Abrir</a>
+      </article>
+      <article class="card">
+        <div><strong>ECC</strong><span>Protocolo de integracion para flujos concurrentes entre componentes.</span></div>
+        <a href="/ecc/">Abrir</a>
+      </article>
+      <article class="card">
+        <div><strong>CasaOS</strong><span>Operacion visual de servicios Docker. Debe estar protegido por Auth.</span></div>
+        <a href="/ops/#/">Abrir</a>
+      </article>
+      <article class="card">
+        <div><strong>Observabilidad</strong><span>Salud, logs, metricas y disponibilidad de servicios base.</span></div>
+        <a href="/dashboard/">Abrir</a>
+      </article>
+    </section>
+
+
+    <section class="band app-recommendations" id="apps-recomendadas">
+      <div class="app-head">
+        <div>
+          <h2>Apps recomendadas para QuantLabs</h2>
+          <p>Seleccionadas desde el AppStore oficial de CasaOS para IA local, automatizacion, observabilidad y administracion. Quedan listadas para instalarlas manualmente desde CasaOS cuando decidas activar cada servicio.</p>
+          <div class="pill-row" aria-label="Categorias">
+            <span class="pill">IA local</span>
+            <span class="pill">Agentes</span>
+            <span class="pill">Observabilidad</span>
+            <span class="pill">Datos</span>
+            <span class="pill">Operacion segura</span>
+          </div>
+        </div>
+        <a class="card-link" href="/ops/#/">Abrir CasaOS</a>
+      </div>
+      <div class="apps-grid" aria-label="Apps CasaOS recomendadas">
+        <article class="app-card"><div><span class="app-meta">IA local</span><strong>OpenWebUI + Ollama</strong><span>Interfaz LLM y motor local para modelos internos de investigacion.</span></div><div class="app-actions"><a href="/ops/#/">Instalar</a><a href="https://github.com/IceWhaleTech/CasaOS-AppStore/tree/main/Apps/OpenWebUI">Ficha</a></div></article>
+        <article class="app-card"><div><span class="app-meta">Agentes</span><strong>AnythingLLM, Dify, Flowise</strong><span>Capas visuales para RAG, flujos de agentes y prototipos conectados a documentos.</span></div><div class="app-actions"><a href="/ops/#/">Instalar</a><a href="https://github.com/IceWhaleTech/CasaOS-AppStore/tree/main/Apps/AnythingLLM">Ficha</a></div></article>
+        <article class="app-card"><div><span class="app-meta">OCEAN</span><strong>LangFlow, RagFlow, OpenHands</strong><span>Herramientas utiles para pruebas de agentes, recuperacion y ejecucion asistida.</span></div><div class="app-actions"><a href="/ops/#/">Instalar</a><a href="https://github.com/IceWhaleTech/CasaOS-AppStore/tree/main/Apps/LangFlow">Ficha</a></div></article>
+        <article class="app-card"><div><span class="app-meta">Observabilidad</span><strong>Grafana, Uptime Kuma, Netdata</strong><span>Metricas, disponibilidad y salud de servicios para monitorear QuantLabs.</span></div><div class="app-actions"><a href="/ops/#/">Instalar</a><a href="https://github.com/IceWhaleTech/CasaOS-AppStore/tree/main/Apps/Grafana">Ficha</a></div></article>
+        <article class="app-card"><div><span class="app-meta">Administracion</span><strong>Portainer, Gitea, Node-RED, N8n</strong><span>Gestion Docker, repos internos y automatizaciones controladas.</span></div><div class="app-actions"><a href="/ops/#/">Instalar</a><a href="https://github.com/IceWhaleTech/CasaOS-AppStore/tree/main/Apps/Portainer">Ficha</a></div></article>
+        <article class="app-card"><div><span class="app-meta">Datos</span><strong>PostgreSQL, CloudBeaver, Adminer</strong><span>Bases, exploracion y administracion de datos para servicios de investigacion.</span></div><div class="app-actions"><a href="/ops/#/">Instalar</a><a href="https://github.com/IceWhaleTech/CasaOS-AppStore/tree/main/Apps/CloudBeaver">Ficha</a></div></article>
+        <article class="app-card"><div><span class="app-meta">Workspace</span><strong>Nextcloud, Syncthing, OpenList</strong><span>Archivos, sincronizacion y biblioteca operativa para artefactos.</span></div><div class="app-actions"><a href="/ops/#/">Instalar</a><a href="https://github.com/IceWhaleTech/CasaOS-AppStore/tree/main/Apps/Nextcloud">Ficha</a></div></article>
+        <article class="app-card"><div><span class="app-meta">Seguridad</span><strong>Vaultwarden, Tailscale, WireGuard Easy</strong><span>Credenciales y acceso privado antes de publicar servicios sensibles.</span></div><div class="app-actions"><a href="/ops/#/">Instalar</a><a href="https://github.com/IceWhaleTech/CasaOS-AppStore/tree/main/Apps/Vaultwarden">Ficha</a></div></article>
+        <article class="app-card"><div><span class="app-meta">Oficial CasaOS</span><strong>OpenList, Linkwarden, Teable</strong><span>Apps destacadas por la lista recommend actual del AppStore oficial.</span></div><div class="app-actions"><a href="/ops/#/">Instalar</a><a href="https://github.com/IceWhaleTech/CasaOS-AppStore/tree/main/Apps/OpenList">Ficha</a></div></article>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>Mapa operativo</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Modulo</th>
+            <th>Decision</th>
+            <th>Operacion</th>
+            <th>Independencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Modulo">ESCOLA</td>
+            <td data-label="Decision">Harness/ECC define memoria, prompt y evidencia pedagogica.</td>
+            <td data-label="Operacion">CasaOS reinicia o inspecciona su contenedor.</td>
+            <td data-label="Independencia">Chat y memoria separados.</td>
+          </tr>
+          <tr>
+            <td data-label="Modulo">OCEAN</td>
+            <td data-label="Decision">Harness/ECC coordina agentes cognitivos y continuaciones.</td>
+            <td data-label="Operacion">CasaOS muestra logs y consumo del LLM local.</td>
+            <td data-label="Independencia">Sesion cognitiva separada.</td>
+          </tr>
+          <tr>
+            <td data-label="Modulo">Research Notebook</td>
+            <td data-label="Decision">Harness genera tareas, fuentes y cuadernos.</td>
+            <td data-label="Operacion">CasaOS controla notebooks y volumenes.</td>
+            <td data-label="Independencia">Workspace propio.</td>
+          </tr>
+          <tr>
+            <td data-label="Modulo">Documents</td>
+            <td data-label="Decision">Harness decide extraccion, resumen y generacion.</td>
+            <td data-label="Operacion">CasaOS observa workers y almacenamiento.</td>
+            <td data-label="Independencia">Colas y documentos por modulo.</td>
+          </tr>
+          <tr>
+            <td data-label="Modulo">Polymarket</td>
+            <td data-label="Decision">Harness audita senales, riesgo y evidencia.</td>
+            <td data-label="Operacion">CasaOS administra jobs y metricas.</td>
+            <td data-label="Independencia">No hereda contexto academico.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="warn">No publiques CasaOS sin proteccion adicional. Usa Nginx/Auth, VPN o Cloudflare Access antes de habilitar /ops/.</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -37,6 +37,8 @@ __pycache__/
 *.bak-*
 *.backup
 ._*
+nginx/html/backups/
+nginx/landing-vue/dist/
 respaldos/
 flask.txt
 info.txt
@@ -57,3 +59,7 @@ id_rsa*
 Thumbs.db
 
 nginx/html/dashboard/system/gpu_idle_governor.json
+backups/
+nginx/conf/*.pre-*
+nginx/landing-vue.backups/
+nginx/landing-vue/node_modules/

@@ -1,0 +1,53 @@
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  open_notebook_surrealdb:
+    logging: *default-logging
+    image: surrealdb/surrealdb:v2
+    container_name: quantlab_open_notebook_surrealdb
+    command: start --log info --user root --pass ${OPEN_NOTEBOOK_SURREAL_PASSWORD} rocksdb:/mydata/mydatabase.db
+    user: root
+    restart: unless-stopped
+    volumes:
+      - ${QUANTLAB_RUNTIME_DIR:-/home/quantlab/quantlab-runtime}/open_notebook/surreal_data:/mydata
+    environment:
+      - SURREAL_EXPERIMENTAL_GRAPHQL=true
+    expose:
+      - "8000"
+    networks:
+      - quantlab_default
+
+  open_notebook:
+    logging: *default-logging
+    image: lfnovo/open_notebook:v1-latest
+    container_name: quantlab_open_notebook
+    restart: unless-stopped
+    environment:
+      - OPEN_NOTEBOOK_ENCRYPTION_KEY=${OPEN_NOTEBOOK_ENCRYPTION_KEY}
+      - OPEN_NOTEBOOK_PASSWORD=${OPEN_NOTEBOOK_PASSWORD}
+      - SURREAL_URL=ws://open_notebook_surrealdb:8000/rpc
+      - SURREAL_USER=root
+      - SURREAL_PASSWORD=${OPEN_NOTEBOOK_SURREAL_PASSWORD}
+      - SURREAL_NAMESPACE=open_notebook
+      - SURREAL_DATABASE=open_notebook
+    volumes:
+      - ${QUANTLAB_RUNTIME_DIR:-/home/quantlab/quantlab-runtime}/open_notebook/notebook_data:/app/data
+    depends_on:
+      - open_notebook_surrealdb
+    expose:
+      - "8502"
+      - "5055"
+    ports:
+      - "127.0.0.1:8502:8502"
+      - "127.0.0.1:5055:5055"
+    networks:
+      - quantlab_default
+
+networks:
+  quantlab_default:
+    external: true
+    name: quantlab-ai-capital_default
