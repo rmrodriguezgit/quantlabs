@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BUHO · Legal RAG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=20260614-template">
+  <link rel="stylesheet" href="/dashboard/css/quantlabs-vue-shell.css?v=20260614-vue-shell">
+  <link rel="stylesheet" href="/dashboard/css/model-chat-workbench.css?v=20260615-harness-links-v4">
+  <link rel="stylesheet" href="/css/casaos-quantlabs-20260625-v3.css">
+  <link rel="stylesheet" href="./css/buho.css?v=20260703-independent">
+</head>
+<body class="buho-page ql-harness-template ql-workbench-ready ql-shell-v2 ql-wb-buho">
+  <div class="app-shell buho-app-shell">
+    <aside class="sidebar buho-sidebar">
+      <a href="/dashboard/" class="brand-block">
+        <img class="logo-icon" src="/assets/quantlabs-logo.svg" alt="QuantLabs">
+        <div>
+          <strong>QuantLabs AI</strong>
+          <span>BUHO Legal</span>
+        </div>
+      </a>
+
+      <nav class="primary-nav">
+        <button id="newConversation" class="nav-item active" type="button"><span class="nav-icon">NEW</span>Nuevo caso</button>
+        <button id="openEvidenceBtn" class="nav-item" type="button"><span class="nav-icon">EV</span>Evidencia</button>
+        <button id="openCitationsBtn" class="nav-item" type="button"><span class="nav-icon">CIT</span>Citas</button>
+        <button id="openAdminBtn" class="nav-item" type="button"><span class="nav-icon">RAG</span>RAG privado</button>
+        <button id="openLoopsBtn" class="nav-item" type="button"><span class="nav-icon">LP</span>AI Loops</button>
+      </nav>
+
+      <section class="chat-list-wrap">
+        <div class="chat-list-head">
+          <div class="section-label">Casos BUHO</div>
+          <input id="chatSearch" class="chat-search" type="search" placeholder="Buscar en esta sesión...">
+        </div>
+        <div id="chatList" class="chat-list"></div>
+      </section>
+
+      <div class="sidebar-footer">
+        <div id="themeSlot"></div>
+        <div class="section-label platform-label">Plataforma</div>
+        <a href="/dashboard/" class="footer-item"><span class="nav-icon">DB</span>Dashboard</a>
+        <a href="/dashboard/harness/" class="footer-item"><span class="nav-icon">AH</span>Harness</a>
+        <a href="/dashboard/harness/loops/" class="footer-item"><span class="nav-icon">LP</span>AI Loops</a>
+        <a href="/dashboard/ocean/" class="footer-item"><span class="nav-icon">OC</span>OCEAN</a>
+        <a href="/dashboard/escola/" class="footer-item"><span class="nav-icon">ES</span>ESCOLA</a>
+        <a href="/dashboard/ecc/" class="footer-item"><span class="nav-icon">ECC</span>ECC</a>
+        <a href="/dashboard/documents/" class="footer-item"><span class="nav-icon">DC</span>Documents</a>
+        <a href="/llm/" class="footer-item"><span class="nav-icon">LLM</span>LLM Local</a>
+        <div class="section-label platform-label">Cuenta</div>
+        <a href="/auth/me" class="footer-item"><span class="nav-icon">ME</span>Mi cuenta</a>
+        <a href="/logout" class="footer-item danger"><span class="nav-icon">OUT</span>Cerrar sesión</a>
+      </div>
+    </aside>
+
+    <main class="workspace buho-shell">
+      <header class="workspace-header">
+        <div>
+          <div id="responseStatus" class="response-status idle"><span></span><strong>BUHO</strong><small id="topStatus">RAG legal privado listo</small></div>
+          <h1>BUHO <span>Legal RAG</span></h1>
+        </div>
+        <div class="header-right compact-header">
+          <div class="session-pill"><div class="session-dot"></div><span>RAG exclusivo BUHO</span></div>
+          <div class="session-pill model-status-pill"><span id="modelBadge">LLM local</span></div>
+        </div>
+      </header>
+
+      <section class="harness-grid chat-only buho-grid fade">
+        <article class="harness-card chat-card buho-card">
+          <div class="card-head">
+            <div class="chat-title-block">
+              <h3>Investigación legal</h3>
+              <p class="chat-meta">Precedentes, contratos, verificación de citas y síntesis prudente con evidencia recuperada.</p>
+            </div>
+            <div class="chat-controls">
+              <div class="metric"><span>Documentos</span><strong id="docsMetric">--</strong></div>
+              <div class="metric"><span>Chunks</span><strong id="chunksMetric">--</strong></div>
+              <div class="metric"><span>Chroma</span><strong id="chromaMetric">--</strong></div>
+              <label class="topk-control"><span>Top K</span><input id="topK" type="number" min="1" max="12" value="8"></label>
+            </div>
+          </div>
+
+          <section class="component-bridge" aria-label="Integración BUHO">
+            <div>
+              <strong>BUHO independiente</strong>
+              <span>Usa un RAG legal privado separado de ESCOLA/OCEAN. Puedes abrir Harness, ECC o ejecutar AI Loops legales desde esta vista.</span>
+            </div>
+            <div class="bridge-actions">
+              <button type="button" data-buho-bridge="loop">AI Loop legal</button>
+              <button type="button" data-buho-bridge="ecc">Workflow ECC</button>
+              <button type="button" data-buho-bridge="harness">Harness BUHO</button>
+              <a href="/dashboard/documents/" target="_blank" rel="noopener">Documents</a>
+            </div>
+          </section>
+
+          <div id="diagnosticPanel" class="diagnostic-panel">
+            <div><small>Memoria</small><strong>BUHO</strong></div>
+            <div><small>Consulta</small><strong>ChromaDB legal</strong></div>
+            <div><small>Formato</small><strong>Markdown</strong></div>
+            <div><small>Citas</small><strong>Verificación</strong></div>
+          </div>
+
+          <div id="chatStream" class="chat-stream messages">
+            <article class="message assistant">
+              <div class="avatar">B</div>
+              <div class="message-body">
+                <div class="markdown-view">
+                  <h2>BUHO Legal</h2>
+                  <p>Haz una consulta legal o contractual. BUHO responderá con análisis en Markdown, evidencia recuperada y verificación de citas.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <form id="queryForm" class="chat-composer">
+            <textarea id="questionInput" rows="1" placeholder="Ej. Investiga jurisdicción personal en e-commerce y verifica las citas relevantes."></textarea>
+            <button id="queryBtn" class="primary-action send" type="submit">Enviar</button>
+          </form>
+        </article>
+      </section>
+    </main>
+  </div>
+
+<div id="adminModal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close-modal></div>
+  <section class="modal-panel">
+    <div class="modal-head"><div><p>RAG PRIVADO</p><h2>Gestor BUHO</h2></div><button class="small-action" type="button" data-close-modal>Cerrar</button></div>
+    <div class="modal-body">
+      <section class="db-manager">
+        <div class="db-head"><div><small>ChromaDB</small><strong id="ragStatus">Colección buho_legal</strong></div><button id="refreshStatsBtn" class="small-action" type="button">Actualizar</button></div>
+        <div id="ragStats" class="db-stats"></div>
+      </section>
+      <label class="field"><small>Ruta legal en servidor</small><input id="ingestPathInput" type="text" value="/app/storage/legal_seed"></label>
+      <label class="check-field"><input id="forceIngest" type="checkbox"> Reiniciar índice BUHO antes de ingestar</label>
+      <button id="ingestPathBtn" class="primary-action" type="button">Ingestar al RAG BUHO</button>
+      <div class="private-note">
+        <strong>Privado y exclusivo:</strong>
+        <span>Los documentos se indexan en <code>storage/artifacts/buho</code> y <code>storage/vectorstores/chromadb/buho</code>, separados de ESCOLA.</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="evidenceModal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close-modal></div>
+  <section class="modal-panel wide">
+    <div class="modal-head"><div><p>EVIDENCIA</p><h2>Fragmentos usados</h2></div><button class="small-action" type="button" data-close-modal>Cerrar</button></div>
+    <div class="modal-body">
+      <div id="evidenceState" class="evidence-count">Sin consulta</div>
+      <div id="evidenceList" class="evidence-list"></div>
+    </div>
+  </section>
+</div>
+
+<div id="citationsModal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close-modal></div>
+  <section class="modal-panel">
+    <div class="modal-head"><div><p>CITAS</p><h2>Verificador</h2></div><button class="small-action" type="button" data-close-modal>Cerrar</button></div>
+    <div class="modal-body">
+      <label class="field"><small>Citas, una por línea</small><textarea id="citationsInput" rows="7" placeholder="Smith v. TechCorp International, 589 U.S. 412 (2024)"></textarea></label>
+      <button id="verifyCitationsBtn" class="primary-action" type="button">Verificar citas</button>
+      <div id="citationsResult" class="evidence-list"></div>
+    </div>
+  </section>
+</div>
+
+<div id="loopsModal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close-modal></div>
+  <section class="modal-panel">
+    <div class="modal-head"><div><p>AI LOOPS</p><h2>Loop legal BUHO</h2></div><button class="small-action" type="button" data-close-modal>Cerrar</button></div>
+    <div class="modal-body">
+      <label class="field"><small>Objetivo del loop</small><textarea id="loopGoalInput" rows="8"></textarea></label>
+      <label class="topk-control"><span>Pasos máximos</span><input id="loopStepsInput" type="number" min="1" max="20" value="5"></label>
+      <label class="check-field"><input id="loopDryRun" type="checkbox"> Simulación sin ejecución</label>
+      <button id="startLoopBtn" class="primary-action" type="button">Ejecutar AI Loop BUHO</button>
+      <div id="loopState" class="documents-list"></div>
+    </div>
+  </section>
+</div>
+
+<script src="../js/theme.js?v=20260531-theme-1"></script>
+<script>
+  (function(){
+    const slot=document.getElementById('themeSlot');
+    if(slot&&window.QuantLabsTheme){
+      slot.appendChild(window.QuantLabsTheme.button());
+      window.QuantLabsTheme.apply(window.QuantLabsTheme.current());
+    }
+  })();
+</script>
+<script src="../js/platform-menu.js?v=20260703-buho-menu"></script>
+<script src="../js/session.js?v=20260517-user"></script>
+<script src="./js/buho.js?v=20260703-independent"></script>
+<script src="/dashboard/js/model-chat-workbench.js?v=20260615-harness-links-v4"></script>
+</body>
+</html>

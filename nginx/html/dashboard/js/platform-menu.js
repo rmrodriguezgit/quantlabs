@@ -34,6 +34,7 @@
     { href: '/dashboard/harness/loops/', icon: 'LP', label: 'AI Loops' },
     { href: '/dashboard/harness-casaos/', icon: 'OS', label: 'Harness CasaOS' },
     { href: '/dashboard/ocean/', icon: 'OC', label: 'OCEAN' },
+    { href: '/dashboard/buho/', icon: 'BH', label: 'BUHO Legal' },
     { href: '/dashboard/documents/', icon: 'DC', label: 'Documents' },
     { href: '/dashboard/escola/', icon: 'ES', label: 'ESCOLA' },
     { href: '/dashboard/ecc/', icon: 'ECC', label: 'ECC' },
