@@ -38,12 +38,12 @@ ECC_CAPABILITIES: dict[str, Any] = {
         {"name": "Rulesets + hooks", "summary": "21 capas de reglas comunes y por lenguaje, reforzadas con hooks de verificacion."},
     ],
     "workflows": [
-        {"id": "verification-loop", "title": "Verification Loop", "category": "Calidad"},
-        {"id": "security-review", "title": "Security Review", "category": "Seguridad"},
-        {"id": "code-review", "title": "Code Review", "category": "Revision"},
-        {"id": "harness-optimizer", "title": "Harness Optimizer", "category": "Agentes"},
-        {"id": "agentic-engineering", "title": "Agentic Engineering", "category": "Arquitectura"},
-        {"id": "deployment-patterns", "title": "Deployment Patterns", "category": "Deploy"},
+        {"id": "verification-loop", "catalog_id": "ecc_verification_loop", "title": "Verification Loop", "category": "Calidad"},
+        {"id": "security-review", "catalog_id": "ecc_security_review", "title": "Security Review", "category": "Seguridad"},
+        {"id": "code-review", "catalog_id": "ecc_code_review", "title": "Code Review", "category": "Revision"},
+        {"id": "harness-optimizer", "catalog_id": "ecc_harness_optimizer", "title": "Harness Optimizer", "category": "Agentes"},
+        {"id": "agentic-engineering", "catalog_id": "ecc_agentic_engineering", "title": "Agentic Engineering", "category": "Arquitectura"},
+        {"id": "deployment-patterns", "catalog_id": "ecc_deployment_patterns", "title": "Deployment Patterns", "category": "Deploy"},
     ],
     "quantlabs_fit": [
         "Harness: operacion de agentes, memoria, tareas y herramientas.",
@@ -53,6 +53,66 @@ ECC_CAPABILITIES: dict[str, Any] = {
     ],
     "source": "rmrodriguezgit/ECC",
 }
+
+ECC_WORKFLOW_DETAILS: dict[str, dict[str, Any]] = {
+    "verification-loop": {
+        "agent": "validation",
+        "risk": "medium",
+        "summary": "Verifica build, pruebas, lint, seguridad, diffs, riesgos, evidencia y siguiente accion antes de cerrar cambios.",
+    },
+    "security-review": {
+        "agent": "validation",
+        "risk": "high",
+        "summary": "Audita auth, permisos, secretos, entradas, datos sensibles, dependencias y superficie expuesta.",
+    },
+    "code-review": {
+        "agent": "coding",
+        "risk": "medium",
+        "summary": "Revisa bugs, regresiones, mantenibilidad, pruebas faltantes y parche minimo.",
+    },
+    "harness-optimizer": {
+        "agent": "planner",
+        "risk": "medium",
+        "summary": "Mejora agentes, prompts, memoria, herramientas, UI, observabilidad y continuacion.",
+    },
+    "agentic-engineering": {
+        "agent": "planner",
+        "risk": "medium",
+        "summary": "Disena roles, contexto, herramientas, memoria, verificaciones, handoffs, limites y metrica de exito.",
+    },
+    "deployment-patterns": {
+        "agent": "execution",
+        "risk": "high",
+        "summary": "Estructura despliegues con health checks, cache busting, logs, rollback y verificacion publica.",
+    },
+}
+
+
+def ecc_workflow_catalog_agents() -> dict[str, dict[str, Any]]:
+    rows: dict[str, dict[str, Any]] = {}
+    for workflow in ECC_CAPABILITIES["workflows"]:
+        workflow_id = workflow["id"]
+        catalog_id = workflow["catalog_id"]
+        details = ECC_WORKFLOW_DETAILS.get(workflow_id, {})
+        rows[catalog_id] = {
+            "name": f"ECC · {workflow['title']}",
+            "domain": "ecc_workflow",
+            "module": "ECC",
+            "type": "workflow",
+            "risk": details.get("risk", "medium"),
+            "summary": details.get("summary", f"Workflow ECC {workflow['title']} integrable en Pipeline Studio."),
+            "tools": ["ecc_workflows"],
+            "route": f"/dashboard/ecc/?workflow={workflow_id}&component=quantlabs",
+            "workflow_id": workflow_id,
+            "workflow_category": workflow["category"],
+            "backing_agent": details.get("agent", workflow.get("agent", "planner")),
+            "prompt_template": f"Aplica el workflow ECC {workflow_id}. Objetivo: {{{{input}}}}. Devuelve evidencia, riesgos, criterios de exito y siguiente accion verificable.",
+        }
+    return rows
+
+
+ECC_WORKFLOW_AGENTS = ecc_workflow_catalog_agents()
+
 
 DEFAULT_TESTS: dict[str, list[dict[str, Any]]] = {
     "buho": [{"name": "consulta legal básica", "prompt": "Investiga jurisdicción personal en e-commerce y verifica citas.", "expect": ["markdown", "evidence", "citation_gate"]}],
@@ -77,9 +137,9 @@ class AgentCatalogService:
         registry_names = self._registry_names()
         tool_names = self._tool_names()
         rows: list[dict[str, Any]] = []
-        all_ids = sorted(set(CORE_AGENTS) | set(registry_names))
+        all_ids = sorted(set(CORE_AGENTS) | set(ECC_WORKFLOW_AGENTS) | set(registry_names))
         for agent_id in all_ids:
-            base = dict(CORE_AGENTS.get(agent_id, {}))
+            base = dict(ECC_WORKFLOW_AGENTS.get(agent_id) or CORE_AGENTS.get(agent_id, {}))
             base.setdefault("name", agent_id.replace("_", " ").title())
             base.setdefault("domain", "unknown")
             base.setdefault("module", "Harness")
@@ -88,8 +148,8 @@ class AgentCatalogService:
             base.setdefault("summary", "Agente registrado en Harness.")
             base.setdefault("tools", [])
             base["id"] = agent_id
-            base["registered"] = agent_id in registry_names or agent_id in CORE_AGENTS
-            base["tools_available"] = [tool for tool in base.get("tools", []) if tool in tool_names]
+            base["registered"] = agent_id in registry_names or agent_id in CORE_AGENTS or agent_id in ECC_WORKFLOW_AGENTS
+            base["tools_available"] = [tool for tool in base.get("tools", []) if tool in tool_names or tool == "ecc_workflows"]
             base["tests"] = DEFAULT_TESTS.get(agent_id, [{"name": "smoke", "prompt": f"Prueba mínima de {agent_id}", "expect": ["response"]}])
             base["docs_path"] = str(self.docs_root / f"{agent_id}.md")
             if agent_id == "ecc":
@@ -111,7 +171,7 @@ class AgentCatalogService:
         tool_names = self._tool_names()
         checks.append(self._check("catalog_entry", True, "Existe definición en catálogo."))
         checks.append(self._check("registered_or_module", agent["registered"], "Está registrado como agente o módulo operativo."))
-        missing_tools = [tool for tool in agent.get("tools", []) if tool not in tool_names and tool not in {"ocean"}]
+        missing_tools = [tool for tool in agent.get("tools", []) if tool not in tool_names and tool not in {"ocean", "ecc_workflows"}]
         checks.append(self._check("tools_available", not missing_tools, f"Herramientas faltantes: {', '.join(missing_tools)}" if missing_tools else "Herramientas disponibles."))
         checks.append(self._check("documentation", bool(self.generate_docs(agent_id)), "Documentación Markdown generada."))
         if agent_id == "buho":
