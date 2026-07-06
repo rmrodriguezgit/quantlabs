@@ -30,12 +30,12 @@ CORE_AGENTS: dict[str, dict[str, Any]] = {
 
 
 ECC_CAPABILITIES: dict[str, Any] = {
-    "counts": {"skills": 271, "agents": 67, "commands": 92, "rulesets": 21},
+    "counts": {"skills": 271, "agents": 87, "commands": 92, "rules": 21},
     "layers": [
         {"name": "Skills", "summary": "271 flujos reutilizables para testing, seguridad, frontend, backend, agentes, investigacion, costos y automatizacion."},
-        {"name": "Agentes", "summary": "67 roles especializados para revision, arquitectura, exploracion, builds, seguridad, rendimiento y documentacion."},
+        {"name": "Agentes", "summary": "87 roles especializados para revision, arquitectura, exploracion, builds, seguridad, rendimiento y documentacion."},
         {"name": "Comandos", "summary": "92 comandos slash/CLI para operar workflows desde terminal, Codex, Claude Code, Cursor, OpenCode y Gemini."},
-        {"name": "Rulesets + hooks", "summary": "21 capas de reglas comunes y por lenguaje, reforzadas con hooks de verificacion."},
+        {"name": "Reglas + hooks", "summary": "21 reglas base con capas comunes y por lenguaje, reforzadas con hooks de verificacion."},
     ],
     "workflows": [
         {"id": "verification-loop", "catalog_id": "ecc_verification_loop", "title": "Verification Loop", "category": "Calidad"},
@@ -53,6 +53,62 @@ ECC_CAPABILITIES: dict[str, Any] = {
     ],
     "source": "rmrodriguezgit/ECC",
 }
+
+
+def load_ecc_inventory() -> dict[str, Any]:
+    path = Path(__file__).with_name("ecc_inventory.json")
+    if not path.exists():
+        return {"declared_counts": ECC_CAPABILITIES["counts"], "observed_counts": {}, "categories": {}}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {"declared_counts": ECC_CAPABILITIES["counts"], "observed_counts": {}, "categories": {}}
+
+
+ECC_INVENTORY = load_ecc_inventory()
+ECC_CAPABILITIES["counts"] = ECC_INVENTORY.get("declared_counts") or ECC_CAPABILITIES["counts"]
+ECC_CAPABILITIES["observed_counts"] = ECC_INVENTORY.get("observed_counts") or {}
+ECC_CAPABILITIES["inventory_note"] = ECC_INVENTORY.get("observed_counts_note")
+ECC_CAPABILITIES["inventory"] = {
+    kind: items[:80]
+    for kind, items in (ECC_INVENTORY.get("categories") or {}).items()
+}
+
+
+def ecc_inventory_catalog_agents() -> dict[str, dict[str, Any]]:
+    rows: dict[str, dict[str, Any]] = {}
+    summaries = {
+        "skill": "Skill ECC integrable como paso reutilizable del Pipeline Studio.",
+        "agent": "Agente ECC disponible para delegar revision, ejecucion o analisis especializado.",
+        "rule": "Regla ECC aplicable como criterio de aceptacion o terminacion del ciclo.",
+        "command": "Comando ECC empaquetable como paso operativo controlado.",
+        "hook": "Hook ECC util para checks automaticos y guardrails de ejecucion.",
+    }
+    risks = {"skill": "medium", "agent": "medium", "rule": "low", "command": "high", "hook": "high"}
+    for kind, items in (ECC_INVENTORY.get("categories") or {}).items():
+        for item in items:
+            raw_id = item.get("id") or item.get("name")
+            if not raw_id:
+                continue
+            catalog_id = f"ecc_{kind}_{raw_id}"
+            source = item.get("source") or ""
+            rows[catalog_id] = {
+                "name": f"ECC {kind.title()} · {item.get('title') or raw_id}",
+                "domain": f"ecc_{kind}",
+                "module": "ECC",
+                "type": f"ecc_{kind}",
+                "risk": risks.get(kind, "medium"),
+                "summary": summaries.get(kind, "Elemento ECC integrable en Pipeline Studio."),
+                "tools": ["ecc_inventory"],
+                "route": f"/dashboard/ecc/?inventory={kind}:{raw_id}",
+                "ecc_kind": kind,
+                "ecc_name": item.get("name") or raw_id,
+                "ecc_source": source,
+                "prompt_template": f"Aplica ECC {kind} {item.get('name') or raw_id}. Objetivo: {{{{input}}}}. Usa la fuente {source or 'ECC'} y devuelve evidencia, criterio aplicado, riesgos y siguiente accion.",
+                "default_cycle_mode": "until_rule" if kind in {"rule", "hook"} else "once",
+                "termination_rule": f"Terminar cuando {item.get('name') or raw_id} pase sin hallazgos bloqueantes." if kind in {"rule", "hook"} else "",
+            }
+    return rows
 
 ECC_WORKFLOW_DETAILS: dict[str, dict[str, Any]] = {
     "verification-loop": {
@@ -112,6 +168,7 @@ def ecc_workflow_catalog_agents() -> dict[str, dict[str, Any]]:
 
 
 ECC_WORKFLOW_AGENTS = ecc_workflow_catalog_agents()
+ECC_INVENTORY_AGENTS = ecc_inventory_catalog_agents()
 
 
 DEFAULT_TESTS: dict[str, list[dict[str, Any]]] = {
@@ -137,9 +194,9 @@ class AgentCatalogService:
         registry_names = self._registry_names()
         tool_names = self._tool_names()
         rows: list[dict[str, Any]] = []
-        all_ids = sorted(set(CORE_AGENTS) | set(ECC_WORKFLOW_AGENTS) | set(registry_names))
+        all_ids = sorted(set(CORE_AGENTS) | set(ECC_WORKFLOW_AGENTS) | set(ECC_INVENTORY_AGENTS) | set(registry_names))
         for agent_id in all_ids:
-            base = dict(ECC_WORKFLOW_AGENTS.get(agent_id) or CORE_AGENTS.get(agent_id, {}))
+            base = dict(ECC_WORKFLOW_AGENTS.get(agent_id) or ECC_INVENTORY_AGENTS.get(agent_id) or CORE_AGENTS.get(agent_id, {}))
             base.setdefault("name", agent_id.replace("_", " ").title())
             base.setdefault("domain", "unknown")
             base.setdefault("module", "Harness")
@@ -148,8 +205,8 @@ class AgentCatalogService:
             base.setdefault("summary", "Agente registrado en Harness.")
             base.setdefault("tools", [])
             base["id"] = agent_id
-            base["registered"] = agent_id in registry_names or agent_id in CORE_AGENTS or agent_id in ECC_WORKFLOW_AGENTS
-            base["tools_available"] = [tool for tool in base.get("tools", []) if tool in tool_names or tool == "ecc_workflows"]
+            base["registered"] = agent_id in registry_names or agent_id in CORE_AGENTS or agent_id in ECC_WORKFLOW_AGENTS or agent_id in ECC_INVENTORY_AGENTS
+            base["tools_available"] = [tool for tool in base.get("tools", []) if tool in tool_names or tool in {"ecc_workflows", "ecc_inventory"}]
             base["tests"] = DEFAULT_TESTS.get(agent_id, [{"name": "smoke", "prompt": f"Prueba mínima de {agent_id}", "expect": ["response"]}])
             base["docs_path"] = str(self.docs_root / f"{agent_id}.md")
             if agent_id == "ecc":
@@ -171,7 +228,7 @@ class AgentCatalogService:
         tool_names = self._tool_names()
         checks.append(self._check("catalog_entry", True, "Existe definición en catálogo."))
         checks.append(self._check("registered_or_module", agent["registered"], "Está registrado como agente o módulo operativo."))
-        missing_tools = [tool for tool in agent.get("tools", []) if tool not in tool_names and tool not in {"ocean", "ecc_workflows"}]
+        missing_tools = [tool for tool in agent.get("tools", []) if tool not in tool_names and tool not in {"ocean", "ecc_workflows", "ecc_inventory"}]
         checks.append(self._check("tools_available", not missing_tools, f"Herramientas faltantes: {', '.join(missing_tools)}" if missing_tools else "Herramientas disponibles."))
         checks.append(self._check("documentation", bool(self.generate_docs(agent_id)), "Documentación Markdown generada."))
         if agent_id == "buho":
@@ -236,6 +293,11 @@ class AgentCatalogService:
             agent_id = str(step.get("agent") or "").strip()
             checks.append(self._check(f"step_{index}_agent", agent_id in agents, f"Paso {index}: agente {agent_id or 'vacío'} {'existe' if agent_id in agents else 'no existe'}." ))
             checks.append(self._check(f"step_{index}_prompt", bool(str(step.get("prompt") or "").strip()), f"Paso {index}: prompt definido."))
+            cycle_mode = str(step.get("cycle_mode") or "once")
+            rule = str(step.get("termination_rule") or "").strip()
+            checks.append(self._check(f"step_{index}_cycle", cycle_mode in {"once", "until_rule", "infinite"}, f"Paso {index}: ciclo {cycle_mode}."))
+            if cycle_mode in {"until_rule", "infinite"}:
+                checks.append(self._check(f"step_{index}_termination", bool(rule), f"Paso {index}: regla de terminacion definida."))
         return {"status": "passed" if all(item["ok"] for item in checks) else "failed", "checks": checks}
 
     def dry_run_pipeline(self, pipeline_id: str) -> dict[str, Any]:
@@ -251,6 +313,8 @@ class AgentCatalogService:
                 "prompt": step.get("prompt"),
                 "input_from_previous": previous,
                 "status": "planned",
+                "cycle_mode": step.get("cycle_mode", "once"),
+                "termination_rule": step.get("termination_rule", ""),
             })
             previous = f"{{{{step_{index}_output}}}}"
         return {"pipeline": pipeline, "validation": validation, "steps": rows, "dry_run": True}
@@ -380,6 +444,8 @@ class AgentCatalogService:
                 "agent": str(step.get("agent") or "").strip(),
                 "prompt": str(step.get("prompt") or "").strip(),
                 "mode": str(step.get("mode") or "agent").strip(),
+                "cycle_mode": str(step.get("cycle_mode") or "once").strip(),
+                "termination_rule": str(step.get("termination_rule") or "").strip(),
             })
         return {
             "id": pipeline_id,

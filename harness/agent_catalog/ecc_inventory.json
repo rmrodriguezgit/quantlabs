@@ -1,0 +1,2910 @@
+{
+  "source": "rmrodriguezgit/ECC",
+  "declared_counts": {
+    "skills": 271,
+    "agents": 87,
+    "rules": 21,
+    "commands": 92,
+    "hooks": 63
+  },
+  "observed_counts_note": "Unique names extracted from primary ECC repo surfaces; declared counts include generated, localized and cross-target surfaces.",
+  "categories": {
+    "skill": [
+      {
+        "id": "accessibility",
+        "name": "accessibility",
+        "title": "Accessibility",
+        "source": "docs/ja-JP/skills/accessibility"
+      },
+      {
+        "id": "agent_architecture_audit",
+        "name": "agent-architecture-audit",
+        "title": "Agent Architecture Audit",
+        "source": "docs/ja-JP/skills/agent-architecture-audit"
+      },
+      {
+        "id": "agent_eval",
+        "name": "agent-eval",
+        "title": "Agent Eval",
+        "source": "docs/ja-JP/skills/agent-eval"
+      },
+      {
+        "id": "agent_harness_construction",
+        "name": "agent-harness-construction",
+        "title": "Agent Harness Construction",
+        "source": "docs/ja-JP/skills/agent-harness-construction"
+      },
+      {
+        "id": "agent_introspection_debugging",
+        "name": "agent-introspection-debugging",
+        "title": "Agent Introspection Debugging",
+        "source": ".agents/skills/agent-introspection-debugging"
+      },
+      {
+        "id": "agent_payment_x402",
+        "name": "agent-payment-x402",
+        "title": "Agent Payment X402",
+        "source": "docs/ja-JP/skills/agent-payment-x402"
+      },
+      {
+        "id": "agent_sort",
+        "name": "agent-sort",
+        "title": "Agent Sort",
+        "source": ".agents/skills/agent-sort"
+      },
+      {
+        "id": "agentic_engineering",
+        "name": "agentic-engineering",
+        "title": "Agentic Engineering",
+        "source": "docs/ja-JP/skills/agentic-engineering"
+      },
+      {
+        "id": "agentic_os",
+        "name": "agentic-os",
+        "title": "Agentic Os",
+        "source": "docs/ja-JP/skills/agentic-os"
+      },
+      {
+        "id": "ai_first_engineering",
+        "name": "ai-first-engineering",
+        "title": "Ai First Engineering",
+        "source": "docs/ja-JP/skills/ai-first-engineering"
+      },
+      {
+        "id": "ai_regression_testing",
+        "name": "ai-regression-testing",
+        "title": "Ai Regression Testing",
+        "source": "docs/ja-JP/skills/ai-regression-testing"
+      },
+      {
+        "id": "android_clean_architecture",
+        "name": "android-clean-architecture",
+        "title": "Android Clean Architecture",
+        "source": "docs/ja-JP/skills/android-clean-architecture"
+      },
+      {
+        "id": "angular_developer",
+        "name": "angular-developer",
+        "title": "Angular Developer",
+        "source": "docs/ja-JP/skills/angular-developer"
+      },
+      {
+        "id": "api_connector_builder",
+        "name": "api-connector-builder",
+        "title": "API Connector Builder",
+        "source": "docs/ja-JP/skills/api-connector-builder"
+      },
+      {
+        "id": "api_design",
+        "name": "api-design",
+        "title": "API Design",
+        "source": ".agents/skills/api-design"
+      },
+      {
+        "id": "architecture_decision_records",
+        "name": "architecture-decision-records",
+        "title": "Architecture Decision Records",
+        "source": "docs/ja-JP/skills/architecture-decision-records"
+      },
+      {
+        "id": "article_writing",
+        "name": "article-writing",
+        "title": "Article Writing",
+        "source": ".agents/skills/article-writing"
+      },
+      {
+        "id": "automation_audit_ops",
+        "name": "automation-audit-ops",
+        "title": "Automation Audit Ops",
+        "source": "docs/ja-JP/skills/automation-audit-ops"
+      },
+      {
+        "id": "autonomous_agent_harness",
+        "name": "autonomous-agent-harness",
+        "title": "Autonomous Agent Harness",
+        "source": "docs/ja-JP/skills/autonomous-agent-harness"
+      },
+      {
+        "id": "autonomous_loops",
+        "name": "autonomous-loops",
+        "title": "Autonomous Loops",
+        "source": "docs/ja-JP/skills/autonomous-loops"
+      },
+      {
+        "id": "backend_patterns",
+        "name": "backend-patterns",
+        "title": "Backend Patterns",
+        "source": ".agents/skills/backend-patterns"
+      },
+      {
+        "id": "benchmark",
+        "name": "benchmark",
+        "title": "Benchmark",
+        "source": "docs/ja-JP/skills/benchmark"
+      },
+      {
+        "id": "benchmark_methodology",
+        "name": "benchmark-methodology",
+        "title": "Benchmark Methodology",
+        "source": ".agents/skills/benchmark-methodology"
+      },
+      {
+        "id": "blueprint",
+        "name": "blueprint",
+        "title": "Blueprint",
+        "source": "docs/ja-JP/skills/blueprint"
+      },
+      {
+        "id": "brand_discovery",
+        "name": "brand-discovery",
+        "title": "Brand Discovery",
+        "source": ".agents/skills/brand-discovery"
+      },
+      {
+        "id": "brand_voice",
+        "name": "brand-voice",
+        "title": "Brand Voice",
+        "source": ".agents/skills/brand-voice"
+      },
+      {
+        "id": "browser_qa",
+        "name": "browser-qa",
+        "title": "Browser Qa",
+        "source": "docs/ja-JP/skills/browser-qa"
+      },
+      {
+        "id": "bun_runtime",
+        "name": "bun-runtime",
+        "title": "Bun Runtime",
+        "source": ".agents/skills/bun-runtime"
+      },
+      {
+        "id": "canary_watch",
+        "name": "canary-watch",
+        "title": "Canary Watch",
+        "source": "docs/ja-JP/skills/canary-watch"
+      },
+      {
+        "id": "carrier_relationship_management",
+        "name": "carrier-relationship-management",
+        "title": "Carrier Relationship Management",
+        "source": "docs/ja-JP/skills/carrier-relationship-management"
+      },
+      {
+        "id": "cisco_ios_patterns",
+        "name": "cisco-ios-patterns",
+        "title": "Cisco Ios Patterns",
+        "source": "docs/ja-JP/skills/cisco-ios-patterns"
+      },
+      {
+        "id": "ck",
+        "name": "ck",
+        "title": "Ck",
+        "source": "docs/ja-JP/skills/ck"
+      },
+      {
+        "id": "claude_devfleet",
+        "name": "claude-devfleet",
+        "title": "Claude Devfleet",
+        "source": "docs/ja-JP/skills/claude-devfleet"
+      },
+      {
+        "id": "click_path_audit",
+        "name": "click-path-audit",
+        "title": "Click Path Audit",
+        "source": "docs/ja-JP/skills/click-path-audit"
+      },
+      {
+        "id": "clickhouse_io",
+        "name": "clickhouse-io",
+        "title": "Clickhouse Io",
+        "source": "docs/ja-JP/skills/clickhouse-io"
+      },
+      {
+        "id": "code_tour",
+        "name": "code-tour",
+        "title": "Code Tour",
+        "source": "docs/ja-JP/skills/code-tour"
+      },
+      {
+        "id": "codebase_onboarding",
+        "name": "codebase-onboarding",
+        "title": "Codebase Onboarding",
+        "source": "docs/ja-JP/skills/codebase-onboarding"
+      },
+      {
+        "id": "coding_standards",
+        "name": "coding-standards",
+        "title": "Coding Standards",
+        "source": ".agents/skills/coding-standards"
+      },
+      {
+        "id": "competitive_platform_analysis",
+        "name": "competitive-platform-analysis",
+        "title": "Competitive Platform Analysis",
+        "source": ".agents/skills/competitive-platform-analysis"
+      },
+      {
+        "id": "competitive_report_structure",
+        "name": "competitive-report-structure",
+        "title": "Competitive Report Structure",
+        "source": ".agents/skills/competitive-report-structure"
+      },
+      {
+        "id": "compose_multiplatform_patterns",
+        "name": "compose-multiplatform-patterns",
+        "title": "Compose Multiplatform Patterns",
+        "source": "docs/ja-JP/skills/compose-multiplatform-patterns"
+      },
+      {
+        "id": "configure_ecc",
+        "name": "configure-ecc",
+        "title": "Configure ECC",
+        "source": "docs/ja-JP/skills/configure-ecc"
+      },
+      {
+        "id": "connections_optimizer",
+        "name": "connections-optimizer",
+        "title": "Connections Optimizer",
+        "source": "docs/ja-JP/skills/connections-optimizer"
+      },
+      {
+        "id": "content_engine",
+        "name": "content-engine",
+        "title": "Content Engine",
+        "source": ".agents/skills/content-engine"
+      },
+      {
+        "id": "content_hash_cache_pattern",
+        "name": "content-hash-cache-pattern",
+        "title": "Content Hash Cache Pattern",
+        "source": "docs/ja-JP/skills/content-hash-cache-pattern"
+      },
+      {
+        "id": "context_budget",
+        "name": "context-budget",
+        "title": "Context Budget",
+        "source": "docs/ja-JP/skills/context-budget"
+      },
+      {
+        "id": "continuous_agent_loop",
+        "name": "continuous-agent-loop",
+        "title": "Continuous Agent Loop",
+        "source": "docs/ja-JP/skills/continuous-agent-loop"
+      },
+      {
+        "id": "continuous_learning",
+        "name": "continuous-learning",
+        "title": "Continuous Learning",
+        "source": "docs/es/skills/continuous-learning"
+      },
+      {
+        "id": "continuous_learning_v2",
+        "name": "continuous-learning-v2",
+        "title": "Continuous Learning V2",
+        "source": "docs/es/skills/continuous-learning-v2"
+      },
+      {
+        "id": "cost_aware_llm_pipeline",
+        "name": "cost-aware-llm-pipeline",
+        "title": "Cost Aware LLM Pipeline",
+        "source": "docs/ja-JP/skills/cost-aware-llm-pipeline"
+      },
+      {
+        "id": "cost_tracking",
+        "name": "cost-tracking",
+        "title": "Cost Tracking",
+        "source": "docs/ja-JP/skills/cost-tracking"
+      },
+      {
+        "id": "council",
+        "name": "council",
+        "title": "Council",
+        "source": "docs/ja-JP/skills/council"
+      },
+      {
+        "id": "cpp_coding_standards",
+        "name": "cpp-coding-standards",
+        "title": "Cpp Coding Standards",
+        "source": "docs/ja-JP/skills/cpp-coding-standards"
+      },
+      {
+        "id": "cpp_testing",
+        "name": "cpp-testing",
+        "title": "Cpp Testing",
+        "source": "docs/ja-JP/skills/cpp-testing"
+      },
+      {
+        "id": "crosspost",
+        "name": "crosspost",
+        "title": "Crosspost",
+        "source": ".agents/skills/crosspost"
+      },
+      {
+        "id": "csharp_testing",
+        "name": "csharp-testing",
+        "title": "Csharp Testing",
+        "source": "docs/ja-JP/skills/csharp-testing"
+      },
+      {
+        "id": "customer_billing_ops",
+        "name": "customer-billing-ops",
+        "title": "Customer Billing Ops",
+        "source": "docs/ja-JP/skills/customer-billing-ops"
+      },
+      {
+        "id": "customs_trade_compliance",
+        "name": "customs-trade-compliance",
+        "title": "Customs Trade Compliance",
+        "source": "docs/ja-JP/skills/customs-trade-compliance"
+      },
+      {
+        "id": "dart_flutter_patterns",
+        "name": "dart-flutter-patterns",
+        "title": "Dart Flutter Patterns",
+        "source": "docs/ja-JP/skills/dart-flutter-patterns"
+      },
+      {
+        "id": "dashboard_builder",
+        "name": "dashboard-builder",
+        "title": "Dashboard Builder",
+        "source": "docs/ja-JP/skills/dashboard-builder"
+      },
+      {
+        "id": "data_scraper_agent",
+        "name": "data-scraper-agent",
+        "title": "Data Scraper Agent",
+        "source": "docs/ja-JP/skills/data-scraper-agent"
+      },
+      {
+        "id": "database_migrations",
+        "name": "database-migrations",
+        "title": "Database Migrations",
+        "source": "docs/es/skills/database-migrations"
+      },
+      {
+        "id": "deep_research",
+        "name": "deep-research",
+        "title": "Deep Research",
+        "source": ".agents/skills/deep-research"
+      },
+      {
+        "id": "defi_amm_security",
+        "name": "defi-amm-security",
+        "title": "Defi Amm Security",
+        "source": "docs/ja-JP/skills/defi-amm-security"
+      },
+      {
+        "id": "deployment_patterns",
+        "name": "deployment-patterns",
+        "title": "Deployment Patterns",
+        "source": "docs/es/skills/deployment-patterns"
+      },
+      {
+        "id": "design_system",
+        "name": "design-system",
+        "title": "Design System",
+        "source": "docs/ja-JP/skills/design-system"
+      },
+      {
+        "id": "django_celery",
+        "name": "django-celery",
+        "title": "Django Celery",
+        "source": "docs/ja-JP/skills/django-celery"
+      },
+      {
+        "id": "django_patterns",
+        "name": "django-patterns",
+        "title": "Django Patterns",
+        "source": "docs/es/skills/django-patterns"
+      },
+      {
+        "id": "django_security",
+        "name": "django-security",
+        "title": "Django Security",
+        "source": "docs/ja-JP/skills/django-security"
+      },
+      {
+        "id": "django_tdd",
+        "name": "django-tdd",
+        "title": "Django TDD",
+        "source": "docs/ja-JP/skills/django-tdd"
+      },
+      {
+        "id": "django_verification",
+        "name": "django-verification",
+        "title": "Django Verification",
+        "source": "docs/ja-JP/skills/django-verification"
+      },
+      {
+        "id": "dmux_workflows",
+        "name": "dmux-workflows",
+        "title": "Dmux Workflows",
+        "source": ".agents/skills/dmux-workflows"
+      },
+      {
+        "id": "docker_patterns",
+        "name": "docker-patterns",
+        "title": "Docker Patterns",
+        "source": "docs/es/skills/docker-patterns"
+      },
+      {
+        "id": "documentation_lookup",
+        "name": "documentation-lookup",
+        "title": "Documentation Lookup",
+        "source": ".agents/skills/documentation-lookup"
+      },
+      {
+        "id": "dotnet_patterns",
+        "name": "dotnet-patterns",
+        "title": "Dotnet Patterns",
+        "source": "docs/ja-JP/skills/dotnet-patterns"
+      },
+      {
+        "id": "e2e_testing",
+        "name": "e2e-testing",
+        "title": "E2E Testing",
+        "source": ".agents/skills/e2e-testing"
+      },
+      {
+        "id": "ecc_guide",
+        "name": "ecc-guide",
+        "title": "ECC Guide",
+        "source": "docs/ja-JP/skills/ecc-guide"
+      },
+      {
+        "id": "ecc_tools_cost_audit",
+        "name": "ecc-tools-cost-audit",
+        "title": "ECC Tools Cost Audit",
+        "source": "docs/ja-JP/skills/ecc-tools-cost-audit"
+      },
+      {
+        "id": "email_ops",
+        "name": "email-ops",
+        "title": "Email Ops",
+        "source": "docs/ja-JP/skills/email-ops"
+      },
+      {
+        "id": "energy_procurement",
+        "name": "energy-procurement",
+        "title": "Energy Procurement",
+        "source": "docs/ja-JP/skills/energy-procurement"
+      },
+      {
+        "id": "enterprise_agent_ops",
+        "name": "enterprise-agent-ops",
+        "title": "Enterprise Agent Ops",
+        "source": "docs/ja-JP/skills/enterprise-agent-ops"
+      },
+      {
+        "id": "error_handling",
+        "name": "error-handling",
+        "title": "Error Handling",
+        "source": "docs/ja-JP/skills/error-handling"
+      },
+      {
+        "id": "eval_harness",
+        "name": "eval-harness",
+        "title": "Eval Harness",
+        "source": ".agents/skills/eval-harness"
+      },
+      {
+        "id": "everything_claude_code",
+        "name": "everything-claude-code",
+        "title": "Everything Claude Code",
+        "source": ".agents/skills/everything-claude-code"
+      },
+      {
+        "id": "evm_token_decimals",
+        "name": "evm-token-decimals",
+        "title": "Evm Token Decimals",
+        "source": "docs/ja-JP/skills/evm-token-decimals"
+      },
+      {
+        "id": "exa_search",
+        "name": "exa-search",
+        "title": "Exa Search",
+        "source": ".agents/skills/exa-search"
+      },
+      {
+        "id": "fal_ai_media",
+        "name": "fal-ai-media",
+        "title": "Fal Ai Media",
+        "source": ".agents/skills/fal-ai-media"
+      },
+      {
+        "id": "fastapi_patterns",
+        "name": "fastapi-patterns",
+        "title": "Fastapi Patterns",
+        "source": "docs/ja-JP/skills/fastapi-patterns"
+      },
+      {
+        "id": "finance_billing_ops",
+        "name": "finance-billing-ops",
+        "title": "Finance Billing Ops",
+        "source": "docs/ja-JP/skills/finance-billing-ops"
+      },
+      {
+        "id": "flox_environments",
+        "name": "flox-environments",
+        "title": "Flox Environments",
+        "source": "docs/ja-JP/skills/flox-environments"
+      },
+      {
+        "id": "flutter_dart_code_review",
+        "name": "flutter-dart-code-review",
+        "title": "Flutter Dart Code Review",
+        "source": "docs/ja-JP/skills/flutter-dart-code-review"
+      },
+      {
+        "id": "foundation_models_on_device",
+        "name": "foundation-models-on-device",
+        "title": "Foundation Models On Device",
+        "source": "docs/ja-JP/skills/foundation-models-on-device"
+      },
+      {
+        "id": "frontend_design_direction",
+        "name": "frontend-design-direction",
+        "title": "Frontend Design Direction",
+        "source": "docs/ja-JP/skills/frontend-design-direction"
+      },
+      {
+        "id": "frontend_patterns",
+        "name": "frontend-patterns",
+        "title": "Frontend Patterns",
+        "source": ".agents/skills/frontend-patterns"
+      },
+      {
+        "id": "frontend_slides",
+        "name": "frontend-slides",
+        "title": "Frontend Slides",
+        "source": ".agents/skills/frontend-slides"
+      },
+      {
+        "id": "fsharp_testing",
+        "name": "fsharp-testing",
+        "title": "Fsharp Testing",
+        "source": "docs/ja-JP/skills/fsharp-testing"
+      },
+      {
+        "id": "gan_style_harness",
+        "name": "gan-style-harness",
+        "title": "Gan Style Harness",
+        "source": "docs/ja-JP/skills/gan-style-harness"
+      },
+      {
+        "id": "gateguard",
+        "name": "gateguard",
+        "title": "Gateguard",
+        "source": "docs/ja-JP/skills/gateguard"
+      },
+      {
+        "id": "git_workflow",
+        "name": "git-workflow",
+        "title": "Git Workflow",
+        "source": "docs/ja-JP/skills/git-workflow"
+      },
+      {
+        "id": "github_ops",
+        "name": "github-ops",
+        "title": "Github Ops",
+        "source": "docs/ja-JP/skills/github-ops"
+      },
+      {
+        "id": "golang_patterns",
+        "name": "golang-patterns",
+        "title": "Golang Patterns",
+        "source": "docs/es/skills/golang-patterns"
+      },
+      {
+        "id": "golang_testing",
+        "name": "golang-testing",
+        "title": "Golang Testing",
+        "source": "docs/es/skills/golang-testing"
+      },
+      {
+        "id": "google_workspace_ops",
+        "name": "google-workspace-ops",
+        "title": "Google Workspace Ops",
+        "source": "docs/ja-JP/skills/google-workspace-ops"
+      },
+      {
+        "id": "healthcare_cdss_patterns",
+        "name": "healthcare-cdss-patterns",
+        "title": "Healthcare Cdss Patterns",
+        "source": "docs/ja-JP/skills/healthcare-cdss-patterns"
+      },
+      {
+        "id": "healthcare_emr_patterns",
+        "name": "healthcare-emr-patterns",
+        "title": "Healthcare Emr Patterns",
+        "source": "docs/ja-JP/skills/healthcare-emr-patterns"
+      },
+      {
+        "id": "healthcare_eval_harness",
+        "name": "healthcare-eval-harness",
+        "title": "Healthcare Eval Harness",
+        "source": "docs/ja-JP/skills/healthcare-eval-harness"
+      },
+      {
+        "id": "healthcare_phi_compliance",
+        "name": "healthcare-phi-compliance",
+        "title": "Healthcare Phi Compliance",
+        "source": "docs/ja-JP/skills/healthcare-phi-compliance"
+      },
+      {
+        "id": "hermes_imports",
+        "name": "hermes-imports",
+        "title": "Hermes Imports",
+        "source": "docs/ja-JP/skills/hermes-imports"
+      },
+      {
+        "id": "hexagonal_architecture",
+        "name": "hexagonal-architecture",
+        "title": "Hexagonal Architecture",
+        "source": "docs/ja-JP/skills/hexagonal-architecture"
+      },
+      {
+        "id": "hipaa_compliance",
+        "name": "hipaa-compliance",
+        "title": "Hipaa Compliance",
+        "source": "docs/ja-JP/skills/hipaa-compliance"
+      },
+      {
+        "id": "homelab_network_readiness",
+        "name": "homelab-network-readiness",
+        "title": "Homelab Network Readiness",
+        "source": "docs/ja-JP/skills/homelab-network-readiness"
+      },
+      {
+        "id": "homelab_network_setup",
+        "name": "homelab-network-setup",
+        "title": "Homelab Network Setup",
+        "source": "docs/ja-JP/skills/homelab-network-setup"
+      },
+      {
+        "id": "homelab_pihole_dns",
+        "name": "homelab-pihole-dns",
+        "title": "Homelab Pihole Dns",
+        "source": "docs/ja-JP/skills/homelab-pihole-dns"
+      },
+      {
+        "id": "homelab_vlan_segmentation",
+        "name": "homelab-vlan-segmentation",
+        "title": "Homelab Vlan Segmentation",
+        "source": "docs/ja-JP/skills/homelab-vlan-segmentation"
+      },
+      {
+        "id": "homelab_wireguard_vpn",
+        "name": "homelab-wireguard-vpn",
+        "title": "Homelab Wireguard Vpn",
+        "source": "docs/ja-JP/skills/homelab-wireguard-vpn"
+      },
+      {
+        "id": "hookify_rules",
+        "name": "hookify-rules",
+        "title": "Hookify Rules",
+        "source": "docs/ja-JP/skills/hookify-rules"
+      },
+      {
+        "id": "inventory_demand_planning",
+        "name": "inventory-demand-planning",
+        "title": "Inventory Demand Planning",
+        "source": "docs/ja-JP/skills/inventory-demand-planning"
+      },
+      {
+        "id": "investor_materials",
+        "name": "investor-materials",
+        "title": "Investor Materials",
+        "source": ".agents/skills/investor-materials"
+      },
+      {
+        "id": "investor_outreach",
+        "name": "investor-outreach",
+        "title": "Investor Outreach",
+        "source": ".agents/skills/investor-outreach"
+      },
+      {
+        "id": "ios_icon_gen",
+        "name": "ios-icon-gen",
+        "title": "Ios Icon Gen",
+        "source": "docs/ja-JP/skills/ios-icon-gen"
+      },
+      {
+        "id": "iterative_retrieval",
+        "name": "iterative-retrieval",
+        "title": "Iterative Retrieval",
+        "source": "docs/ja-JP/skills/iterative-retrieval"
+      },
+      {
+        "id": "java_coding_standards",
+        "name": "java-coding-standards",
+        "title": "Java Coding Standards",
+        "source": "docs/ja-JP/skills/java-coding-standards"
+      },
+      {
+        "id": "jira_integration",
+        "name": "jira-integration",
+        "title": "Jira Integration",
+        "source": "docs/ja-JP/skills/jira-integration"
+      },
+      {
+        "id": "jpa_patterns",
+        "name": "jpa-patterns",
+        "title": "JPA Patterns",
+        "source": "docs/es/skills/jpa-patterns"
+      },
+      {
+        "id": "knowledge_ops",
+        "name": "knowledge-ops",
+        "title": "Knowledge Ops",
+        "source": "docs/ja-JP/skills/knowledge-ops"
+      },
+      {
+        "id": "kotlin_coroutines_flows",
+        "name": "kotlin-coroutines-flows",
+        "title": "Kotlin Coroutines Flows",
+        "source": "docs/ja-JP/skills/kotlin-coroutines-flows"
+      },
+      {
+        "id": "kotlin_exposed_patterns",
+        "name": "kotlin-exposed-patterns",
+        "title": "Kotlin Exposed Patterns",
+        "source": "docs/ja-JP/skills/kotlin-exposed-patterns"
+      },
+      {
+        "id": "kotlin_ktor_patterns",
+        "name": "kotlin-ktor-patterns",
+        "title": "Kotlin Ktor Patterns",
+        "source": "docs/ja-JP/skills/kotlin-ktor-patterns"
+      },
+      {
+        "id": "kotlin_patterns",
+        "name": "kotlin-patterns",
+        "title": "Kotlin Patterns",
+        "source": "docs/es/skills/kotlin-patterns"
+      },
+      {
+        "id": "kotlin_testing",
+        "name": "kotlin-testing",
+        "title": "Kotlin Testing",
+        "source": "docs/es/skills/kotlin-testing"
+      },
+      {
+        "id": "laravel_patterns",
+        "name": "laravel-patterns",
+        "title": "Laravel Patterns",
+        "source": "docs/es/skills/laravel-patterns"
+      },
+      {
+        "id": "laravel_plugin_discovery",
+        "name": "laravel-plugin-discovery",
+        "title": "Laravel Plugin Discovery",
+        "source": "docs/ja-JP/skills/laravel-plugin-discovery"
+      },
+      {
+        "id": "laravel_security",
+        "name": "laravel-security",
+        "title": "Laravel Security",
+        "source": "docs/es/skills/laravel-security"
+      },
+      {
+        "id": "laravel_tdd",
+        "name": "laravel-tdd",
+        "title": "Laravel TDD",
+        "source": "docs/es/skills/laravel-tdd"
+      },
+      {
+        "id": "laravel_verification",
+        "name": "laravel-verification",
+        "title": "Laravel Verification",
+        "source": "docs/es/skills/laravel-verification"
+      },
+      {
+        "id": "lead_intelligence",
+        "name": "lead-intelligence",
+        "title": "Lead Intelligence",
+        "source": "docs/ja-JP/skills/lead-intelligence"
+      },
+      {
+        "id": "liquid_glass_design",
+        "name": "liquid-glass-design",
+        "title": "Liquid Glass Design",
+        "source": "docs/ja-JP/skills/liquid-glass-design"
+      },
+      {
+        "id": "llm_trading_agent_security",
+        "name": "llm-trading-agent-security",
+        "title": "LLM Trading Agent Security",
+        "source": "docs/ja-JP/skills/llm-trading-agent-security"
+      },
+      {
+        "id": "logistics_exception_management",
+        "name": "logistics-exception-management",
+        "title": "Logistics Exception Management",
+        "source": "docs/ja-JP/skills/logistics-exception-management"
+      },
+      {
+        "id": "make_interfaces_feel_better",
+        "name": "make-interfaces-feel-better",
+        "title": "Make Interfaces Feel Better",
+        "source": "docs/ja-JP/skills/make-interfaces-feel-better"
+      },
+      {
+        "id": "manim_video",
+        "name": "manim-video",
+        "title": "Manim Video",
+        "source": "docs/ja-JP/skills/manim-video"
+      },
+      {
+        "id": "market_research",
+        "name": "market-research",
+        "title": "Market Research",
+        "source": ".agents/skills/market-research"
+      },
+      {
+        "id": "mcp_server_patterns",
+        "name": "mcp-server-patterns",
+        "title": "MCP Server Patterns",
+        "source": ".agents/skills/mcp-server-patterns"
+      },
+      {
+        "id": "messages_ops",
+        "name": "messages-ops",
+        "title": "Messages Ops",
+        "source": "docs/ja-JP/skills/messages-ops"
+      },
+      {
+        "id": "mle_workflow",
+        "name": "mle-workflow",
+        "title": "Mle Workflow",
+        "source": ".agents/skills/mle-workflow"
+      },
+      {
+        "id": "motion_advanced",
+        "name": "motion-advanced",
+        "title": "Motion Advanced",
+        "source": "docs/ja-JP/skills/motion-advanced"
+      },
+      {
+        "id": "motion_foundations",
+        "name": "motion-foundations",
+        "title": "Motion Foundations",
+        "source": "docs/ja-JP/skills/motion-foundations"
+      },
+      {
+        "id": "motion_patterns",
+        "name": "motion-patterns",
+        "title": "Motion Patterns",
+        "source": "docs/ja-JP/skills/motion-patterns"
+      },
+      {
+        "id": "motion_ui",
+        "name": "motion-ui",
+        "title": "Motion Ui",
+        "source": "docs/ja-JP/skills/motion-ui"
+      },
+      {
+        "id": "mysql_patterns",
+        "name": "mysql-patterns",
+        "title": "Mysql Patterns",
+        "source": "docs/ja-JP/skills/mysql-patterns"
+      },
+      {
+        "id": "nanoclaw_repl",
+        "name": "nanoclaw-repl",
+        "title": "Nanoclaw Repl",
+        "source": "docs/ja-JP/skills/nanoclaw-repl"
+      },
+      {
+        "id": "nestjs_patterns",
+        "name": "nestjs-patterns",
+        "title": "Nestjs Patterns",
+        "source": "docs/ja-JP/skills/nestjs-patterns"
+      },
+      {
+        "id": "netmiko_ssh_automation",
+        "name": "netmiko-ssh-automation",
+        "title": "Netmiko Ssh Automation",
+        "source": "docs/ja-JP/skills/netmiko-ssh-automation"
+      },
+      {
+        "id": "network_bgp_diagnostics",
+        "name": "network-bgp-diagnostics",
+        "title": "Network Bgp Diagnostics",
+        "source": "docs/ja-JP/skills/network-bgp-diagnostics"
+      },
+      {
+        "id": "network_config_validation",
+        "name": "network-config-validation",
+        "title": "Network Config Validation",
+        "source": "docs/ja-JP/skills/network-config-validation"
+      },
+      {
+        "id": "network_interface_health",
+        "name": "network-interface-health",
+        "title": "Network Interface Health",
+        "source": "docs/ja-JP/skills/network-interface-health"
+      },
+      {
+        "id": "nextjs_turbopack",
+        "name": "nextjs-turbopack",
+        "title": "Nextjs Turbopack",
+        "source": ".agents/skills/nextjs-turbopack"
+      },
+      {
+        "id": "nodejs_keccak256",
+        "name": "nodejs-keccak256",
+        "title": "Nodejs Keccak256",
+        "source": "docs/ja-JP/skills/nodejs-keccak256"
+      },
+      {
+        "id": "nutrient_document_processing",
+        "name": "nutrient-document-processing",
+        "title": "Nutrient Document Processing",
+        "source": "docs/ja-JP/skills/nutrient-document-processing"
+      },
+      {
+        "id": "nuxt4_patterns",
+        "name": "nuxt4-patterns",
+        "title": "Nuxt4 Patterns",
+        "source": "docs/ja-JP/skills/nuxt4-patterns"
+      },
+      {
+        "id": "openclaw_persona_forge",
+        "name": "openclaw-persona-forge",
+        "title": "Openclaw Persona Forge",
+        "source": "docs/ja-JP/skills/openclaw-persona-forge"
+      },
+      {
+        "id": "opensource_pipeline",
+        "name": "opensource-pipeline",
+        "title": "Opensource Pipeline",
+        "source": "docs/ja-JP/skills/opensource-pipeline"
+      },
+      {
+        "id": "parallel_execution_optimizer",
+        "name": "parallel-execution-optimizer",
+        "title": "Parallel Execution Optimizer",
+        "source": "docs/zh-CN/skills/parallel-execution-optimizer"
+      },
+      {
+        "id": "perl_patterns",
+        "name": "perl-patterns",
+        "title": "Perl Patterns",
+        "source": "docs/ja-JP/skills/perl-patterns"
+      },
+      {
+        "id": "perl_security",
+        "name": "perl-security",
+        "title": "Perl Security",
+        "source": "docs/ja-JP/skills/perl-security"
+      },
+      {
+        "id": "perl_testing",
+        "name": "perl-testing",
+        "title": "Perl Testing",
+        "source": "docs/ja-JP/skills/perl-testing"
+      },
+      {
+        "id": "plan_orchestrate",
+        "name": "plan-orchestrate",
+        "title": "Plan Orchestrate",
+        "source": "docs/ja-JP/skills/plan-orchestrate"
+      },
+      {
+        "id": "plankton_code_quality",
+        "name": "plankton-code-quality",
+        "title": "Plankton Code Quality",
+        "source": "docs/ja-JP/skills/plankton-code-quality"
+      },
+      {
+        "id": "postgres_patterns",
+        "name": "postgres-patterns",
+        "title": "Postgres Patterns",
+        "source": "docs/es/skills/postgres-patterns"
+      },
+      {
+        "id": "product_capability",
+        "name": "product-capability",
+        "title": "Product Capability",
+        "source": ".agents/skills/product-capability"
+      },
+      {
+        "id": "product_lens",
+        "name": "product-lens",
+        "title": "Product Lens",
+        "source": "docs/ja-JP/skills/product-lens"
+      },
+      {
+        "id": "production_audit",
+        "name": "production-audit",
+        "title": "Production Audit",
+        "source": "docs/ja-JP/skills/production-audit"
+      },
+      {
+        "id": "production_scheduling",
+        "name": "production-scheduling",
+        "title": "Production Scheduling",
+        "source": "docs/ja-JP/skills/production-scheduling"
+      },
+      {
+        "id": "project_flow_ops",
+        "name": "project-flow-ops",
+        "title": "Project Flow Ops",
+        "source": "docs/ja-JP/skills/project-flow-ops"
+      },
+      {
+        "id": "project_guidelines_example",
+        "name": "project-guidelines-example",
+        "title": "Project Guidelines Example",
+        "source": "docs/ja-JP/skills/project-guidelines-example"
+      },
+      {
+        "id": "prompt_optimizer",
+        "name": "prompt-optimizer",
+        "title": "Prompt Optimizer",
+        "source": "docs/ja-JP/skills/prompt-optimizer"
+      },
+      {
+        "id": "python_patterns",
+        "name": "python-patterns",
+        "title": "Python Patterns",
+        "source": "docs/es/skills/python-patterns"
+      },
+      {
+        "id": "python_testing",
+        "name": "python-testing",
+        "title": "Python Testing",
+        "source": "docs/es/skills/python-testing"
+      },
+      {
+        "id": "pytorch_patterns",
+        "name": "pytorch-patterns",
+        "title": "Pytorch Patterns",
+        "source": "docs/ja-JP/skills/pytorch-patterns"
+      },
+      {
+        "id": "quality_nonconformance",
+        "name": "quality-nonconformance",
+        "title": "Quality Nonconformance",
+        "source": "docs/ja-JP/skills/quality-nonconformance"
+      },
+      {
+        "id": "quarkus_patterns",
+        "name": "quarkus-patterns",
+        "title": "Quarkus Patterns",
+        "source": "docs/es/skills/quarkus-patterns"
+      },
+      {
+        "id": "quarkus_security",
+        "name": "quarkus-security",
+        "title": "Quarkus Security",
+        "source": "docs/es/skills/quarkus-security"
+      },
+      {
+        "id": "quarkus_tdd",
+        "name": "quarkus-tdd",
+        "title": "Quarkus TDD",
+        "source": "docs/es/skills/quarkus-tdd"
+      },
+      {
+        "id": "quarkus_verification",
+        "name": "quarkus-verification",
+        "title": "Quarkus Verification",
+        "source": "docs/es/skills/quarkus-verification"
+      },
+      {
+        "id": "ralphinho_rfc_pipeline",
+        "name": "ralphinho-rfc-pipeline",
+        "title": "Ralphinho Rfc Pipeline",
+        "source": "docs/ja-JP/skills/ralphinho-rfc-pipeline"
+      },
+      {
+        "id": "redis_patterns",
+        "name": "redis-patterns",
+        "title": "Redis Patterns",
+        "source": "docs/ja-JP/skills/redis-patterns"
+      },
+      {
+        "id": "regex_vs_llm_structured_text",
+        "name": "regex-vs-llm-structured-text",
+        "title": "Regex Vs LLM Structured Text",
+        "source": "docs/ja-JP/skills/regex-vs-llm-structured-text"
+      },
+      {
+        "id": "remotion_video_creation",
+        "name": "remotion-video-creation",
+        "title": "Remotion Video Creation",
+        "source": "docs/ja-JP/skills/remotion-video-creation"
+      },
+      {
+        "id": "repo_scan",
+        "name": "repo-scan",
+        "title": "Repo Scan",
+        "source": "docs/ja-JP/skills/repo-scan"
+      },
+      {
+        "id": "research_ops",
+        "name": "research-ops",
+        "title": "Research Ops",
+        "source": "docs/ja-JP/skills/research-ops"
+      },
+      {
+        "id": "returns_reverse_logistics",
+        "name": "returns-reverse-logistics",
+        "title": "Returns Reverse Logistics",
+        "source": "docs/ja-JP/skills/returns-reverse-logistics"
+      },
+      {
+        "id": "rules_distill",
+        "name": "rules-distill",
+        "title": "Rules Distill",
+        "source": "docs/ja-JP/skills/rules-distill"
+      },
+      {
+        "id": "rust_patterns",
+        "name": "rust-patterns",
+        "title": "Rust Patterns",
+        "source": "docs/es/skills/rust-patterns"
+      },
+      {
+        "id": "rust_testing",
+        "name": "rust-testing",
+        "title": "Rust Testing",
+        "source": "docs/es/skills/rust-testing"
+      },
+      {
+        "id": "safety_guard",
+        "name": "safety-guard",
+        "title": "Safety Guard",
+        "source": "docs/ja-JP/skills/safety-guard"
+      },
+      {
+        "id": "santa_method",
+        "name": "santa-method",
+        "title": "Santa Method",
+        "source": "docs/ja-JP/skills/santa-method"
+      },
+      {
+        "id": "scientific_db_pubmed_database",
+        "name": "scientific-db-pubmed-database",
+        "title": "Scientific Db Pubmed Database",
+        "source": "docs/ja-JP/skills/scientific-db-pubmed-database"
+      },
+      {
+        "id": "scientific_db_uspto_database",
+        "name": "scientific-db-uspto-database",
+        "title": "Scientific Db Uspto Database",
+        "source": "docs/ja-JP/skills/scientific-db-uspto-database"
+      },
+      {
+        "id": "scientific_pkg_gget",
+        "name": "scientific-pkg-gget",
+        "title": "Scientific Pkg Gget",
+        "source": "docs/ja-JP/skills/scientific-pkg-gget"
+      },
+      {
+        "id": "scientific_thinking_literature_review",
+        "name": "scientific-thinking-literature-review",
+        "title": "Scientific Thinking Literature Review",
+        "source": "docs/ja-JP/skills/scientific-thinking-literature-review"
+      },
+      {
+        "id": "scientific_thinking_scholar_evaluation",
+        "name": "scientific-thinking-scholar-evaluation",
+        "title": "Scientific Thinking Scholar Evaluation",
+        "source": "docs/ja-JP/skills/scientific-thinking-scholar-evaluation"
+      },
+      {
+        "id": "search_first",
+        "name": "search-first",
+        "title": "Search First",
+        "source": "docs/ja-JP/skills/search-first"
+      },
+      {
+        "id": "security_bounty_hunter",
+        "name": "security-bounty-hunter",
+        "title": "Security Bounty Hunter",
+        "source": "docs/ja-JP/skills/security-bounty-hunter"
+      },
+      {
+        "id": "security_review",
+        "name": "security-review",
+        "title": "Security Review",
+        "source": ".agents/skills/security-review"
+      },
+      {
+        "id": "security_scan",
+        "name": "security-scan",
+        "title": "Security Scan",
+        "source": "docs/ja-JP/skills/security-scan"
+      },
+      {
+        "id": "seo",
+        "name": "seo",
+        "title": "Seo",
+        "source": "docs/ja-JP/skills/seo"
+      },
+      {
+        "id": "skill_comply",
+        "name": "skill-comply",
+        "title": "Skill Comply",
+        "source": "docs/ja-JP/skills/skill-comply"
+      },
+      {
+        "id": "skill_scout",
+        "name": "skill-scout",
+        "title": "Skill Scout",
+        "source": "docs/ja-JP/skills/skill-scout"
+      },
+      {
+        "id": "skill_stocktake",
+        "name": "skill-stocktake",
+        "title": "Skill Stocktake",
+        "source": "docs/ja-JP/skills/skill-stocktake"
+      },
+      {
+        "id": "social_graph_ranker",
+        "name": "social-graph-ranker",
+        "title": "Social Graph Ranker",
+        "source": "docs/ja-JP/skills/social-graph-ranker"
+      },
+      {
+        "id": "springboot_patterns",
+        "name": "springboot-patterns",
+        "title": "Springboot Patterns",
+        "source": "docs/es/skills/springboot-patterns"
+      },
+      {
+        "id": "springboot_security",
+        "name": "springboot-security",
+        "title": "Springboot Security",
+        "source": "docs/es/skills/springboot-security"
+      },
+      {
+        "id": "springboot_tdd",
+        "name": "springboot-tdd",
+        "title": "Springboot TDD",
+        "source": "docs/es/skills/springboot-tdd"
+      },
+      {
+        "id": "springboot_verification",
+        "name": "springboot-verification",
+        "title": "Springboot Verification",
+        "source": "docs/es/skills/springboot-verification"
+      },
+      {
+        "id": "strategic_compact",
+        "name": "strategic-compact",
+        "title": "Strategic Compact",
+        "source": ".agents/skills/strategic-compact"
+      },
+      {
+        "id": "swift_actor_persistence",
+        "name": "swift-actor-persistence",
+        "title": "Swift Actor Persistence",
+        "source": "docs/ja-JP/skills/swift-actor-persistence"
+      },
+      {
+        "id": "swift_concurrency_6_2",
+        "name": "swift-concurrency-6-2",
+        "title": "Swift Concurrency 6 2",
+        "source": "docs/ja-JP/skills/swift-concurrency-6-2"
+      },
+      {
+        "id": "swift_protocol_di_testing",
+        "name": "swift-protocol-di-testing",
+        "title": "Swift Protocol Di Testing",
+        "source": "docs/ja-JP/skills/swift-protocol-di-testing"
+      },
+      {
+        "id": "swiftui_patterns",
+        "name": "swiftui-patterns",
+        "title": "Swiftui Patterns",
+        "source": "docs/ja-JP/skills/swiftui-patterns"
+      },
+      {
+        "id": "tdd_workflow",
+        "name": "tdd-workflow",
+        "title": "TDD Workflow",
+        "source": ".agents/skills/tdd-workflow"
+      },
+      {
+        "id": "team_builder",
+        "name": "team-builder",
+        "title": "Team Builder",
+        "source": "docs/ja-JP/skills/team-builder"
+      },
+      {
+        "id": "terminal_ops",
+        "name": "terminal-ops",
+        "title": "Terminal Ops",
+        "source": "docs/ja-JP/skills/terminal-ops"
+      },
+      {
+        "id": "tinystruct_patterns",
+        "name": "tinystruct-patterns",
+        "title": "Tinystruct Patterns",
+        "source": "docs/ja-JP/skills/tinystruct-patterns"
+      },
+      {
+        "id": "token_budget_advisor",
+        "name": "token-budget-advisor",
+        "title": "Token Budget Advisor",
+        "source": "docs/ja-JP/skills/token-budget-advisor"
+      },
+      {
+        "id": "ui_demo",
+        "name": "ui-demo",
+        "title": "Ui Demo",
+        "source": "docs/ja-JP/skills/ui-demo"
+      },
+      {
+        "id": "ui_to_vue",
+        "name": "ui-to-vue",
+        "title": "Ui To Vue",
+        "source": "docs/ja-JP/skills/ui-to-vue"
+      },
+      {
+        "id": "unified_notifications_ops",
+        "name": "unified-notifications-ops",
+        "title": "Unified Notifications Ops",
+        "source": "docs/ja-JP/skills/unified-notifications-ops"
+      },
+      {
+        "id": "verification_loop",
+        "name": "verification-loop",
+        "title": "Verification Loop",
+        "source": ".agents/skills/verification-loop"
+      },
+      {
+        "id": "video_editing",
+        "name": "video-editing",
+        "title": "Video Editing",
+        "source": ".agents/skills/video-editing"
+      },
+      {
+        "id": "videodb",
+        "name": "videodb",
+        "title": "Videodb",
+        "source": "docs/ja-JP/skills/videodb"
+      },
+      {
+        "id": "visa_doc_translate",
+        "name": "visa-doc-translate",
+        "title": "Visa Doc Translate",
+        "source": "docs/ja-JP/skills/visa-doc-translate"
+      },
+      {
+        "id": "vite_patterns",
+        "name": "vite-patterns",
+        "title": "Vite Patterns",
+        "source": "docs/ja-JP/skills/vite-patterns"
+      },
+      {
+        "id": "windows_desktop_e2e",
+        "name": "windows-desktop-e2e",
+        "title": "Windows Desktop E2E",
+        "source": "docs/ja-JP/skills/windows-desktop-e2e"
+      },
+      {
+        "id": "workspace_surface_audit",
+        "name": "workspace-surface-audit",
+        "title": "Workspace Surface Audit",
+        "source": "docs/ja-JP/skills/workspace-surface-audit"
+      },
+      {
+        "id": "x_api",
+        "name": "x-api",
+        "title": "X API",
+        "source": ".agents/skills/x-api"
+      }
+    ],
+    "agent": [
+      {
+        "id": "a11y_architect",
+        "name": "a11y-architect",
+        "title": "A11y Architect",
+        "source": "agents/a11y-architect.md"
+      },
+      {
+        "id": "agent_evaluator",
+        "name": "agent-evaluator",
+        "title": "Agent Evaluator",
+        "source": "agents/agent-evaluator.md"
+      },
+      {
+        "id": "architect",
+        "name": "architect",
+        "title": "Architect",
+        "source": "agents/architect.md"
+      },
+      {
+        "id": "build_error_resolver",
+        "name": "build-error-resolver",
+        "title": "Build Error Resolver",
+        "source": "agents/build-error-resolver.md"
+      },
+      {
+        "id": "chief_of_staff",
+        "name": "chief-of-staff",
+        "title": "Chief Of Staff",
+        "source": "agents/chief-of-staff.md"
+      },
+      {
+        "id": "code_architect",
+        "name": "code-architect",
+        "title": "Code Architect",
+        "source": "agents/code-architect.md"
+      },
+      {
+        "id": "code_explorer",
+        "name": "code-explorer",
+        "title": "Code Explorer",
+        "source": "agents/code-explorer.md"
+      },
+      {
+        "id": "code_reviewer",
+        "name": "code-reviewer",
+        "title": "Code Reviewer",
+        "source": "agents/code-reviewer.md"
+      },
+      {
+        "id": "code_simplifier",
+        "name": "code-simplifier",
+        "title": "Code Simplifier",
+        "source": "agents/code-simplifier.md"
+      },
+      {
+        "id": "comment_analyzer",
+        "name": "comment-analyzer",
+        "title": "Comment Analyzer",
+        "source": "agents/comment-analyzer.md"
+      },
+      {
+        "id": "conversation_analyzer",
+        "name": "conversation-analyzer",
+        "title": "Conversation Analyzer",
+        "source": "agents/conversation-analyzer.md"
+      },
+      {
+        "id": "cpp_build_resolver",
+        "name": "cpp-build-resolver",
+        "title": "Cpp Build Resolver",
+        "source": "agents/cpp-build-resolver.md"
+      },
+      {
+        "id": "cpp_reviewer",
+        "name": "cpp-reviewer",
+        "title": "Cpp Reviewer",
+        "source": "agents/cpp-reviewer.md"
+      },
+      {
+        "id": "csharp_reviewer",
+        "name": "csharp-reviewer",
+        "title": "Csharp Reviewer",
+        "source": "agents/csharp-reviewer.md"
+      },
+      {
+        "id": "dart_build_resolver",
+        "name": "dart-build-resolver",
+        "title": "Dart Build Resolver",
+        "source": "agents/dart-build-resolver.md"
+      },
+      {
+        "id": "database_reviewer",
+        "name": "database-reviewer",
+        "title": "Database Reviewer",
+        "source": "agents/database-reviewer.md"
+      },
+      {
+        "id": "django_build_resolver",
+        "name": "django-build-resolver",
+        "title": "Django Build Resolver",
+        "source": "agents/django-build-resolver.md"
+      },
+      {
+        "id": "django_reviewer",
+        "name": "django-reviewer",
+        "title": "Django Reviewer",
+        "source": "agents/django-reviewer.md"
+      },
+      {
+        "id": "doc_updater",
+        "name": "doc-updater",
+        "title": "Doc Updater",
+        "source": "agents/doc-updater.md"
+      },
+      {
+        "id": "docs_lookup",
+        "name": "docs-lookup",
+        "title": "Docs Lookup",
+        "source": "agents/docs-lookup.md"
+      },
+      {
+        "id": "e2e_runner",
+        "name": "e2e-runner",
+        "title": "E2E Runner",
+        "source": "agents/e2e-runner.md"
+      },
+      {
+        "id": "fastapi_reviewer",
+        "name": "fastapi-reviewer",
+        "title": "Fastapi Reviewer",
+        "source": "agents/fastapi-reviewer.md"
+      },
+      {
+        "id": "flutter_reviewer",
+        "name": "flutter-reviewer",
+        "title": "Flutter Reviewer",
+        "source": "agents/flutter-reviewer.md"
+      },
+      {
+        "id": "fsharp_reviewer",
+        "name": "fsharp-reviewer",
+        "title": "Fsharp Reviewer",
+        "source": "agents/fsharp-reviewer.md"
+      },
+      {
+        "id": "gan_evaluator",
+        "name": "gan-evaluator",
+        "title": "Gan Evaluator",
+        "source": "agents/gan-evaluator.md"
+      },
+      {
+        "id": "gan_generator",
+        "name": "gan-generator",
+        "title": "Gan Generator",
+        "source": "agents/gan-generator.md"
+      },
+      {
+        "id": "gan_planner",
+        "name": "gan-planner",
+        "title": "Gan Planner",
+        "source": "agents/gan-planner.md"
+      },
+      {
+        "id": "go_build_resolver",
+        "name": "go-build-resolver",
+        "title": "Go Build Resolver",
+        "source": "agents/go-build-resolver.md"
+      },
+      {
+        "id": "go_reviewer",
+        "name": "go-reviewer",
+        "title": "Go Reviewer",
+        "source": "agents/go-reviewer.md"
+      },
+      {
+        "id": "harmonyos_app_resolver",
+        "name": "harmonyos-app-resolver",
+        "title": "Harmonyos App Resolver",
+        "source": "agents/harmonyos-app-resolver.md"
+      },
+      {
+        "id": "harness_optimizer",
+        "name": "harness-optimizer",
+        "title": "Harness Optimizer",
+        "source": "agents/harness-optimizer.md"
+      },
+      {
+        "id": "healthcare_reviewer",
+        "name": "healthcare-reviewer",
+        "title": "Healthcare Reviewer",
+        "source": "agents/healthcare-reviewer.md"
+      },
+      {
+        "id": "homelab_architect",
+        "name": "homelab-architect",
+        "title": "Homelab Architect",
+        "source": "agents/homelab-architect.md"
+      },
+      {
+        "id": "java_build_resolver",
+        "name": "java-build-resolver",
+        "title": "Java Build Resolver",
+        "source": "agents/java-build-resolver.md"
+      },
+      {
+        "id": "java_reviewer",
+        "name": "java-reviewer",
+        "title": "Java Reviewer",
+        "source": "agents/java-reviewer.md"
+      },
+      {
+        "id": "kotlin_build_resolver",
+        "name": "kotlin-build-resolver",
+        "title": "Kotlin Build Resolver",
+        "source": "agents/kotlin-build-resolver.md"
+      },
+      {
+        "id": "kotlin_reviewer",
+        "name": "kotlin-reviewer",
+        "title": "Kotlin Reviewer",
+        "source": "agents/kotlin-reviewer.md"
+      },
+      {
+        "id": "loop_operator",
+        "name": "loop-operator",
+        "title": "Loop Operator",
+        "source": "agents/loop-operator.md"
+      },
+      {
+        "id": "marketing_agent",
+        "name": "marketing-agent",
+        "title": "Marketing Agent",
+        "source": "agents/marketing-agent.md"
+      },
+      {
+        "id": "mle_reviewer",
+        "name": "mle-reviewer",
+        "title": "Mle Reviewer",
+        "source": "agents/mle-reviewer.md"
+      },
+      {
+        "id": "network_architect",
+        "name": "network-architect",
+        "title": "Network Architect",
+        "source": "agents/network-architect.md"
+      },
+      {
+        "id": "network_config_reviewer",
+        "name": "network-config-reviewer",
+        "title": "Network Config Reviewer",
+        "source": "agents/network-config-reviewer.md"
+      },
+      {
+        "id": "network_troubleshooter",
+        "name": "network-troubleshooter",
+        "title": "Network Troubleshooter",
+        "source": "agents/network-troubleshooter.md"
+      },
+      {
+        "id": "opensource_forker",
+        "name": "opensource-forker",
+        "title": "Opensource Forker",
+        "source": "agents/opensource-forker.md"
+      },
+      {
+        "id": "opensource_packager",
+        "name": "opensource-packager",
+        "title": "Opensource Packager",
+        "source": "agents/opensource-packager.md"
+      },
+      {
+        "id": "opensource_sanitizer",
+        "name": "opensource-sanitizer",
+        "title": "Opensource Sanitizer",
+        "source": "agents/opensource-sanitizer.md"
+      },
+      {
+        "id": "performance_optimizer",
+        "name": "performance-optimizer",
+        "title": "Performance Optimizer",
+        "source": "agents/performance-optimizer.md"
+      },
+      {
+        "id": "php_reviewer",
+        "name": "php-reviewer",
+        "title": "Php Reviewer",
+        "source": "agents/php-reviewer.md"
+      },
+      {
+        "id": "planner",
+        "name": "planner",
+        "title": "Planner",
+        "source": "agents/planner.md"
+      },
+      {
+        "id": "pr_test_analyzer",
+        "name": "pr-test-analyzer",
+        "title": "Pr Test Analyzer",
+        "source": "agents/pr-test-analyzer.md"
+      },
+      {
+        "id": "python_reviewer",
+        "name": "python-reviewer",
+        "title": "Python Reviewer",
+        "source": "agents/python-reviewer.md"
+      },
+      {
+        "id": "pytorch_build_resolver",
+        "name": "pytorch-build-resolver",
+        "title": "Pytorch Build Resolver",
+        "source": "agents/pytorch-build-resolver.md"
+      },
+      {
+        "id": "react_build_resolver",
+        "name": "react-build-resolver",
+        "title": "React Build Resolver",
+        "source": "agents/react-build-resolver.md"
+      },
+      {
+        "id": "react_reviewer",
+        "name": "react-reviewer",
+        "title": "React Reviewer",
+        "source": "agents/react-reviewer.md"
+      },
+      {
+        "id": "refactor_cleaner",
+        "name": "refactor-cleaner",
+        "title": "Refactor Cleaner",
+        "source": "agents/refactor-cleaner.md"
+      },
+      {
+        "id": "rust_build_resolver",
+        "name": "rust-build-resolver",
+        "title": "Rust Build Resolver",
+        "source": "agents/rust-build-resolver.md"
+      },
+      {
+        "id": "rust_reviewer",
+        "name": "rust-reviewer",
+        "title": "Rust Reviewer",
+        "source": "agents/rust-reviewer.md"
+      },
+      {
+        "id": "security_reviewer",
+        "name": "security-reviewer",
+        "title": "Security Reviewer",
+        "source": "agents/security-reviewer.md"
+      },
+      {
+        "id": "seo_specialist",
+        "name": "seo-specialist",
+        "title": "Seo Specialist",
+        "source": "agents/seo-specialist.md"
+      },
+      {
+        "id": "silent_failure_hunter",
+        "name": "silent-failure-hunter",
+        "title": "Silent Failure Hunter",
+        "source": "agents/silent-failure-hunter.md"
+      },
+      {
+        "id": "spec_miner",
+        "name": "spec-miner",
+        "title": "Spec Miner",
+        "source": "agents/spec-miner.md"
+      },
+      {
+        "id": "swift_build_resolver",
+        "name": "swift-build-resolver",
+        "title": "Swift Build Resolver",
+        "source": "agents/swift-build-resolver.md"
+      },
+      {
+        "id": "swift_reviewer",
+        "name": "swift-reviewer",
+        "title": "Swift Reviewer",
+        "source": "agents/swift-reviewer.md"
+      },
+      {
+        "id": "tdd_guide",
+        "name": "tdd-guide",
+        "title": "TDD Guide",
+        "source": "agents/tdd-guide.md"
+      },
+      {
+        "id": "type_design_analyzer",
+        "name": "type-design-analyzer",
+        "title": "Type Design Analyzer",
+        "source": "agents/type-design-analyzer.md"
+      },
+      {
+        "id": "typescript_reviewer",
+        "name": "typescript-reviewer",
+        "title": "Typescript Reviewer",
+        "source": "agents/typescript-reviewer.md"
+      },
+      {
+        "id": "vue_reviewer",
+        "name": "vue-reviewer",
+        "title": "Vue Reviewer",
+        "source": "agents/vue-reviewer.md"
+      }
+    ],
+    "rule": [
+      {
+        "id": "angular",
+        "name": "angular",
+        "title": "Angular",
+        "source": "rules/angular"
+      },
+      {
+        "id": "arkts",
+        "name": "arkts",
+        "title": "Arkts",
+        "source": "rules/arkts"
+      },
+      {
+        "id": "common",
+        "name": "common",
+        "title": "Common",
+        "source": "rules/common"
+      },
+      {
+        "id": "common_agents",
+        "name": "common-agents",
+        "title": "Common Agents",
+        "source": ".cursor/rules/common-agents.md"
+      },
+      {
+        "id": "common_coding_style",
+        "name": "common-coding-style",
+        "title": "Common Coding Style",
+        "source": ".cursor/rules/common-coding-style.md"
+      },
+      {
+        "id": "common_development_workflow",
+        "name": "common-development-workflow",
+        "title": "Common Development Workflow",
+        "source": ".cursor/rules/common-development-workflow.md"
+      },
+      {
+        "id": "common_git_workflow",
+        "name": "common-git-workflow",
+        "title": "Common Git Workflow",
+        "source": ".cursor/rules/common-git-workflow.md"
+      },
+      {
+        "id": "common_hooks",
+        "name": "common-hooks",
+        "title": "Common Hooks",
+        "source": ".cursor/rules/common-hooks.md"
+      },
+      {
+        "id": "common_patterns",
+        "name": "common-patterns",
+        "title": "Common Patterns",
+        "source": ".cursor/rules/common-patterns.md"
+      },
+      {
+        "id": "common_performance",
+        "name": "common-performance",
+        "title": "Common Performance",
+        "source": ".cursor/rules/common-performance.md"
+      },
+      {
+        "id": "common_security",
+        "name": "common-security",
+        "title": "Common Security",
+        "source": ".cursor/rules/common-security.md"
+      },
+      {
+        "id": "common_testing",
+        "name": "common-testing",
+        "title": "Common Testing",
+        "source": ".cursor/rules/common-testing.md"
+      },
+      {
+        "id": "cpp",
+        "name": "cpp",
+        "title": "Cpp",
+        "source": "rules/cpp"
+      },
+      {
+        "id": "csharp",
+        "name": "csharp",
+        "title": "Csharp",
+        "source": "rules/csharp"
+      },
+      {
+        "id": "dart",
+        "name": "dart",
+        "title": "Dart",
+        "source": "rules/dart"
+      },
+      {
+        "id": "everything_claude_code_guardrails",
+        "name": "everything-claude-code-guardrails",
+        "title": "Everything Claude Code Guardrails",
+        "source": ".claude/rules/everything-claude-code-guardrails.md"
+      },
+      {
+        "id": "fsharp",
+        "name": "fsharp",
+        "title": "Fsharp",
+        "source": "rules/fsharp"
+      },
+      {
+        "id": "golang",
+        "name": "golang",
+        "title": "Golang",
+        "source": "rules/golang"
+      },
+      {
+        "id": "golang_coding_style",
+        "name": "golang-coding-style",
+        "title": "Golang Coding Style",
+        "source": ".cursor/rules/golang-coding-style.md"
+      },
+      {
+        "id": "golang_hooks",
+        "name": "golang-hooks",
+        "title": "Golang Hooks",
+        "source": ".cursor/rules/golang-hooks.md"
+      },
+      {
+        "id": "golang_patterns",
+        "name": "golang-patterns",
+        "title": "Golang Patterns",
+        "source": ".cursor/rules/golang-patterns.md"
+      },
+      {
+        "id": "golang_security",
+        "name": "golang-security",
+        "title": "Golang Security",
+        "source": ".cursor/rules/golang-security.md"
+      },
+      {
+        "id": "golang_testing",
+        "name": "golang-testing",
+        "title": "Golang Testing",
+        "source": ".cursor/rules/golang-testing.md"
+      },
+      {
+        "id": "java",
+        "name": "java",
+        "title": "Java",
+        "source": "rules/java"
+      },
+      {
+        "id": "kotlin",
+        "name": "kotlin",
+        "title": "Kotlin",
+        "source": "rules/kotlin"
+      },
+      {
+        "id": "kotlin_coding_style",
+        "name": "kotlin-coding-style",
+        "title": "Kotlin Coding Style",
+        "source": ".cursor/rules/kotlin-coding-style.md"
+      },
+      {
+        "id": "kotlin_hooks",
+        "name": "kotlin-hooks",
+        "title": "Kotlin Hooks",
+        "source": ".cursor/rules/kotlin-hooks.md"
+      },
+      {
+        "id": "kotlin_patterns",
+        "name": "kotlin-patterns",
+        "title": "Kotlin Patterns",
+        "source": ".cursor/rules/kotlin-patterns.md"
+      },
+      {
+        "id": "kotlin_security",
+        "name": "kotlin-security",
+        "title": "Kotlin Security",
+        "source": ".cursor/rules/kotlin-security.md"
+      },
+      {
+        "id": "kotlin_testing",
+        "name": "kotlin-testing",
+        "title": "Kotlin Testing",
+        "source": ".cursor/rules/kotlin-testing.md"
+      },
+      {
+        "id": "node",
+        "name": "node",
+        "title": "Node",
+        "source": ".claude/rules/node.md"
+      },
+      {
+        "id": "nuxt",
+        "name": "nuxt",
+        "title": "Nuxt",
+        "source": "rules/nuxt"
+      },
+      {
+        "id": "perl",
+        "name": "perl",
+        "title": "Perl",
+        "source": "rules/perl"
+      },
+      {
+        "id": "php",
+        "name": "php",
+        "title": "Php",
+        "source": "rules/php"
+      },
+      {
+        "id": "php_coding_style",
+        "name": "php-coding-style",
+        "title": "Php Coding Style",
+        "source": ".cursor/rules/php-coding-style.md"
+      },
+      {
+        "id": "php_hooks",
+        "name": "php-hooks",
+        "title": "Php Hooks",
+        "source": ".cursor/rules/php-hooks.md"
+      },
+      {
+        "id": "php_patterns",
+        "name": "php-patterns",
+        "title": "Php Patterns",
+        "source": ".cursor/rules/php-patterns.md"
+      },
+      {
+        "id": "php_security",
+        "name": "php-security",
+        "title": "Php Security",
+        "source": ".cursor/rules/php-security.md"
+      },
+      {
+        "id": "php_testing",
+        "name": "php-testing",
+        "title": "Php Testing",
+        "source": ".cursor/rules/php-testing.md"
+      },
+      {
+        "id": "python",
+        "name": "python",
+        "title": "Python",
+        "source": "rules/python"
+      },
+      {
+        "id": "python_coding_style",
+        "name": "python-coding-style",
+        "title": "Python Coding Style",
+        "source": ".cursor/rules/python-coding-style.md"
+      },
+      {
+        "id": "python_hooks",
+        "name": "python-hooks",
+        "title": "Python Hooks",
+        "source": ".cursor/rules/python-hooks.md"
+      },
+      {
+        "id": "python_patterns",
+        "name": "python-patterns",
+        "title": "Python Patterns",
+        "source": ".cursor/rules/python-patterns.md"
+      },
+      {
+        "id": "python_security",
+        "name": "python-security",
+        "title": "Python Security",
+        "source": ".cursor/rules/python-security.md"
+      },
+      {
+        "id": "python_testing",
+        "name": "python-testing",
+        "title": "Python Testing",
+        "source": ".cursor/rules/python-testing.md"
+      },
+      {
+        "id": "react",
+        "name": "react",
+        "title": "React",
+        "source": "rules/react"
+      },
+      {
+        "id": "ruby",
+        "name": "ruby",
+        "title": "Ruby",
+        "source": "rules/ruby"
+      },
+      {
+        "id": "rust",
+        "name": "rust",
+        "title": "Rust",
+        "source": "rules/rust"
+      },
+      {
+        "id": "swift",
+        "name": "swift",
+        "title": "Swift",
+        "source": "rules/swift"
+      },
+      {
+        "id": "swift_coding_style",
+        "name": "swift-coding-style",
+        "title": "Swift Coding Style",
+        "source": ".cursor/rules/swift-coding-style.md"
+      },
+      {
+        "id": "swift_hooks",
+        "name": "swift-hooks",
+        "title": "Swift Hooks",
+        "source": ".cursor/rules/swift-hooks.md"
+      },
+      {
+        "id": "swift_patterns",
+        "name": "swift-patterns",
+        "title": "Swift Patterns",
+        "source": ".cursor/rules/swift-patterns.md"
+      },
+      {
+        "id": "swift_security",
+        "name": "swift-security",
+        "title": "Swift Security",
+        "source": ".cursor/rules/swift-security.md"
+      },
+      {
+        "id": "swift_testing",
+        "name": "swift-testing",
+        "title": "Swift Testing",
+        "source": ".cursor/rules/swift-testing.md"
+      },
+      {
+        "id": "typescript",
+        "name": "typescript",
+        "title": "Typescript",
+        "source": "rules/typescript"
+      },
+      {
+        "id": "typescript_coding_style",
+        "name": "typescript-coding-style",
+        "title": "Typescript Coding Style",
+        "source": ".cursor/rules/typescript-coding-style.md"
+      },
+      {
+        "id": "typescript_hooks",
+        "name": "typescript-hooks",
+        "title": "Typescript Hooks",
+        "source": ".cursor/rules/typescript-hooks.md"
+      },
+      {
+        "id": "typescript_patterns",
+        "name": "typescript-patterns",
+        "title": "Typescript Patterns",
+        "source": ".cursor/rules/typescript-patterns.md"
+      },
+      {
+        "id": "typescript_security",
+        "name": "typescript-security",
+        "title": "Typescript Security",
+        "source": ".cursor/rules/typescript-security.md"
+      },
+      {
+        "id": "typescript_testing",
+        "name": "typescript-testing",
+        "title": "Typescript Testing",
+        "source": ".cursor/rules/typescript-testing.md"
+      },
+      {
+        "id": "vue",
+        "name": "vue",
+        "title": "Vue",
+        "source": "rules/vue"
+      },
+      {
+        "id": "web",
+        "name": "web",
+        "title": "Web",
+        "source": "rules/web"
+      }
+    ],
+    "command": [
+      {
+        "id": "add_language_rules",
+        "name": "add-language-rules",
+        "title": "Add Language Rules",
+        "source": ".claude/commands/add-language-rules.md"
+      },
+      {
+        "id": "agent_sort",
+        "name": "agent-sort",
+        "title": "Agent Sort",
+        "source": "legacy-command-shims/commands/agent-sort.md"
+      },
+      {
+        "id": "build_fix",
+        "name": "build-fix",
+        "title": "Build Fix",
+        "source": ".opencode/commands/build-fix.md"
+      },
+      {
+        "id": "checkpoint",
+        "name": "checkpoint",
+        "title": "Checkpoint",
+        "source": ".opencode/commands/checkpoint.md"
+      },
+      {
+        "id": "claw",
+        "name": "claw",
+        "title": "Claw",
+        "source": "legacy-command-shims/commands/claw.md"
+      },
+      {
+        "id": "code_review",
+        "name": "code-review",
+        "title": "Code Review",
+        "source": ".opencode/commands/code-review.md"
+      },
+      {
+        "id": "context_budget",
+        "name": "context-budget",
+        "title": "Context Budget",
+        "source": "legacy-command-shims/commands/context-budget.md"
+      },
+      {
+        "id": "database_migration",
+        "name": "database-migration",
+        "title": "Database Migration",
+        "source": ".claude/commands/database-migration.md"
+      },
+      {
+        "id": "devfleet",
+        "name": "devfleet",
+        "title": "Devfleet",
+        "source": "legacy-command-shims/commands/devfleet.md"
+      },
+      {
+        "id": "docs",
+        "name": "docs",
+        "title": "Docs",
+        "source": "legacy-command-shims/commands/docs.md"
+      },
+      {
+        "id": "e2e",
+        "name": "e2e",
+        "title": "E2E",
+        "source": ".opencode/commands/e2e.md"
+      },
+      {
+        "id": "eval",
+        "name": "eval",
+        "title": "Eval",
+        "source": ".opencode/commands/eval.md"
+      },
+      {
+        "id": "evolve",
+        "name": "evolve",
+        "title": "Evolve",
+        "source": ".opencode/commands/evolve.md"
+      },
+      {
+        "id": "feature_development",
+        "name": "feature-development",
+        "title": "Feature Development",
+        "source": ".claude/commands/feature-development.md"
+      },
+      {
+        "id": "go_build",
+        "name": "go-build",
+        "title": "Go Build",
+        "source": ".opencode/commands/go-build.md"
+      },
+      {
+        "id": "go_review",
+        "name": "go-review",
+        "title": "Go Review",
+        "source": ".opencode/commands/go-review.md"
+      },
+      {
+        "id": "go_test",
+        "name": "go-test",
+        "title": "Go Test",
+        "source": ".opencode/commands/go-test.md"
+      },
+      {
+        "id": "harness_audit",
+        "name": "harness-audit",
+        "title": "Harness Audit",
+        "source": ".opencode/commands/harness-audit.md"
+      },
+      {
+        "id": "instinct_export",
+        "name": "instinct-export",
+        "title": "Instinct Export",
+        "source": ".opencode/commands/instinct-export.md"
+      },
+      {
+        "id": "instinct_import",
+        "name": "instinct-import",
+        "title": "Instinct Import",
+        "source": ".opencode/commands/instinct-import.md"
+      },
+      {
+        "id": "instinct_status",
+        "name": "instinct-status",
+        "title": "Instinct Status",
+        "source": ".opencode/commands/instinct-status.md"
+      },
+      {
+        "id": "learn",
+        "name": "learn",
+        "title": "Learn",
+        "source": ".opencode/commands/learn.md"
+      },
+      {
+        "id": "learn_eval",
+        "name": "learn-eval",
+        "title": "Learn Eval",
+        "source": "docs/es/commands/learn-eval.md"
+      },
+      {
+        "id": "loop_start",
+        "name": "loop-start",
+        "title": "Loop Start",
+        "source": ".opencode/commands/loop-start.md"
+      },
+      {
+        "id": "loop_status",
+        "name": "loop-status",
+        "title": "Loop Status",
+        "source": ".opencode/commands/loop-status.md"
+      },
+      {
+        "id": "model_route",
+        "name": "model-route",
+        "title": "Model Route",
+        "source": ".opencode/commands/model-route.md"
+      },
+      {
+        "id": "multi_backend",
+        "name": "multi-backend",
+        "title": "Multi Backend",
+        "source": "docs/es/commands/multi-backend.md"
+      },
+      {
+        "id": "multi_execute",
+        "name": "multi-execute",
+        "title": "Multi Execute",
+        "source": "docs/es/commands/multi-execute.md"
+      },
+      {
+        "id": "multi_frontend",
+        "name": "multi-frontend",
+        "title": "Multi Frontend",
+        "source": "docs/es/commands/multi-frontend.md"
+      },
+      {
+        "id": "multi_plan",
+        "name": "multi-plan",
+        "title": "Multi Plan",
+        "source": "docs/es/commands/multi-plan.md"
+      },
+      {
+        "id": "multi_workflow",
+        "name": "multi-workflow",
+        "title": "Multi Workflow",
+        "source": "docs/es/commands/multi-workflow.md"
+      },
+      {
+        "id": "orchestrate",
+        "name": "orchestrate",
+        "title": "Orchestrate",
+        "source": ".opencode/commands/orchestrate.md"
+      },
+      {
+        "id": "plan",
+        "name": "plan",
+        "title": "Plan",
+        "source": ".opencode/commands/plan.md"
+      },
+      {
+        "id": "pm2",
+        "name": "pm2",
+        "title": "Pm2",
+        "source": "docs/es/commands/pm2.md"
+      },
+      {
+        "id": "projects",
+        "name": "projects",
+        "title": "Projects",
+        "source": ".opencode/commands/projects.md"
+      },
+      {
+        "id": "promote",
+        "name": "promote",
+        "title": "Promote",
+        "source": ".opencode/commands/promote.md"
+      },
+      {
+        "id": "prompt_optimize",
+        "name": "prompt-optimize",
+        "title": "Prompt Optimize",
+        "source": "legacy-command-shims/commands/prompt-optimize.md"
+      },
+      {
+        "id": "quality_gate",
+        "name": "quality-gate",
+        "title": "Quality Gate",
+        "source": ".opencode/commands/quality-gate.md"
+      },
+      {
+        "id": "refactor_clean",
+        "name": "refactor-clean",
+        "title": "Refactor Clean",
+        "source": ".opencode/commands/refactor-clean.md"
+      },
+      {
+        "id": "rules_distill",
+        "name": "rules-distill",
+        "title": "Rules Distill",
+        "source": "legacy-command-shims/commands/rules-distill.md"
+      },
+      {
+        "id": "rust_build",
+        "name": "rust-build",
+        "title": "Rust Build",
+        "source": ".opencode/commands/rust-build.md"
+      },
+      {
+        "id": "rust_review",
+        "name": "rust-review",
+        "title": "Rust Review",
+        "source": ".opencode/commands/rust-review.md"
+      },
+      {
+        "id": "rust_test",
+        "name": "rust-test",
+        "title": "Rust Test",
+        "source": ".opencode/commands/rust-test.md"
+      },
+      {
+        "id": "security",
+        "name": "security",
+        "title": "Security",
+        "source": ".opencode/commands/security.md"
+      },
+      {
+        "id": "security_scan",
+        "name": "security-scan",
+        "title": "Security Scan",
+        "source": ".opencode/commands/security-scan.md"
+      },
+      {
+        "id": "sessions",
+        "name": "sessions",
+        "title": "Sessions",
+        "source": "docs/es/commands/sessions.md"
+      },
+      {
+        "id": "setup_pm",
+        "name": "setup-pm",
+        "title": "Setup Pm",
+        "source": ".opencode/commands/setup-pm.md"
+      },
+      {
+        "id": "skill_create",
+        "name": "skill-create",
+        "title": "Skill Create",
+        "source": ".opencode/commands/skill-create.md"
+      },
+      {
+        "id": "tdd",
+        "name": "tdd",
+        "title": "TDD",
+        "source": ".opencode/commands/tdd.md"
+      },
+      {
+        "id": "test_coverage",
+        "name": "test-coverage",
+        "title": "Test Coverage",
+        "source": ".opencode/commands/test-coverage.md"
+      },
+      {
+        "id": "update_codemaps",
+        "name": "update-codemaps",
+        "title": "Update Codemaps",
+        "source": ".opencode/commands/update-codemaps.md"
+      },
+      {
+        "id": "update_docs",
+        "name": "update-docs",
+        "title": "Update Docs",
+        "source": ".opencode/commands/update-docs.md"
+      },
+      {
+        "id": "verify",
+        "name": "verify",
+        "title": "Verify",
+        "source": ".opencode/commands/verify.md"
+      }
+    ],
+    "hook": [
+      {
+        "id": "adapter",
+        "name": "adapter",
+        "title": "Adapter",
+        "source": ".cursor/hooks/adapter.js"
+      },
+      {
+        "id": "after_file_edit",
+        "name": "after-file-edit",
+        "title": "After File Edit",
+        "source": ".cursor/hooks/after-file-edit.js"
+      },
+      {
+        "id": "after_mcp_execution",
+        "name": "after-mcp-execution",
+        "title": "After MCP Execution",
+        "source": ".cursor/hooks/after-mcp-execution.js"
+      },
+      {
+        "id": "after_shell_execution",
+        "name": "after-shell-execution",
+        "title": "After Shell Execution",
+        "source": ".cursor/hooks/after-shell-execution.js"
+      },
+      {
+        "id": "after_tab_file_edit",
+        "name": "after-tab-file-edit",
+        "title": "After Tab File Edit",
+        "source": ".cursor/hooks/after-tab-file-edit.js"
+      },
+      {
+        "id": "auto_tmux_dev",
+        "name": "auto-tmux-dev",
+        "title": "Auto Tmux Dev",
+        "source": "scripts/hooks/auto-tmux-dev.js"
+      },
+      {
+        "id": "bash_hook_dispatcher",
+        "name": "bash-hook-dispatcher",
+        "title": "Bash Hook Dispatcher",
+        "source": "scripts/hooks/bash-hook-dispatcher.js"
+      },
+      {
+        "id": "before_mcp_execution",
+        "name": "before-mcp-execution",
+        "title": "Before MCP Execution",
+        "source": ".cursor/hooks/before-mcp-execution.js"
+      },
+      {
+        "id": "before_read_file",
+        "name": "before-read-file",
+        "title": "Before Read File",
+        "source": ".cursor/hooks/before-read-file.js"
+      },
+      {
+        "id": "before_shell_execution",
+        "name": "before-shell-execution",
+        "title": "Before Shell Execution",
+        "source": ".cursor/hooks/before-shell-execution.js"
+      },
+      {
+        "id": "before_shell_execution_block_no_verify",
+        "name": "before-shell-execution-block-no-verify",
+        "title": "Before Shell Execution Block No Verify",
+        "source": ".cursor/hooks/before-shell-execution-block-no-verify.js"
+      },
+      {
+        "id": "before_submit_prompt",
+        "name": "before-submit-prompt",
+        "title": "Before Submit Prompt",
+        "source": ".cursor/hooks/before-submit-prompt.js"
+      },
+      {
+        "id": "before_tab_file_read",
+        "name": "before-tab-file-read",
+        "title": "Before Tab File Read",
+        "source": ".cursor/hooks/before-tab-file-read.js"
+      },
+      {
+        "id": "block_no_verify",
+        "name": "block-no-verify",
+        "title": "Block No Verify",
+        "source": "scripts/hooks/block-no-verify.js"
+      },
+      {
+        "id": "check_console_log",
+        "name": "check-console-log",
+        "title": "Check Console Log",
+        "source": "scripts/hooks/check-console-log.js"
+      },
+      {
+        "id": "check_hook_enabled",
+        "name": "check-hook-enabled",
+        "title": "Check Hook Enabled",
+        "source": "scripts/hooks/check-hook-enabled.js"
+      },
+      {
+        "id": "config_protection",
+        "name": "config-protection",
+        "title": "Config Protection",
+        "source": "scripts/hooks/config-protection.js"
+      },
+      {
+        "id": "cost_tracker",
+        "name": "cost-tracker",
+        "title": "Cost Tracker",
+        "source": "scripts/hooks/cost-tracker.js"
+      },
+      {
+        "id": "cursor_session_env",
+        "name": "cursor-session-env",
+        "title": "Cursor Session Env",
+        "source": "scripts/hooks/cursor-session-env.js"
+      },
+      {
+        "id": "design_quality_check",
+        "name": "design-quality-check",
+        "title": "Design Quality Check",
+        "source": "scripts/hooks/design-quality-check.js"
+      },
+      {
+        "id": "desktop_notify",
+        "name": "desktop-notify",
+        "title": "Desktop Notify",
+        "source": "scripts/hooks/desktop-notify.js"
+      },
+      {
+        "id": "doc_file_warning",
+        "name": "doc-file-warning",
+        "title": "Doc File Warning",
+        "source": "scripts/hooks/doc-file-warning.js"
+      },
+      {
+        "id": "ecc_context_monitor",
+        "name": "ecc-context-monitor",
+        "title": "ECC Context Monitor",
+        "source": "scripts/hooks/ecc-context-monitor.js"
+      },
+      {
+        "id": "ecc_metrics_bridge",
+        "name": "ecc-metrics-bridge",
+        "title": "ECC Metrics Bridge",
+        "source": "scripts/hooks/ecc-metrics-bridge.js"
+      },
+      {
+        "id": "ecc_statusline",
+        "name": "ecc-statusline",
+        "title": "ECC Statusline",
+        "source": "scripts/hooks/ecc-statusline.js"
+      },
+      {
+        "id": "evaluate_session",
+        "name": "evaluate-session",
+        "title": "Evaluate Session",
+        "source": "scripts/hooks/evaluate-session.js"
+      },
+      {
+        "id": "gateguard_fact_force",
+        "name": "gateguard-fact-force",
+        "title": "Gateguard Fact Force",
+        "source": "scripts/hooks/gateguard-fact-force.js"
+      },
+      {
+        "id": "governance_capture",
+        "name": "governance-capture",
+        "title": "Governance Capture",
+        "source": "scripts/hooks/governance-capture.js"
+      },
+      {
+        "id": "hooks",
+        "name": "hooks",
+        "title": "Hooks",
+        "source": "hooks/hooks.json"
+      },
+      {
+        "id": "insaits_security_monitor",
+        "name": "insaits-security-monitor",
+        "title": "Insaits Security Monitor",
+        "source": "scripts/hooks/insaits-security-monitor.py"
+      },
+      {
+        "id": "insaits_security_wrapper",
+        "name": "insaits-security-wrapper",
+        "title": "Insaits Security Wrapper",
+        "source": "scripts/hooks/insaits-security-wrapper.js"
+      },
+      {
+        "id": "mcp_health_check",
+        "name": "mcp-health-check",
+        "title": "MCP Health Check",
+        "source": "scripts/hooks/mcp-health-check.js"
+      },
+      {
+        "id": "memory_persistence",
+        "name": "memory-persistence",
+        "title": "Memory Persistence",
+        "source": "hooks/memory-persistence"
+      },
+      {
+        "id": "observe_runner",
+        "name": "observe-runner",
+        "title": "Observe Runner",
+        "source": "scripts/hooks/observe-runner.js"
+      },
+      {
+        "id": "plugin_hook_bootstrap",
+        "name": "plugin-hook-bootstrap",
+        "title": "Plugin Hook Bootstrap",
+        "source": "scripts/hooks/plugin-hook-bootstrap.js"
+      },
+      {
+        "id": "post_bash_build_complete",
+        "name": "post-bash-build-complete",
+        "title": "Post Bash Build Complete",
+        "source": "scripts/hooks/post-bash-build-complete.js"
+      },
+      {
+        "id": "post_bash_command_log",
+        "name": "post-bash-command-log",
+        "title": "Post Bash Command Log",
+        "source": "scripts/hooks/post-bash-command-log.js"
+      },
+      {
+        "id": "post_bash_dispatcher",
+        "name": "post-bash-dispatcher",
+        "title": "Post Bash Dispatcher",
+        "source": "scripts/hooks/post-bash-dispatcher.js"
+      },
+      {
+        "id": "post_bash_pr_created",
+        "name": "post-bash-pr-created",
+        "title": "Post Bash Pr Created",
+        "source": "scripts/hooks/post-bash-pr-created.js"
+      },
+      {
+        "id": "post_edit_accumulator",
+        "name": "post-edit-accumulator",
+        "title": "Post Edit Accumulator",
+        "source": "scripts/hooks/post-edit-accumulator.js"
+      },
+      {
+        "id": "post_edit_console_warn",
+        "name": "post-edit-console-warn",
+        "title": "Post Edit Console Warn",
+        "source": "scripts/hooks/post-edit-console-warn.js"
+      },
+      {
+        "id": "post_edit_format",
+        "name": "post-edit-format",
+        "title": "Post Edit Format",
+        "source": "scripts/hooks/post-edit-format.js"
+      },
+      {
+        "id": "post_edit_typecheck",
+        "name": "post-edit-typecheck",
+        "title": "Post Edit Typecheck",
+        "source": "scripts/hooks/post-edit-typecheck.js"
+      },
+      {
+        "id": "pre_bash_commit_quality",
+        "name": "pre-bash-commit-quality",
+        "title": "Pre Bash Commit Quality",
+        "source": "scripts/hooks/pre-bash-commit-quality.js"
+      },
+      {
+        "id": "pre_bash_dev_server_block",
+        "name": "pre-bash-dev-server-block",
+        "title": "Pre Bash Dev Server Block",
+        "source": "scripts/hooks/pre-bash-dev-server-block.js"
+      },
+      {
+        "id": "pre_bash_dispatcher",
+        "name": "pre-bash-dispatcher",
+        "title": "Pre Bash Dispatcher",
+        "source": "scripts/hooks/pre-bash-dispatcher.js"
+      },
+      {
+        "id": "pre_bash_git_push_reminder",
+        "name": "pre-bash-git-push-reminder",
+        "title": "Pre Bash Git Push Reminder",
+        "source": "scripts/hooks/pre-bash-git-push-reminder.js"
+      },
+      {
+        "id": "pre_bash_tmux_reminder",
+        "name": "pre-bash-tmux-reminder",
+        "title": "Pre Bash Tmux Reminder",
+        "source": "scripts/hooks/pre-bash-tmux-reminder.js"
+      },
+      {
+        "id": "pre_compact",
+        "name": "pre-compact",
+        "title": "Pre Compact",
+        "source": ".cursor/hooks/pre-compact.js"
+      },
+      {
+        "id": "pre_write_doc_warn",
+        "name": "pre-write-doc-warn",
+        "title": "Pre Write Doc Warn",
+        "source": "scripts/hooks/pre-write-doc-warn.js"
+      },
+      {
+        "id": "pretooluse_visible_output",
+        "name": "pretooluse-visible-output",
+        "title": "Pretooluse Visible Output",
+        "source": "scripts/hooks/pretooluse-visible-output.js"
+      },
+      {
+        "id": "quality_gate",
+        "name": "quality-gate",
+        "title": "Quality Gate",
+        "source": "scripts/hooks/quality-gate.js"
+      },
+      {
+        "id": "run_with_flags",
+        "name": "run-with-flags",
+        "title": "Run With Flags",
+        "source": "scripts/hooks/run-with-flags.js"
+      },
+      {
+        "id": "session_activity_tracker",
+        "name": "session-activity-tracker",
+        "title": "Session Activity Tracker",
+        "source": "scripts/hooks/session-activity-tracker.js"
+      },
+      {
+        "id": "session_end",
+        "name": "session-end",
+        "title": "Session End",
+        "source": ".cursor/hooks/session-end.js"
+      },
+      {
+        "id": "session_end_marker",
+        "name": "session-end-marker",
+        "title": "Session End Marker",
+        "source": "scripts/hooks/session-end-marker.js"
+      },
+      {
+        "id": "session_start",
+        "name": "session-start",
+        "title": "Session Start",
+        "source": ".cursor/hooks/session-start.js"
+      },
+      {
+        "id": "session_start_bootstrap",
+        "name": "session-start-bootstrap",
+        "title": "Session Start Bootstrap",
+        "source": "scripts/hooks/session-start-bootstrap.js"
+      },
+      {
+        "id": "stop",
+        "name": "stop",
+        "title": "Stop",
+        "source": ".cursor/hooks/stop.js"
+      },
+      {
+        "id": "stop_format_typecheck",
+        "name": "stop-format-typecheck",
+        "title": "Stop Format Typecheck",
+        "source": "scripts/hooks/stop-format-typecheck.js"
+      },
+      {
+        "id": "subagent_start",
+        "name": "subagent-start",
+        "title": "Subagent Start",
+        "source": ".cursor/hooks/subagent-start.js"
+      },
+      {
+        "id": "subagent_stop",
+        "name": "subagent-stop",
+        "title": "Subagent Stop",
+        "source": ".cursor/hooks/subagent-stop.js"
+      },
+      {
+        "id": "suggest_compact",
+        "name": "suggest-compact",
+        "title": "Suggest Compact",
+        "source": "scripts/hooks/suggest-compact.js"
+      }
+    ]
+  },
+  "observed_counts": {
+    "skill": 235,
+    "agent": 67,
+    "rule": 62,
+    "command": 53,
+    "hook": 63
+  }
+}
