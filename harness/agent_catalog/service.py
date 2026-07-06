@@ -29,6 +29,87 @@ CORE_AGENTS: dict[str, dict[str, Any]] = {
 }
 
 
+
+QUANTLAB_AGENT_DETAILS: dict[str, dict[str, Any]] = {
+    "planner": {
+        "type": "quantlabs_agent", "domain": "quantlabs_agent", "specialty_domain": "orchestration",
+        "source": "harness/agents/specialists.py:PlannerAgent", "workflow": "planning",
+        "tools": [], "default_cycle_mode": "once",
+        "prompt_template": "Planifica el objetivo: {{input}}. Devuelve supuestos, restricciones, dependencias, riesgos, metrica de exito y siguiente paso unico.",
+        "termination_rule": "",
+    },
+    "coding": {
+        "type": "quantlabs_agent", "domain": "quantlabs_agent", "specialty_domain": "engineering",
+        "source": "harness/agents/specialists.py:CodingAgent", "workflow": "coding",
+        "tools": ["python", "file", "docker", "jupyter_gpu"], "default_cycle_mode": "until_rule",
+        "prompt_template": "Implementa o diagnostica: {{input}}. Usa cambios pequenos, pruebas, rollback y evidencia verificable.",
+        "termination_rule": "Terminar cuando pruebas/sintaxis pasen y exista evidencia de rollback o no cambio requerido.",
+    },
+    "codex4u": {
+        "type": "quantlabs_agent", "domain": "quantlabs_agent", "specialty_domain": "server_ops",
+        "source": "harness/agents/specialists.py:Codex4UAgent", "workflow": "ubuntu_server_programming",
+        "tools": ["shell", "docker", "file", "python"], "default_cycle_mode": "until_rule",
+        "prompt_template": "Opera servidor Ubuntu/Docker para: {{input}}. Verifica estado, aplica cambio minimo, valida logs/health y deja rollback.",
+        "termination_rule": "Terminar cuando healthcheck/logs/ruta publica confirmen el cambio o haya bloqueo explicito.",
+    },
+    "file_analyst": {
+        "type": "quantlabs_agent", "domain": "quantlabs_agent", "specialty_domain": "documents",
+        "source": "harness/agents/specialists.py:FileAnalystAgent", "workflow": "private_document_analysis",
+        "tools": ["file_analyst", "document_intelligence"], "default_cycle_mode": "once",
+        "prompt_template": "Analiza documento/texto privado: {{input}}. Devuelve resumen, evidencia, riesgos, conclusiones y plan de accion.",
+        "termination_rule": "",
+    },
+    "finance": {
+        "type": "quantlabs_agent", "domain": "quantlabs_agent", "specialty_domain": "finance",
+        "source": "harness/agents/specialists.py:FinanceAgent", "workflow": "finance",
+        "tools": ["financial", "web_api"], "default_cycle_mode": "once",
+        "prompt_template": "Analiza oportunidad financiera: {{input}}. Evalua datos, probabilidad, edge, liquidez, riesgo temporal y sizing sin ejecutar.",
+        "termination_rule": "",
+    },
+    "polymrkt": {
+        "type": "quantlabs_agent", "domain": "quantlabs_agent", "specialty_domain": "prediction_markets",
+        "source": "harness/agents/specialists.py:PolymrktAgent", "workflow": "polymarket_signal_flow",
+        "tools": ["polymarket", "paper_trading", "dexter_research"], "default_cycle_mode": "until_rule",
+        "prompt_template": "Evalua Polymarket BTC Up/Down para: {{input}}. Produce decision, bloqueo, evidencia, edge, Kelly y NO TRADE si no pasa reglas.",
+        "termination_rule": "Terminar cuando exista decision TRADE/NO TRADE con evidencia y sin ejecucion live no autorizada.",
+    },
+    "dexter": {
+        "type": "quantlabs_agent", "domain": "quantlabs_agent", "specialty_domain": "research_finance",
+        "source": "harness/agents/specialists.py:DexterAgent", "workflow": "research",
+        "tools": ["dexter_research"], "default_cycle_mode": "once",
+        "prompt_template": "Investiga tesis financiera: {{input}}. Separa hechos, inferencias, escenarios, riesgos, confianza y handoff.",
+        "termination_rule": "",
+    },
+    "research": {
+        "type": "quantlabs_agent", "domain": "quantlabs_agent", "specialty_domain": "research",
+        "source": "harness/agents/specialists.py:ResearchAgent", "workflow": "research",
+        "tools": ["deep_research", "web_api"], "default_cycle_mode": "once",
+        "prompt_template": "Investiga: {{input}}. Separa hechos, inferencias, incertidumbre, fuentes a verificar y proximos experimentos.",
+        "termination_rule": "",
+    },
+    "validation": {
+        "type": "quantlabs_agent", "domain": "quantlabs_agent", "specialty_domain": "quality",
+        "source": "harness/agents/specialists.py:ValidationAgent", "workflow": "validation",
+        "tools": [], "default_cycle_mode": "until_rule",
+        "prompt_template": "Valida: {{input}}. Audita evidencia, logs, servicios, riesgos, criterio pase/fallo y prueba faltante.",
+        "termination_rule": "Terminar cuando todos los checks requeridos pasen o quede una prueba faltante explicitamente listada.",
+    },
+    "execution": {
+        "type": "quantlabs_agent", "domain": "quantlabs_agent", "specialty_domain": "operations",
+        "source": "harness/agents/specialists.py:ExecutionAgent", "workflow": "deployment",
+        "tools": ["shell", "docker", "file"], "default_cycle_mode": "until_rule",
+        "prompt_template": "Ejecuta operacion controlada: {{input}}. Verifica estado, impacto, rollback, logs y confirmacion requerida.",
+        "termination_rule": "Terminar cuando la operacion quede verificada o bloqueada por preflight/riesgo.",
+    },
+    "buho": {
+        "type": "quantlabs_agent", "domain": "quantlabs_agent", "specialty_domain": "legal_rag",
+        "source": "harness/agents/specialists.py:BuhoAgent", "workflow": "legal_rag",
+        "tools": ["buho"], "default_cycle_mode": "once",
+        "prompt_template": "Investiga legalmente con RAG privado: {{input}}. Identifica issue, evidencia, citas verificadas, riesgos y limites.",
+        "termination_rule": "",
+    },
+}
+
 ECC_CAPABILITIES: dict[str, Any] = {
     "counts": {"skills": 271, "agents": 87, "commands": 92, "rules": 21},
     "layers": [
@@ -203,6 +284,7 @@ class AgentCatalogService:
             base.setdefault("type", "agent")
             base.setdefault("risk", "medium")
             base.setdefault("summary", "Agente registrado en Harness.")
+            base.update(QUANTLAB_AGENT_DETAILS.get(agent_id, {}))
             base.setdefault("tools", [])
             base["id"] = agent_id
             base["registered"] = agent_id in registry_names or agent_id in CORE_AGENTS or agent_id in ECC_WORKFLOW_AGENTS or agent_id in ECC_INVENTORY_AGENTS
@@ -356,6 +438,10 @@ class AgentCatalogService:
     def _agent_markdown(self, agent: dict[str, Any]) -> str:
         tests = "\n".join(f"- {item.get('name')}: `{item.get('prompt')}`" for item in agent.get("tests", []))
         tools = ", ".join(agent.get("tools", [])) or "ninguna"
+        source = agent.get("source") or agent.get("ecc_source") or agent.get("route") or "No registrada"
+        cycle = agent.get("default_cycle_mode") or "once"
+        termination = agent.get("termination_rule") or "No aplica"
+        prompt_template = agent.get("prompt_template") or "Entrada: {{input}}"
         capabilities = agent.get("capabilities") or {}
         capability_lines = ""
         if capabilities:
@@ -385,6 +471,18 @@ class AgentCatalogService:
 
 ## RAG asociado
 {agent.get('rag') or 'No aplica'}
+
+## Fuente
+{source}
+
+## Ciclo sugerido
+- Modo: `{cycle}`
+- Regla de terminación: {termination}
+
+## Prompt de integración
+```text
+{prompt_template}
+```
 
 ## Pruebas recomendadas
 {tests}
