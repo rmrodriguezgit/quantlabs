@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/dashboard/css/quantlabs-vue-shell.css?v=20260614-vue-shell">
   <link rel="stylesheet" href="/css/casaos-quantlabs-20260625-v3.css">
-  <link rel="stylesheet" href="./style.css?v=20260706-agent-os-ecc3">
+  <link rel="stylesheet" href="./style.css?v=20260706-agent-os-ecc4">
 </head>
 <body class="agent-os-page">
   <div class="agent-shell">
@@ -67,7 +67,16 @@
       </section>
     </main>
   </div>
+  <div id="agentModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <strong>Detalle del catálogo</strong>
+        <button type="button" data-close-modal aria-label="Cerrar">×</button>
+      </div>
+      <div id="agentModalBody" class="modal-body"></div>
+    </div>
+  </div>
   <script src="/dashboard/js/platform-menu.js?v=20260706-agent-os"></script>
-  <script src="./app.js?v=20260706-agent-os-ecc3"></script>
+  <script src="./app.js?v=20260706-agent-os-ecc4"></script>
 </body>
 </html>
