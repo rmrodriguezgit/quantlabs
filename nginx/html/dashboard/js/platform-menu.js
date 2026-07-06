@@ -32,6 +32,7 @@
     { href: '/dashboard/validation/', icon: 'VA', label: 'Validation' },
     { href: '/dashboard/harness/', icon: 'AH', label: 'Agent Harness' },
     { href: '/dashboard/harness/loops/', icon: 'LP', label: 'AI Loops' },
+    { href: '/dashboard/agents/', icon: 'AG', label: 'Agent Catalog' },
     { href: '/dashboard/harness-casaos/', icon: 'OS', label: 'Harness CasaOS' },
     { href: '/dashboard/ocean/', icon: 'OC', label: 'OCEAN' },
     { href: '/dashboard/buho/', icon: 'BH', label: 'BUHO Legal' },

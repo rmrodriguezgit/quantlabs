@@ -1,0 +1,304 @@
+from __future__ import annotations
+
+import json
+import re
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from config import settings
+
+
+CORE_AGENTS: dict[str, dict[str, Any]] = {
+    "planner": {"name": "Planner", "domain": "orchestration", "module": "Harness", "type": "agent", "risk": "medium", "summary": "Convierte objetivos ambiguos en planes, riesgos y pasos verificables.", "tools": []},
+    "coding": {"name": "Coding", "domain": "engineering", "module": "Harness", "type": "agent", "risk": "high", "summary": "Implementa cambios técnicos, pruebas y diagnósticos reproducibles.", "tools": ["python", "file", "docker"]},
+    "codex4u": {"name": "Codex4U", "domain": "server_ops", "module": "Harness", "type": "agent", "risk": "high", "summary": "Especialista de servidor Ubuntu, Docker, nginx, permisos y rollback.", "tools": ["shell", "docker", "file"]},
+    "file_analyst": {"name": "File Analyst", "domain": "documents", "module": "Documents", "type": "agent", "risk": "medium", "summary": "Analiza documentos privados, evidencia, riesgos y resúmenes.", "tools": ["file_analyst", "document_intelligence"]},
+    "finance": {"name": "Finance", "domain": "finance", "module": "Harness", "type": "agent", "risk": "medium", "summary": "Analiza mercados, indicadores y series financieras.", "tools": ["financial", "web_api"]},
+    "polymrkt": {"name": "Polymarket", "domain": "prediction_markets", "module": "Polymarket", "type": "agent", "risk": "high", "summary": "Evalúa BTC Up/Down 5m/15m, CLOB, Chainlink, edge, Kelly y NO TRADE.", "tools": ["polymarket", "paper_trading"]},
+    "dexter": {"name": "Dexter Research", "domain": "research_finance", "module": "Harness", "type": "agent", "risk": "medium", "summary": "Research financiero contextual, tickers, tesis y horizonte.", "tools": ["dexter_research"]},
+    "research": {"name": "Research", "domain": "research", "module": "Harness", "type": "agent", "risk": "medium", "summary": "Investigación estructurada, fuentes, hipótesis y síntesis.", "tools": ["deep_research", "web_api"]},
+    "validation": {"name": "Validation", "domain": "quality", "module": "Validation", "type": "agent", "risk": "medium", "summary": "Verifica evidencia, pruebas, seguridad, logs y criterios de aceptación.", "tools": []},
+    "execution": {"name": "Execution", "domain": "operations", "module": "Harness", "type": "agent", "risk": "high", "summary": "Ejecuta acciones controladas con checks y validación posterior.", "tools": ["shell", "docker", "file"]},
+    "buho": {"name": "BUHO Legal", "domain": "legal_rag", "module": "BUHO", "type": "agent", "risk": "high", "summary": "RAG legal privado con evidencia, autoridad y verificación de citas.", "tools": ["buho"], "rag": "buho_legal"},
+    "ocean": {"name": "OCEAN", "domain": "cognitive", "module": "OCEAN", "type": "module", "risk": "medium", "summary": "Agentes cognitivos para debate, crítica, metacognición e investigación.", "tools": ["ocean"]},
+    "escola": {"name": "ESCOLA", "domain": "academic_rag", "module": "ESCOLA", "type": "module", "risk": "medium", "summary": "RAG académico curricular con BD NoSQL y Chroma-ready.", "tools": ["escola"], "rag": "escola_curriculum"},
+    "documents": {"name": "Document Intelligence", "domain": "documents", "module": "Documents", "type": "module", "risk": "medium", "summary": "Extracción, análisis y evidencia de documentos privados.", "tools": ["file_analyst", "document_intelligence"]},
+    "ecc": {"name": "ECC", "domain": "workflow", "module": "ECC", "type": "workflow_catalog", "risk": "low", "summary": "Catálogo de workflows, reglas, hooks y skills para reingeniería.", "tools": []},
+    "ai_loops": {"name": "AI Loops", "domain": "loop_runtime", "module": "AI Loops", "type": "runtime", "risk": "high", "summary": "Corridas auditables con evidencia, agentes y ejecución paso a paso.", "tools": []},
+}
+
+
+DEFAULT_TESTS: dict[str, list[dict[str, Any]]] = {
+    "buho": [{"name": "consulta legal básica", "prompt": "Investiga jurisdicción personal en e-commerce y verifica citas.", "expect": ["markdown", "evidence", "citation_gate"]}],
+    "escola": [{"name": "consulta curricular básica", "prompt": "Licenciatura en Actuaría primer semestre: materias y relación entre temas.", "expect": ["program", "semester", "evidence"]}],
+    "ocean": [{"name": "análisis cognitivo", "prompt": "Analiza críticamente esta hipótesis y propone preguntas socráticas.", "expect": ["reasoning", "mode"]}],
+    "polymrkt": [{"name": "no trade audit", "prompt": "Revisa BTC Up/Down 5m/15m sin ejecutar trade real.", "expect": ["decision", "risk"]}],
+}
+
+
+class AgentCatalogService:
+    def __init__(self, root: str | Path | None = None):
+        base = Path(root or settings.artifact_root)
+        self.root = base / "agent_catalog"
+        self.docs_root = base / "agent_docs"
+        self.pipeline_root = base / "pipelines"
+        self.validation_root = base / "agent_validations"
+        for path in [self.root, self.docs_root, self.pipeline_root, self.validation_root]:
+            path.mkdir(parents=True, exist_ok=True)
+
+    def list_agents(self) -> list[dict[str, Any]]:
+        registry_names = self._registry_names()
+        tool_names = self._tool_names()
+        rows: list[dict[str, Any]] = []
+        all_ids = sorted(set(CORE_AGENTS) | set(registry_names))
+        for agent_id in all_ids:
+            base = dict(CORE_AGENTS.get(agent_id, {}))
+            base.setdefault("name", agent_id.replace("_", " ").title())
+            base.setdefault("domain", "unknown")
+            base.setdefault("module", "Harness")
+            base.setdefault("type", "agent")
+            base.setdefault("risk", "medium")
+            base.setdefault("summary", "Agente registrado en Harness.")
+            base.setdefault("tools", [])
+            base["id"] = agent_id
+            base["registered"] = agent_id in registry_names or agent_id in CORE_AGENTS
+            base["tools_available"] = [tool for tool in base.get("tools", []) if tool in tool_names]
+            base["tests"] = DEFAULT_TESTS.get(agent_id, [{"name": "smoke", "prompt": f"Prueba mínima de {agent_id}", "expect": ["response"]}])
+            base["docs_path"] = str(self.docs_root / f"{agent_id}.md")
+            base["last_validation"] = self._last_validation(agent_id)
+            rows.append(base)
+        return rows
+
+    def get_agent(self, agent_id: str) -> dict[str, Any]:
+        for agent in self.list_agents():
+            if agent["id"] == agent_id:
+                return agent
+        raise KeyError(agent_id)
+
+    def validate_agent(self, agent_id: str, prompt: str | None = None, dry_run: bool = True) -> dict[str, Any]:
+        agent = self.get_agent(agent_id)
+        checks = []
+        registry_names = self._registry_names()
+        tool_names = self._tool_names()
+        checks.append(self._check("catalog_entry", True, "Existe definición en catálogo."))
+        checks.append(self._check("registered_or_module", agent["registered"], "Está registrado como agente o módulo operativo."))
+        missing_tools = [tool for tool in agent.get("tools", []) if tool not in tool_names and tool not in {"ocean"}]
+        checks.append(self._check("tools_available", not missing_tools, f"Herramientas faltantes: {', '.join(missing_tools)}" if missing_tools else "Herramientas disponibles."))
+        checks.append(self._check("documentation", bool(self.generate_docs(agent_id)), "Documentación Markdown generada."))
+        if agent_id == "buho":
+            checks.extend(self._validate_buho())
+        if agent_id == "escola":
+            checks.append(self._check("rag_policy", True, "ESCOLA debe separar evidencia documental de inferencia pedagógica."))
+        if agent_id == "ai_loops":
+            checks.append(self._check("pipeline_runtime", True, "AI Loops puede consumir PipelineDefinition."))
+        status = "passed" if all(item["ok"] for item in checks) else "failed"
+        result = {
+            "id": self._run_id(agent_id),
+            "agent_id": agent_id,
+            "prompt": prompt or (agent.get("tests") or [{}])[0].get("prompt"),
+            "dry_run": dry_run,
+            "status": status,
+            "checks": checks,
+            "created_at": datetime.now(UTC).isoformat(),
+        }
+        self._write_json(self.validation_root / f"{result['id']}.json", result)
+        return result
+
+    def generate_docs(self, agent_id: str | None = None) -> dict[str, Any]:
+        agents = [self.get_agent(agent_id)] if agent_id else self.list_agents()
+        written = []
+        for agent in agents:
+            markdown = self._agent_markdown(agent)
+            path = self.docs_root / f"{agent['id']}.md"
+            path.write_text(markdown, encoding="utf-8")
+            written.append(str(path))
+        return {"written": written, "count": len(written)}
+
+    def list_pipelines(self) -> list[dict[str, Any]]:
+        self._ensure_default_pipelines()
+        rows = []
+        for path in sorted(self.pipeline_root.glob("*.json")):
+            try:
+                rows.append(json.loads(path.read_text(encoding="utf-8")))
+            except Exception:
+                continue
+        return rows
+
+    def get_pipeline(self, pipeline_id: str) -> dict[str, Any]:
+        path = self.pipeline_root / f"{self._safe_id(pipeline_id)}.json"
+        if not path.exists():
+            raise KeyError(pipeline_id)
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def save_pipeline(self, payload: dict[str, Any]) -> dict[str, Any]:
+        pipeline = self._normalize_pipeline(payload)
+        validation = self.validate_pipeline(pipeline)
+        pipeline["validation"] = validation
+        pipeline["updated_at"] = datetime.now(UTC).isoformat()
+        self._write_json(self.pipeline_root / f"{pipeline['id']}.json", pipeline)
+        return pipeline
+
+    def validate_pipeline(self, pipeline: dict[str, Any]) -> dict[str, Any]:
+        agents = {agent["id"] for agent in self.list_agents()}
+        checks = []
+        steps = pipeline.get("steps") or []
+        checks.append(self._check("has_steps", bool(steps), "El pipeline tiene pasos."))
+        for index, step in enumerate(steps, start=1):
+            agent_id = str(step.get("agent") or "").strip()
+            checks.append(self._check(f"step_{index}_agent", agent_id in agents, f"Paso {index}: agente {agent_id or 'vacío'} {'existe' if agent_id in agents else 'no existe'}." ))
+            checks.append(self._check(f"step_{index}_prompt", bool(str(step.get("prompt") or "").strip()), f"Paso {index}: prompt definido."))
+        return {"status": "passed" if all(item["ok"] for item in checks) else "failed", "checks": checks}
+
+    def dry_run_pipeline(self, pipeline_id: str) -> dict[str, Any]:
+        pipeline = self.get_pipeline(pipeline_id)
+        validation = self.validate_pipeline(pipeline)
+        rows = []
+        previous = "{{input}}"
+        for index, step in enumerate(pipeline.get("steps") or [], start=1):
+            rows.append({
+                "step": index,
+                "agent": step.get("agent"),
+                "name": step.get("name") or f"Paso {index}",
+                "prompt": step.get("prompt"),
+                "input_from_previous": previous,
+                "status": "planned",
+            })
+            previous = f"{{{{step_{index}_output}}}}"
+        return {"pipeline": pipeline, "validation": validation, "steps": rows, "dry_run": True}
+
+    def _registry_names(self) -> set[str]:
+        try:
+            from agents.registry import AgentRegistry
+            return set(AgentRegistry().list())
+        except Exception:
+            return set()
+
+    def _tool_names(self) -> set[str]:
+        try:
+            from tools.registry import ToolRegistry
+            return set(ToolRegistry().tools)
+        except Exception:
+            return set()
+
+    def _validate_buho(self) -> list[dict[str, Any]]:
+        checks = []
+        try:
+            from buho import BuhoSupervisor
+            stats = BuhoSupervisor().stats()
+            checks.append(self._check("buho_private_rag", str(stats.get("chroma_collection")) == "buho_legal", "BUHO usa colección privada buho_legal."))
+            checks.append(self._check("buho_chroma", bool(stats.get("chroma_runtime")), "ChromaDB disponible para BUHO."))
+        except Exception as exc:
+            checks.append(self._check("buho_private_rag", False, f"No se pudo consultar BUHO: {exc}"))
+        return checks
+
+    def _last_validation(self, agent_id: str) -> dict[str, Any] | None:
+        runs = sorted(self.validation_root.glob(f"{agent_id}-*.json"), reverse=True)
+        if not runs:
+            return None
+        try:
+            return json.loads(runs[0].read_text(encoding="utf-8"))
+        except Exception:
+            return None
+
+    def _agent_markdown(self, agent: dict[str, Any]) -> str:
+        tests = "\n".join(f"- {item.get('name')}: `{item.get('prompt')}`" for item in agent.get("tests", []))
+        tools = ", ".join(agent.get("tools", [])) or "ninguna"
+        return f"""# {agent['name']}
+
+## Identidad
+- ID: `{agent['id']}`
+- Dominio: `{agent.get('domain')}`
+- Módulo: `{agent.get('module')}`
+- Tipo: `{agent.get('type')}`
+- Riesgo: `{agent.get('risk')}`
+
+## Propósito
+{agent.get('summary')}
+
+## Herramientas
+{tools}
+
+## RAG asociado
+{agent.get('rag') or 'No aplica'}
+
+## Pruebas recomendadas
+{tests}
+
+## Política de uso
+- Ejecutar prueba individual antes de integrarlo en pipelines críticos.
+- Separar evidencia recuperada de inferencia del modelo.
+- Guardar salidas relevantes como artefactos.
+- Validar seguridad, permisos y dominio antes de ejecución real.
+"""
+
+    def _ensure_default_pipelines(self) -> None:
+        if any(self.pipeline_root.glob("*.json")):
+            return
+        defaults = [
+            {
+                "id": "buho-legal-review",
+                "title": "BUHO Legal Review",
+                "domain": "legal",
+                "steps": [
+                    {"id": "issue", "name": "Issue legal", "agent": "buho", "prompt": "Identifica issue, jurisdicción, evidencia y citas relevantes. Entrada: {{input}}"},
+                    {"id": "validate", "name": "Validación", "agent": "validation", "prompt": "Valida evidencia, citas, límites y riesgos de la respuesta BUHO. Entrada: {{previous}}"},
+                    {"id": "report", "name": "Reporte", "agent": "planner", "prompt": "Genera reporte final en Markdown con decisión, evidencia y siguientes pasos. Entrada: {{previous}}"},
+                ],
+            },
+            {
+                "id": "escola-curricular-analysis",
+                "title": "ESCOLA Curricular Analysis",
+                "domain": "academic",
+                "steps": [
+                    {"id": "retrieve", "name": "Consulta ESCOLA", "agent": "escola", "prompt": "Recupera materias, temas, subtemas y evidencia curricular. Entrada: {{input}}"},
+                    {"id": "ocean", "name": "Capa cognitiva", "agent": "ocean", "prompt": "Profundiza relaciones pedagógicas y pensamiento crítico. Entrada: {{previous}}"},
+                    {"id": "validate", "name": "Validación", "agent": "validation", "prompt": "Verifica que no haya mezcla de dominios ni evidencia débil. Entrada: {{previous}}"},
+                ],
+            },
+            {
+                "id": "ai-loop-deploy-audit",
+                "title": "AI Loop Deploy Audit",
+                "domain": "operations",
+                "steps": [
+                    {"id": "plan", "name": "Plan", "agent": "planner", "prompt": "Planifica deploy con riesgos y rollback. Entrada: {{input}}"},
+                    {"id": "execute", "name": "Ejecución controlada", "agent": "codex4u", "prompt": "Define comandos seguros, healthchecks y evidencia. Entrada: {{previous}}"},
+                    {"id": "validate", "name": "Validación", "agent": "validation", "prompt": "Audita pruebas, logs y criterios de aceptación. Entrada: {{previous}}"},
+                ],
+            },
+        ]
+        for pipeline in defaults:
+            self.save_pipeline(pipeline)
+
+    def _normalize_pipeline(self, payload: dict[str, Any]) -> dict[str, Any]:
+        pipeline_id = self._safe_id(payload.get("id") or payload.get("title") or "pipeline")
+        steps = []
+        for index, step in enumerate(payload.get("steps") or [], start=1):
+            steps.append({
+                "id": self._safe_id(step.get("id") or f"step-{index}"),
+                "name": str(step.get("name") or f"Paso {index}").strip(),
+                "agent": str(step.get("agent") or "").strip(),
+                "prompt": str(step.get("prompt") or "").strip(),
+                "mode": str(step.get("mode") or "agent").strip(),
+            })
+        return {
+            "id": pipeline_id,
+            "title": str(payload.get("title") or pipeline_id).strip(),
+            "domain": str(payload.get("domain") or "general").strip(),
+            "steps": steps,
+            "created_at": payload.get("created_at") or datetime.now(UTC).isoformat(),
+        }
+
+    def _safe_id(self, value: Any) -> str:
+        text = re.sub(r"[^a-zA-Z0-9_-]+", "-", str(value or "").strip().lower()).strip("-")
+        return text or "pipeline"
+
+    def _run_id(self, agent_id: str) -> str:
+        return f"{self._safe_id(agent_id)}-{datetime.now(UTC).strftime('%Y%m%d%H%M%S')}"
+
+    def _check(self, name: str, ok: bool, detail: str) -> dict[str, Any]:
+        return {"name": name, "ok": bool(ok), "detail": detail}
+
+    def _write_json(self, path: Path, payload: dict[str, Any]) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -17,6 +17,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from agents.registry import AgentRegistry
 from api.auth import rate_limit, require_auth
 from api.ai_loops import loops_bp
+from api.agent_catalog import agent_catalog_bp
 from api.ocean import ocean_bp
 from config import settings
 from core.models import Message, Role
@@ -44,6 +45,7 @@ uploads = UploadStore()
 vector_memory = VectorMemory()
 app.config["MAX_CONTENT_LENGTH"] = settings.max_upload_mb * 1024 * 1024
 app.register_blueprint(loops_bp, url_prefix="/v1/loops")
+app.register_blueprint(agent_catalog_bp, url_prefix="/v1/agent-os")
 app.register_blueprint(ocean_bp, url_prefix="/v1/ocean")
 IGNORED_LOG_LINES = ("Importing plotly failed. Interactive plots will not work.",)
 

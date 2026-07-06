@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agent Catalog · QuantLabs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/dashboard/css/quantlabs-vue-shell.css?v=20260614-vue-shell">
+  <link rel="stylesheet" href="/css/casaos-quantlabs-20260625-v3.css">
+  <link rel="stylesheet" href="./style.css?v=20260706-agent-os">
+</head>
+<body class="agent-os-page">
+  <div class="agent-shell">
+    <aside class="agent-nav">
+      <a href="/dashboard/" class="brand">QuantLabs <span>Agent OS</span></a>
+      <button id="refreshBtn" type="button">Actualizar catálogo</button>
+      <button id="docsBtn" type="button">Generar docs</button>
+      <a href="/dashboard/harness/loops/">AI Loops</a>
+      <a href="/dashboard/buho/">BUHO</a>
+      <a href="/dashboard/ocean/">OCEAN</a>
+      <a href="/dashboard/escola/">ESCOLA</a>
+      <a href="/dashboard/ecc/">ECC</a>
+    </aside>
+    <main>
+      <header class="hero">
+        <div>
+          <p>CATÁLOGO TOTAL</p>
+          <h1>Agentes, validación y Pipeline Studio</h1>
+          <span>Inventario operativo para Harness, AI Loops, BUHO, ESCOLA, OCEAN, ECC y módulos QuantLabs.</span>
+        </div>
+        <div class="hero-stats">
+          <strong id="agentCount">--</strong>
+          <small>agentes/módulos</small>
+        </div>
+      </header>
+
+      <section class="toolbar">
+        <input id="searchInput" type="search" placeholder="Buscar agente, dominio o herramienta...">
+        <select id="domainFilter"><option value="">Todos los dominios</option></select>
+      </section>
+
+      <section class="layout">
+        <div>
+          <h2>Catálogo</h2>
+          <div id="agentGrid" class="agent-grid"></div>
+        </div>
+        <div>
+          <h2>Pipeline Studio</h2>
+          <div class="pipeline-panel">
+            <div class="pipeline-head">
+              <select id="pipelineSelect"></select>
+              <button id="newPipelineBtn" type="button">Nuevo</button>
+              <button id="savePipelineBtn" type="button">Guardar</button>
+            </div>
+            <input id="pipelineTitle" placeholder="Título del pipeline">
+            <div id="pipelineSteps" class="pipeline-steps"></div>
+            <div class="pipeline-actions">
+              <button id="addStepBtn" type="button">Agregar paso</button>
+              <button id="validatePipelineBtn" type="button">Validar</button>
+              <button id="dryRunBtn" type="button">Dry run</button>
+            </div>
+            <pre id="pipelineOutput"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/dashboard/js/platform-menu.js?v=20260706-agent-os"></script>
+  <script src="./app.js?v=20260706-agent-os"></script>
+</body>
+</html>
