@@ -24,16 +24,42 @@ CORE_AGENTS: dict[str, dict[str, Any]] = {
     "ocean": {"name": "OCEAN", "domain": "cognitive", "module": "OCEAN", "type": "module", "risk": "medium", "summary": "Agentes cognitivos para debate, crítica, metacognición e investigación.", "tools": ["ocean"]},
     "escola": {"name": "ESCOLA", "domain": "academic_rag", "module": "ESCOLA", "type": "module", "risk": "medium", "summary": "RAG académico curricular con BD NoSQL y Chroma-ready.", "tools": ["escola"], "rag": "escola_curriculum"},
     "documents": {"name": "Document Intelligence", "domain": "documents", "module": "Documents", "type": "module", "risk": "medium", "summary": "Extracción, análisis y evidencia de documentos privados.", "tools": ["file_analyst", "document_intelligence"]},
-    "ecc": {"name": "ECC", "domain": "workflow", "module": "ECC", "type": "workflow_catalog", "risk": "low", "summary": "Catálogo de workflows, reglas, hooks y skills para reingeniería.", "tools": []},
+    "ecc": {"name": "ECC", "domain": "workflow", "module": "ECC", "type": "workflow_catalog", "risk": "low", "summary": "Sistema operativo agentico para skills, agentes, comandos, rulesets, hooks y workflows reutilizables dentro de QuantLabs.", "tools": ["ecc_workflows"], "route": "/dashboard/ecc/"},
     "ai_loops": {"name": "AI Loops", "domain": "loop_runtime", "module": "AI Loops", "type": "runtime", "risk": "high", "summary": "Corridas auditables con evidencia, agentes y ejecución paso a paso.", "tools": []},
 }
 
+
+ECC_CAPABILITIES: dict[str, Any] = {
+    "counts": {"skills": 271, "agents": 67, "commands": 92, "rulesets": 21},
+    "layers": [
+        {"name": "Skills", "summary": "271 flujos reutilizables para testing, seguridad, frontend, backend, agentes, investigacion, costos y automatizacion."},
+        {"name": "Agentes", "summary": "67 roles especializados para revision, arquitectura, exploracion, builds, seguridad, rendimiento y documentacion."},
+        {"name": "Comandos", "summary": "92 comandos slash/CLI para operar workflows desde terminal, Codex, Claude Code, Cursor, OpenCode y Gemini."},
+        {"name": "Rulesets + hooks", "summary": "21 capas de reglas comunes y por lenguaje, reforzadas con hooks de verificacion."},
+    ],
+    "workflows": [
+        {"id": "verification-loop", "title": "Verification Loop", "category": "Calidad"},
+        {"id": "security-review", "title": "Security Review", "category": "Seguridad"},
+        {"id": "code-review", "title": "Code Review", "category": "Revision"},
+        {"id": "harness-optimizer", "title": "Harness Optimizer", "category": "Agentes"},
+        {"id": "agentic-engineering", "title": "Agentic Engineering", "category": "Arquitectura"},
+        {"id": "deployment-patterns", "title": "Deployment Patterns", "category": "Deploy"},
+    ],
+    "quantlabs_fit": [
+        "Harness: operacion de agentes, memoria, tareas y herramientas.",
+        "Validation: checklists de riesgo, testing, seguridad y evidencia.",
+        "ESCOLA/OCEAN/BUHO: workflows reutilizables con frontera de contexto.",
+        "Deploy: health checks, cache busting, rollback y verificacion publica.",
+    ],
+    "source": "rmrodriguezgit/ECC",
+}
 
 DEFAULT_TESTS: dict[str, list[dict[str, Any]]] = {
     "buho": [{"name": "consulta legal básica", "prompt": "Investiga jurisdicción personal en e-commerce y verifica citas.", "expect": ["markdown", "evidence", "citation_gate"]}],
     "escola": [{"name": "consulta curricular básica", "prompt": "Licenciatura en Actuaría primer semestre: materias y relación entre temas.", "expect": ["program", "semester", "evidence"]}],
     "ocean": [{"name": "análisis cognitivo", "prompt": "Analiza críticamente esta hipótesis y propone preguntas socráticas.", "expect": ["reasoning", "mode"]}],
     "polymrkt": [{"name": "no trade audit", "prompt": "Revisa BTC Up/Down 5m/15m sin ejecutar trade real.", "expect": ["decision", "risk"]}],
+    "ecc": [{"name": "workflow smoke", "prompt": "Aplica verification-loop a un cambio de QuantLabs y devuelve evidencia, riesgos y siguiente accion.", "expect": ["workflow", "evidence", "risk"]}],
 }
 
 
@@ -66,6 +92,8 @@ class AgentCatalogService:
             base["tools_available"] = [tool for tool in base.get("tools", []) if tool in tool_names]
             base["tests"] = DEFAULT_TESTS.get(agent_id, [{"name": "smoke", "prompt": f"Prueba mínima de {agent_id}", "expect": ["response"]}])
             base["docs_path"] = str(self.docs_root / f"{agent_id}.md")
+            if agent_id == "ecc":
+                base["capabilities"] = ECC_CAPABILITIES
             base["last_validation"] = self._last_validation(agent_id)
             rows.append(base)
         return rows
@@ -204,6 +232,18 @@ class AgentCatalogService:
     def _agent_markdown(self, agent: dict[str, Any]) -> str:
         tests = "\n".join(f"- {item.get('name')}: `{item.get('prompt')}`" for item in agent.get("tests", []))
         tools = ", ".join(agent.get("tools", [])) or "ninguna"
+        capabilities = agent.get("capabilities") or {}
+        capability_lines = ""
+        if capabilities:
+            counts = capabilities.get("counts") or {}
+            capability_lines = "\n## Capacidades ECC\n"
+            if counts:
+                capability_lines += "- Inventario: " + ", ".join(f"{key}={value}" for key, value in counts.items()) + "\n"
+            for layer in capabilities.get("layers", []):
+                capability_lines += f"- {layer.get('name')}: {layer.get('summary')}\n"
+            workflows = ", ".join(item.get("id", "") for item in capabilities.get("workflows", []))
+            if workflows:
+                capability_lines += f"- Workflows destacados: {workflows}\n"
         return f"""# {agent['name']}
 
 ## Identidad
@@ -224,7 +264,7 @@ class AgentCatalogService:
 
 ## Pruebas recomendadas
 {tests}
-
+{capability_lines}
 ## Política de uso
 - Ejecutar prueba individual antes de integrarlo en pipelines críticos.
 - Separar evidencia recuperada de inferencia del modelo.
