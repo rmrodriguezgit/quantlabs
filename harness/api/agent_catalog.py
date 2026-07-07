@@ -105,3 +105,27 @@ def dry_run_pipeline(pipeline_id: str):
         return jsonify(_service().dry_run_pipeline(pipeline_id))
     except KeyError:
         return jsonify({"error": "pipeline not found"}), 404
+
+
+@agent_catalog_bp.post("/pipelines/<pipeline_id>/run")
+@require_auth({"admin", "teacher", "trader"})
+def run_pipeline(pipeline_id: str):
+    data = request.get_json(silent=True) or {}
+    try:
+        return jsonify({"run": _service().run_pipeline(
+            pipeline_id,
+            data,
+            role=request.identity.get("role") or "teacher",
+            user_id=request.identity.get("user_id") or "shared",
+        )})
+    except KeyError:
+        return jsonify({"error": "pipeline not found"}), 404
+
+
+@agent_catalog_bp.get("/pipeline-runs/<run_id>")
+@require_auth({"admin", "teacher", "trader"})
+def get_pipeline_run(run_id: str):
+    try:
+        return jsonify({"run": _service().get_pipeline_run(run_id)})
+    except KeyError:
+        return jsonify({"error": "pipeline run not found"}), 404

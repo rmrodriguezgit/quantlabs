@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/dashboard/css/quantlabs-vue-shell.css?v=20260614-vue-shell">
   <link rel="stylesheet" href="/css/casaos-quantlabs-20260625-v3.css">
-  <link rel="stylesheet" href="./style.css?v=20260706-agent-os-code1">
+  <link rel="stylesheet" href="./style.css?v=20260706-agent-os-run1">
 </head>
 <body class="agent-os-page">
   <div class="agent-shell">
@@ -55,12 +55,19 @@
               <button id="savePipelineBtn" type="button">Guardar</button>
             </div>
             <input id="pipelineTitle" placeholder="Título del pipeline">
+            <div class="pipeline-vars">
+              <input id="pipelineCareer" placeholder="Carrera" value="Licenciatura en Actuaría">
+              <input id="pipelineSemester" placeholder="Semestre" value="1">
+              <input id="pipelineSubject" placeholder="Materia origen" value="LAR105">
+            </div>
             <div id="pipelineSteps" class="pipeline-steps"></div>
             <div class="pipeline-actions">
               <button id="addStepBtn" type="button">Agregar paso</button>
               <button id="validatePipelineBtn" type="button">Validar</button>
               <button id="dryRunBtn" type="button">Dry run</button>
+              <button id="runPipelineBtn" type="button">Generar reporte</button>
             </div>
+            <div id="pipelineReport" class="pipeline-report"></div>
             <pre id="pipelineOutput"></pre>
           </div>
         </div>
@@ -77,6 +84,6 @@
     </div>
   </div>
   <script src="/dashboard/js/platform-menu.js?v=20260706-agent-os"></script>
-  <script src="./app.js?v=20260706-agent-os-code1"></script>
+  <script src="./app.js?v=20260706-agent-os-run1"></script>
 </body>
 </html>

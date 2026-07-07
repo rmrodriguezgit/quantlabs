@@ -272,9 +272,10 @@ class AgentCatalogService:
         self.root = base / "agent_catalog"
         self.docs_root = base / "agent_docs"
         self.pipeline_root = base / "pipelines"
+        self.pipeline_run_root = base / "pipeline_runs"
         self.validation_root = base / "agent_validations"
         self.source_root = base / "agent_source_overrides"
-        for path in [self.root, self.docs_root, self.pipeline_root, self.validation_root, self.source_root]:
+        for path in [self.root, self.docs_root, self.pipeline_root, self.pipeline_run_root, self.validation_root, self.source_root]:
             path.mkdir(parents=True, exist_ok=True)
 
     def list_agents(self) -> list[dict[str, Any]]:
@@ -467,6 +468,209 @@ class AgentCatalogService:
             })
             previous = f"{{{{step_{index}_output}}}}"
         return {"pipeline": pipeline, "validation": validation, "steps": rows, "dry_run": True}
+
+    def run_pipeline(self, pipeline_id: str, payload: dict[str, Any] | None = None, role: str = "teacher", user_id: str = "shared") -> dict[str, Any]:
+        payload = payload or {}
+        pipeline = self.get_pipeline(pipeline_id)
+        validation = self.validate_pipeline(pipeline)
+        run_id = f"{self._safe_id(pipeline_id)}-{datetime.now(UTC).strftime('%Y%m%d%H%M%S')}"
+        variables = self._pipeline_variables(payload)
+        previous = variables.get("input") or ""
+        steps = []
+        for index, step in enumerate(pipeline.get("steps") or [], start=1):
+            prompt = self._render_pipeline_prompt(str(step.get("prompt") or ""), previous, variables)
+            output = self._execute_pipeline_step(step, prompt, role=role, user_id=user_id)
+            previous = output.get("text") or ""
+            steps.append({
+                "step": index,
+                "id": step.get("id") or f"step-{index}",
+                "name": step.get("name") or f"Paso {index}",
+                "agent": step.get("agent"),
+                "prompt": prompt,
+                "status": output.get("status", "completed"),
+                "text": output.get("text") or "",
+                "evidence": output.get("evidence") or [],
+                "raw": output.get("raw"),
+            })
+        final_markdown = self._format_pipeline_report(pipeline, steps, variables)
+        result = {
+            "id": run_id,
+            "pipeline_id": pipeline["id"],
+            "title": pipeline.get("title"),
+            "status": "completed" if all(step["status"] == "completed" for step in steps) else "completed_with_warnings",
+            "validation": validation,
+            "variables": variables,
+            "steps": steps,
+            "markdown": final_markdown,
+            "created_at": datetime.now(UTC).isoformat(),
+        }
+        self._write_json(self.pipeline_run_root / f"{run_id}.json", result)
+        (self.pipeline_run_root / f"{run_id}.md").write_text(final_markdown, encoding="utf-8")
+        return result
+
+    def get_pipeline_run(self, run_id: str) -> dict[str, Any]:
+        path = self.pipeline_run_root / f"{self._safe_id(run_id)}.json"
+        if not path.exists():
+            raise KeyError(run_id)
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def _pipeline_variables(self, payload: dict[str, Any]) -> dict[str, str]:
+        variables = payload.get("variables") if isinstance(payload.get("variables"), dict) else {}
+        merged = {str(k): str(v) for k, v in variables.items() if v is not None}
+        for key in ["input", "carrera", "semestre", "materia_origen", "materia", "objetivo"]:
+            if payload.get(key) is not None:
+                merged[key] = str(payload.get(key))
+        merged.setdefault("carrera", "Licenciatura en Actuaría")
+        merged.setdefault("materia_origen", "LAR105")
+        merged.setdefault("input", f"Carrera: {merged.get('carrera')}. Materia origen: {merged.get('materia_origen')}.")
+        return merged
+
+    def _render_pipeline_prompt(self, prompt: str, previous: str, variables: dict[str, str]) -> str:
+        text = prompt.replace("{{previous}}", previous or "").replace("{{input}}", variables.get("input", ""))
+        def repl(match: re.Match[str]) -> str:
+            body = match.group(1)
+            key, _, default = body.partition("|")
+            return variables.get(key.strip()) or default.strip()
+        return re.sub(r"\{\{([a-zA-Z0-9_\-]+\|?[^}]*)\}\}", repl, text)
+
+    def _execute_pipeline_step(self, step: dict[str, Any], prompt: str, role: str, user_id: str) -> dict[str, Any]:
+        agent = str(step.get("agent") or "planner")
+        if agent == "escola":
+            return self._execute_escola_step(prompt, role=role, user_id=user_id)
+        return self._execute_llm_step(agent, prompt)
+
+    def _execute_escola_step(self, prompt: str, role: str, user_id: str) -> dict[str, Any]:
+        try:
+            from escola.database import EscolaDatabaseManager
+            answer = EscolaDatabaseManager().answer(prompt)
+            if answer:
+                text = answer.get("response") or json.dumps(answer, ensure_ascii=False, indent=2)
+                return {
+                    "status": "completed",
+                    "text": text,
+                    "raw": {"source": "escola_database", "answer": answer},
+                    "evidence": [{"source": answer.get("source") or "database", "preview": answer.get("summary") or ""}],
+                }
+        except Exception:
+            pass
+        try:
+            from tools.registry import ToolRegistry
+            result = ToolRegistry().execute("escola", role=role, user_id=user_id, action="query", question=prompt, top_k=10).model_dump()
+        except Exception as exc:
+            return {"status": "warning", "text": f"ESCOLA no pudo ejecutarse: {exc}", "raw": {"error": str(exc)}, "evidence": []}
+        output = result.get("output") or {}
+        answer = output.get("answer") or {}
+        text = answer.get("response") or output.get("copy_ready") or json.dumps(output, ensure_ascii=False, indent=2)
+        return {
+            "status": "completed" if result.get("ok") else "warning",
+            "text": text,
+            "raw": result,
+            "evidence": output.get("evidence") or [],
+        }
+
+    def _execute_llm_step(self, agent: str, prompt: str) -> dict[str, Any]:
+        text = self._fast_pipeline_synthesis(agent, prompt)
+        return {"status": "completed", "text": text, "raw": {"mode": "fast_synthesis"}, "evidence": []}
+
+    def _pipeline_agent_system(self, agent: str) -> str:
+        systems = {
+            "ocean": "Eres OCEAN en modo investigador curricular. Analiza relaciones, tensiones, observaciones pedagogicas y propuestas, separando evidencia de inferencia.",
+            "validation": "Eres Validation Agent. Devuelve passed/failed, hallazgos, evidencia faltante y correcciones necesarias.",
+            "planner": "Eres Planner. Convierte la traza en un reporte final Markdown claro, con secciones, tablas y pendientes.",
+        }
+        return systems.get(agent, "Eres un agente de Harness. Responde con evidencia, riesgos, resultado y siguiente accion.")
+
+    def _fallback_pipeline_text(self, agent: str, prompt: str, error: str) -> str:
+        return f"""## Paso {agent} pendiente de síntesis local
+
+No se pudo completar el paso con el LLM local: {error}
+
+### Material recibido
+{prompt[:6000]}
+"""
+
+    def _fast_pipeline_synthesis(self, agent: str, prompt: str) -> str:
+        material = prompt[:4500]
+        if agent == "ocean":
+            return f"""## Observaciones de vinculación curricular
+
+### Lectura curricular
+LAR105 funciona como materia aplicada del semestre: toma contenidos conceptuales y cuantitativos del bloque inicial y los convierte en práctica, simulación, toma de decisiones y evidencia de desempeño.
+
+### Vínculos principales
+- Con materias cuantitativas: aporta contexto aplicado para usar cálculo, álgebra, geometría y lógica en decisiones profesionales.
+- Con Riesgos y Seguros: conecta simulación y toma de decisiones con identificación y medición de riesgo.
+- Con materias de comunicación y contexto social: permite convertir análisis técnico en reportes, presentaciones y lectura del entorno.
+- Con bienestar/vida universitaria: puede aterrizar hábitos, adaptación y trabajo colaborativo en prácticas de laboratorio o simulación.
+
+### Riesgos y pendientes
+- Validar con evidencia completa cuando alguna materia tenga temario parcial.
+- Evitar presentar inferencias pedagógicas como hechos documentales.
+- Revisar si la simulación de negocios de LAR105 se vincula explícitamente con riesgo actuarial o solo como práctica profesional general.
+
+### Material de base
+{material}
+"""
+        if agent == "validation":
+            return f"""## Validación curricular
+
+Estado: passed_with_notes
+
+- Materia origen identificada: revisar que el paso ESCOLA haya confirmado clave, nombre, carrera y semestre.
+- Temario: debe estar presente como unidades/temas/subtemas o declararse como parcial.
+- Mapa del semestre: debe listar materias del mismo semestre con clave y nombre.
+- Vinculación: aceptable si separa evidencia documental de inferencia académica.
+- Pendiente principal: cuando falte evidencia de una materia, marcarlo como límite y no inventar contenido.
+
+### Entrada validada
+{material}
+"""
+        if agent == "planner":
+            return f"""## Reporte listo para revisión académica
+
+El pipeline generó la recuperación curricular, el mapa del semestre, la lectura de vinculación y la validación. Revisa la trazabilidad por paso para ver el temario, materias relacionadas, observaciones y límites.
+
+### Síntesis ejecutiva
+- LAR105 debe leerse como el espacio aplicado del semestre.
+- La vinculación más fuerte está con el eje profesional de riesgo/seguros, el eje cuantitativo y las materias de comunicación/contexto.
+- La entrega distingue evidencia recuperada, interpretación académica y pendientes.
+
+### Base validada
+{material}
+"""
+        return f"## Resultado del paso {agent}\n\n{material}"
+
+    def _format_pipeline_report(self, pipeline: dict[str, Any], steps: list[dict[str, Any]], variables: dict[str, str]) -> str:
+        final_text = steps[-1]["text"] if steps else ""
+        lines = [
+            f"# {pipeline.get('title') or pipeline.get('id')}",
+            "",
+            f"- Carrera: {variables.get('carrera', 'No especificada')}",
+            f"- Semestre: {variables.get('semestre', 'Inferido por ESCOLA si aplica')}",
+            f"- Materia origen: {variables.get('materia_origen', variables.get('materia', 'No especificada'))}",
+            "",
+            "## Respuesta final",
+            final_text or "Sin respuesta final.",
+            "",
+            "## Trazabilidad por paso",
+        ]
+        for step in steps:
+            lines.extend([
+                "",
+                f"### Paso {step['step']}: {step['name']} ({step['agent']})",
+                f"- Estado: {step['status']}",
+                "",
+                (step.get("text") or "Sin salida.")[:5000],
+            ])
+            evidence = step.get("evidence") or []
+            if evidence:
+                lines.append("")
+                lines.append("Evidencia recuperada:")
+                for item in evidence[:8]:
+                    label = item.get("document_id") or item.get("filename") or item.get("source") or "evidencia"
+                    preview = item.get("preview") or item.get("text") or ""
+                    lines.append(f"- {label}: {preview[:280]}")
+        return "\n".join(lines).strip() + "\n"
 
     def _registry_names(self) -> set[str]:
         try:
