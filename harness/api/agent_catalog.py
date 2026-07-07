@@ -38,6 +38,27 @@ def validate_agent(agent_id: str):
         return jsonify({"error": "agent not found"}), 404
 
 
+@agent_catalog_bp.get("/catalog/<agent_id>/source")
+@require_auth({"admin", "teacher", "trader"})
+def get_agent_source(agent_id: str):
+    try:
+        return jsonify({"source": _service().source_for_agent(agent_id)})
+    except KeyError:
+        return jsonify({"error": "agent not found"}), 404
+
+
+@agent_catalog_bp.post("/catalog/<agent_id>/source")
+@require_auth({"admin", "teacher", "trader"})
+def save_agent_source(agent_id: str):
+    data = request.get_json(force=True)
+    try:
+        return jsonify({"source": _service().save_source_override(agent_id, data)})
+    except KeyError:
+        return jsonify({"error": "agent not found"}), 404
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
 @agent_catalog_bp.post("/docs")
 @require_auth({"admin", "teacher", "trader"})
 def generate_docs():

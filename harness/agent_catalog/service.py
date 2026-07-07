@@ -264,11 +264,17 @@ DEFAULT_TESTS: dict[str, list[dict[str, Any]]] = {
 class AgentCatalogService:
     def __init__(self, root: str | Path | None = None):
         base = Path(root or settings.artifact_root)
+        module_path = Path(__file__).resolve()
+        if module_path.parent.name == "agent_catalog" and module_path.parent.parent.name == "harness":
+            self.repo_root = module_path.parents[2]
+        else:
+            self.repo_root = module_path.parents[1]
         self.root = base / "agent_catalog"
         self.docs_root = base / "agent_docs"
         self.pipeline_root = base / "pipelines"
         self.validation_root = base / "agent_validations"
-        for path in [self.root, self.docs_root, self.pipeline_root, self.validation_root]:
+        self.source_root = base / "agent_source_overrides"
+        for path in [self.root, self.docs_root, self.pipeline_root, self.validation_root, self.source_root]:
             path.mkdir(parents=True, exist_ok=True)
 
     def list_agents(self) -> list[dict[str, Any]]:
@@ -341,6 +347,67 @@ class AgentCatalogService:
             path.write_text(markdown, encoding="utf-8")
             written.append(str(path))
         return {"written": written, "count": len(written)}
+
+    def source_for_agent(self, agent_id: str) -> dict[str, Any]:
+        agent = self.get_agent(agent_id)
+        source_label = str(agent.get("source") or agent.get("ecc_source") or agent.get("route") or f"{agent_id}.md")
+        language = self._source_language(source_label)
+        override_path = self._source_override_path(agent_id, language)
+        mode = "draft"
+        content = ""
+        original_path = ""
+        if override_path.exists():
+            content = override_path.read_text(encoding="utf-8")
+            mode = "override"
+        else:
+            resolved = self._resolve_source_path(source_label)
+            if resolved:
+                original_path = str(resolved)
+                content = self._read_source_content(resolved, source_label)
+                mode = "repo"
+            else:
+                doc_path = self.docs_root / f"{agent_id}.md"
+                if doc_path.exists() and language == "md":
+                    content = doc_path.read_text(encoding="utf-8")
+                    mode = "docs"
+                    original_path = str(doc_path)
+                else:
+                    content = self._source_template(agent, language, source_label)
+        return {
+            "agent_id": agent_id,
+            "name": agent.get("name"),
+            "source_label": source_label,
+            "language": language,
+            "content": content,
+            "mode": mode,
+            "editable": True,
+            "original_path": original_path,
+            "override_path": str(override_path),
+            "note": "Las ediciones se guardan como override editable; no sobrescriben la fuente base.",
+            "updated_at": datetime.now(UTC).isoformat(),
+        }
+
+    def save_source_override(self, agent_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        agent = self.get_agent(agent_id)
+        source_label = str(agent.get("source") or agent.get("ecc_source") or agent.get("route") or f"{agent_id}.md")
+        language = self._source_language(str(payload.get("language") or source_label))
+        content = str(payload.get("content") or "")
+        if len(content.encode("utf-8")) > 300_000:
+            raise ValueError("source override too large")
+        override_path = self._source_override_path(agent_id, language)
+        override_path.write_text(content, encoding="utf-8")
+        meta = {
+            "agent_id": agent_id,
+            "name": agent.get("name"),
+            "source_label": source_label,
+            "language": language,
+            "override_path": str(override_path),
+            "saved_at": datetime.now(UTC).isoformat(),
+        }
+        self._write_json(override_path.with_suffix(override_path.suffix + ".json"), meta)
+        result = self.source_for_agent(agent_id)
+        result["saved"] = True
+        return result
 
     def list_pipelines(self) -> list[dict[str, Any]]:
         self._ensure_default_pipelines()
@@ -492,6 +559,145 @@ class AgentCatalogService:
 - Separar evidencia recuperada de inferencia del modelo.
 - Guardar salidas relevantes como artefactos.
 - Validar seguridad, permisos y dominio antes de ejecución real.
+"""
+
+    def _source_language(self, value: str) -> str:
+        suffix = Path(str(value).split(":", 1)[0]).suffix.lower()
+        return {
+            ".py": "py",
+            ".js": "js",
+            ".mjs": "js",
+            ".cjs": "js",
+            ".ts": "ts",
+            ".tsx": "ts",
+            ".jsx": "js",
+            ".md": "md",
+            ".markdown": "md",
+            ".json": "json",
+            ".yaml": "yaml",
+            ".yml": "yaml",
+            ".html": "html",
+            ".css": "css",
+        }.get(suffix, "md")
+
+    def _source_override_path(self, agent_id: str, language: str) -> Path:
+        extension = {
+            "py": ".py",
+            "js": ".js",
+            "ts": ".ts",
+            "json": ".json",
+            "yaml": ".yaml",
+            "html": ".html",
+            "css": ".css",
+            "md": ".md",
+        }.get(language, ".md")
+        return self.source_root / f"{self._safe_id(agent_id)}{extension}"
+
+    def _resolve_source_path(self, source_label: str) -> Path | None:
+        raw = source_label.split(":", 1)[0].strip()
+        if not raw or raw.startswith(("http://", "https://", "/dashboard/")):
+            return None
+        rel = Path(raw)
+        if rel.is_absolute() or ".." in rel.parts:
+            return None
+        candidates = [self.repo_root / rel]
+        if rel.parts and rel.parts[0] == "harness":
+            candidates.append(self.repo_root / Path(*rel.parts[1:]))
+        for candidate in candidates:
+            try:
+                resolved = candidate.resolve()
+                if resolved.exists() and resolved.is_file() and resolved.is_relative_to(self.repo_root.resolve()):
+                    return resolved
+            except Exception:
+                continue
+        return None
+
+    def _read_source_content(self, path: Path, source_label: str) -> str:
+        if path.stat().st_size > 300_000:
+            return f"# Fuente demasiado grande para editar desde el modal\n\nRuta: `{path}`\n"
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if path.suffix == ".py" and ":" in source_label:
+            symbol = source_label.split(":", 1)[1].strip()
+            extracted = self._extract_python_symbol(text, symbol)
+            if extracted:
+                return extracted
+        return text
+
+    def _extract_python_symbol(self, text: str, symbol: str) -> str:
+        pattern = re.compile(rf"^(class|def)\s+{re.escape(symbol)}\b.*$", re.MULTILINE)
+        match = pattern.search(text)
+        if not match:
+            return ""
+        start = match.start()
+        next_match = re.search(r"^(class|def)\s+\w+\b.*$", text[match.end():], re.MULTILINE)
+        end = match.end() + next_match.start() if next_match else len(text)
+        return text[start:end].rstrip() + "\n"
+
+    def _source_template(self, agent: dict[str, Any], language: str, source_label: str) -> str:
+        name = agent.get("name") or agent.get("id")
+        prompt = agent.get("prompt_template") or "Entrada: {{input}}"
+        cycle = agent.get("default_cycle_mode") or "once"
+        termination = agent.get("termination_rule") or ""
+        if language == "py":
+            return f'''"""
+Draft editable para {name}.
+Fuente declarada: {source_label}
+"""
+
+AGENT_ID = "{agent.get('id')}"
+CYCLE_MODE = "{cycle}"
+TERMINATION_RULE = {termination!r}
+PROMPT_TEMPLATE = {prompt!r}
+
+
+def run(input_text: str) -> dict:
+    return {{"prompt": PROMPT_TEMPLATE.replace("{{{{input}}}}", input_text), "cycle_mode": CYCLE_MODE}}
+'''
+        if language in {"js", "ts"}:
+            return f'''// Draft editable para {name}
+// Fuente declarada: {source_label}
+
+export const agent = {{
+  id: "{agent.get('id')}",
+  cycleMode: "{cycle}",
+  terminationRule: {json.dumps(termination, ensure_ascii=False)},
+  promptTemplate: {json.dumps(prompt, ensure_ascii=False)}
+}};
+
+export function run(input) {{
+  return {{ prompt: agent.promptTemplate.replace("{{{{input}}}}", input), cycleMode: agent.cycleMode }};
+}}
+'''
+        if language == "json":
+            return json.dumps({
+                "id": agent.get("id"),
+                "name": name,
+                "source": source_label,
+                "cycle_mode": cycle,
+                "termination_rule": termination,
+                "prompt_template": prompt,
+            }, ensure_ascii=False, indent=2)
+        return f"""# {name}
+
+## Fuente declarada
+`{source_label}`
+
+## Tipo
+`{agent.get('type')}`
+
+## Ciclo
+- Modo: `{cycle}`
+- Regla de terminación: {termination or 'No aplica'}
+
+## Prompt editable
+```text
+{prompt}
+```
+
+## Integración propuesta
+- Validar este borrador desde el catálogo.
+- Usar en Pipeline Studio como paso con ciclo `{cycle}`.
+- Promover el override al repositorio solo después de pruebas.
 """
 
     def _ensure_default_pipelines(self) -> None:
