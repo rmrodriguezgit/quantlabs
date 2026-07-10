@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MCP Chapter 14 · QuantLabs</title>
+  <link rel="stylesheet" href="/dashboard/css/quantlabs-vue-shell.css?v=20260614-vue-shell">
+  <link rel="stylesheet" href="./style.css?v=20260709-mcp-split-1">
+</head>
+<body>
+  <main class="shell">
+    <aside>
+      <a class="brand" href="/dashboard/">QuantLabs <span>MCP Chapter 14</span></a>
+      <a href="/dashboard/agents/">Agent Catalog</a>
+      <a href="/dashboard/mcp-ch14/">Chapter 14</a>
+      <a href="/dashboard/mcp-ch15/">Chapter 15</a>
+      <a href="/dashboard/mcp-finance/">MCP Finance</a>
+      <a href="/dashboard/">Dashboard</a>
+    </aside>
+    <section>
+      <header>
+        <div>
+          <p>FINANCIERO + LEGAL</p>
+          <h1>Chapter 14 MCP</h1>
+          <span>Análisis financiero supervisado y legal intelligence con síntesis breve por LLM local.</span>
+        </div>
+        <button id="healthBtn" type="button">Health</button>
+      </header>
+      <div class="panel">
+        <label>Pregunta</label>
+        <textarea id="question">Evalúa BTC-USD y SPY para perfil medio y revisa riesgos legales de un NDA con datos personales</textarea>
+        <div class="controls">
+          <input id="tickers" value="BTC-USD,SPY" aria-label="Tickers">
+          <button id="runBtn" type="button">Ejecutar</button>
+        </div>
+      </div>
+      <div class="grid">
+        <article>
+          <h2>Respuesta local</h2>
+          <div id="answer" class="answer">Listo para consultar.</div>
+        </article>
+        <article>
+          <h2>Tools MCP</h2>
+          <pre id="tools"></pre>
+        </article>
+      </div>
+    </section>
+  </main>
+  <script>window.MCP_CHAPTER="14";</script>
+  <script src="./app.js?v=20260709-mcp-split-1"></script>
+</body>
+</html>

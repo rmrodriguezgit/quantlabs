@@ -19,6 +19,13 @@ from api.auth import rate_limit, require_auth
 from api.ai_loops import loops_bp
 from api.agent_catalog import agent_catalog_bp
 from api.ocean import ocean_bp
+from api.mcp_finance import mcp_finance_bp
+from api.mcp_chapters import mcp_chapters_bp
+from api.mcp_escola import mcp_escola_bp
+from api.mcp_ocean import mcp_ocean_bp
+from api.mcp_harness import mcp_harness_bp
+from api.mcp_buho import mcp_buho_bp
+from api.mcp_ibero import mcp_ibero_bp
 from config import settings
 from core.models import Message, Role
 from memory.store import SessionStore, ProjectStore
@@ -47,6 +54,13 @@ app.config["MAX_CONTENT_LENGTH"] = settings.max_upload_mb * 1024 * 1024
 app.register_blueprint(loops_bp, url_prefix="/v1/loops")
 app.register_blueprint(agent_catalog_bp, url_prefix="/v1/agent-os")
 app.register_blueprint(ocean_bp, url_prefix="/v1/ocean")
+app.register_blueprint(mcp_finance_bp, url_prefix="/v1/mcp-finance")
+app.register_blueprint(mcp_chapters_bp, url_prefix="/v1/mcp-chapters")
+app.register_blueprint(mcp_escola_bp, url_prefix="/v1/mcp-escola")
+app.register_blueprint(mcp_ocean_bp, url_prefix="/v1/mcp-ocean")
+app.register_blueprint(mcp_harness_bp, url_prefix="/v1/mcp-harness")
+app.register_blueprint(mcp_buho_bp, url_prefix="/v1/mcp-buho")
+app.register_blueprint(mcp_ibero_bp, url_prefix="/v1/mcp-ibero")
 IGNORED_LOG_LINES = ("Importing plotly failed. Interactive plots will not work.",)
 
 

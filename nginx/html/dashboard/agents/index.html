@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/dashboard/css/quantlabs-vue-shell.css?v=20260614-vue-shell">
   <link rel="stylesheet" href="/css/casaos-quantlabs-20260625-v3.css">
-  <link rel="stylesheet" href="./style.css?v=20260706-agent-os-run1">
+  <link rel="stylesheet" href="./style.css?v=20260706-agent-os-deep1">
 </head>
 <body class="agent-os-page">
   <div class="agent-shell">
@@ -21,7 +21,15 @@
       <a href="/dashboard/buho/">BUHO</a>
       <a href="/dashboard/ocean/">OCEAN</a>
       <a href="/dashboard/escola/">ESCOLA</a>
+      <a href="/dashboard/mcp-escola/">MCP ESCOLA</a>
+      <a href="/dashboard/mcp-ocean/">MCP OCEAN</a>
+      <a href="/dashboard/mcp-harness/">MCP Harness</a>
+      <a href="/dashboard/mcp-buho/">MCP BUHO</a>
+      <a href="/dashboard/mcp-ibero/">MCP IBERO</a>
       <a href="/dashboard/ecc/">ECC</a>
+      <a href="/dashboard/mcp-finance/">MCP Finance</a>
+      <a href="/dashboard/mcp-ch14/">MCP Ch14</a>
+      <a href="/dashboard/mcp-ch15/">MCP Ch15</a>
     </aside>
     <main>
       <header class="hero">
@@ -59,6 +67,7 @@
               <input id="pipelineCareer" placeholder="Carrera" value="Licenciatura en Actuaría">
               <input id="pipelineSemester" placeholder="Semestre" value="1">
               <input id="pipelineSubject" placeholder="Materia origen" value="LAR105">
+              <label class="deep-toggle"><input id="pipelineDeepMode" type="checkbox"> Ejecución profunda</label>
             </div>
             <div id="pipelineSteps" class="pipeline-steps"></div>
             <div class="pipeline-actions">
@@ -74,6 +83,20 @@
       </section>
     </main>
   </div>
+  <div id="pipelineRunModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel report-modal-panel">
+      <div class="modal-top">
+        <strong id="pipelineRunTitle">Reporte del pipeline</strong>
+        <button type="button" data-close-run-modal aria-label="Cerrar">×</button>
+      </div>
+      <div class="run-modal-actions">
+        <button id="copyRunBtn" type="button">Copiar</button>
+        <button id="rerunPipelineBtn" type="button">Volver a ejecutar</button>
+        <span id="runStatusText"></span>
+      </div>
+      <div id="pipelineRunBody" class="pipeline-report report-modal-body"></div>
+    </div>
+  </div>
   <div id="agentModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-panel">
       <div class="modal-top">
@@ -84,6 +107,6 @@
     </div>
   </div>
   <script src="/dashboard/js/platform-menu.js?v=20260706-agent-os"></script>
-  <script src="./app.js?v=20260706-agent-os-run1"></script>
+  <script src="./app.js?v=20260707-agent-os-tablefix1"></script>
 </body>
 </html>

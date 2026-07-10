@@ -1,0 +1,284 @@
+.mcp-client .brand-block img{width:34px;height:34px}.mcp-client .chat-list-wrap{max-height:260px}.mcp-client .chat-card{height:calc(100vh - 92px)}.mcp-client .context-stats.compact{display:grid}.mcp-client .context-stats.compact[hidden]{display:none}.mcp-client #chatForm{grid-template-columns:auto 1fr auto auto;display:grid}.mcp-client #prompt{min-width:0}.mcp-client #topK{width:78px;flex:0 0 78px}.mcp-client .mcp-switch{display:flex;align-items:center;gap:7px;color:var(--muted);font-family:'Space Mono',monospace;font-size:11px}.mcp-client .mcp-switch input{width:auto;flex:0 0 auto}.mcp-client .side-panel.open{transform:translateX(0);opacity:1;pointer-events:auto}.mcp-client .panel-backdrop.open{opacity:1;pointer-events:auto}.mcp-client .chat-row{cursor:default}.mcp-client .messages{min-height:360px}.mcp-client .msg-body li{margin:4px 0 4px 18px}.mcp-client .panel-mini{color:var(--muted);font-family:'Space Mono',monospace;font-size:11px}html[data-theme="light"] .mcp-client .mcp-switch{color:#657382}@media(max-width:900px){.mcp-client #chatForm{grid-template-columns:1fr}.mcp-client #topK{width:100%}}
+
+
+@media(max-width:700px){
+  body.mcp-client.ql-wb-harness .app-shell{grid-template-columns:1fr !important}
+  body.mcp-client.ql-wb-harness .sidebar{
+    display:flex !important;
+    width:100% !important;
+    min-height:auto !important;
+    max-height:none !important;
+    position:relative !important;
+    overflow:visible !important;
+    border-right:0 !important;
+    border-bottom:1px solid rgba(0,229,255,.12) !important;
+  }
+  body.mcp-client.ql-wb-harness .sidebar-footer{max-height:none !important}
+  body.mcp-client.ql-wb-harness .chat-list-wrap{max-height:180px}
+  body.mcp-client.ql-wb-harness .workspace{height:auto;min-height:100vh;overflow:visible}
+  body.mcp-client.ql-wb-harness .chat-card{height:auto;min-height:calc(100vh - 120px)}
+}
+
+.mcp-client .attachment-chip small{color:var(--muted);font-family:'Space Mono',monospace;font-size:10px}.mcp-client #attachBtn{font-size:22px;line-height:1;font-weight:900}
+
+.mcp-client .mcp-list-section{display:grid;gap:6px;margin-bottom:12px}
+.mcp-client .mcp-list-section .section-label{padding:6px 10px 0}
+.mcp-client .tool-row{opacity:.82;cursor:default}
+.mcp-client .mcp-chat-row{cursor:pointer}
+.mcp-client .mcp-chat-row.active{background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.18)}
+.mcp-client .mcp-chat-row .chat-actions{opacity:1}
+.mcp-client .mcp-chat-row .icon-btn{width:auto;min-width:30px;height:24px;padding:0 6px;font-size:10px;font-family:'Space Mono',monospace}
+html[data-theme="light"] .mcp-client .mcp-chat-row.active{background:#eef6ff;border-color:#b9d2ff}
+
+.mcp-client .mcp-chat-row.editing{grid-template-columns:1fr auto}
+.mcp-client .chat-rename-input{min-width:0;width:100%;height:30px;padding:4px 7px;border-radius:7px;font-size:12px}
+
+
+/* MCP polish: quieter status chips, readable tool/chat rail, one-line composer. */
+.mcp-client .context-stats.compact{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  margin:6px 0 0;
+}
+.mcp-client .context-stats.compact .context-kpi{
+  padding:6px 8px;
+  border-radius:7px;
+  background:rgba(255,255,255,.026);
+}
+.mcp-client .context-stats.compact .context-kpi small{
+  font-size:8px;
+  margin-bottom:2px;
+  letter-spacing:.04em;
+}
+.mcp-client .context-stats.compact .context-kpi strong{
+  font-size:11px;
+  line-height:1.15;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.mcp-client .tool-row{
+  display:grid;
+  gap:3px;
+  padding:8px 10px;
+  border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.026);
+  border-radius:8px;
+  opacity:1;
+}
+.mcp-client .tool-row .tool-name{
+  font-size:12px;
+  line-height:1.2;
+  color:var(--text);
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+}
+.mcp-client .tool-row small{
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.25;
+}
+.mcp-client .mcp-chat-row{
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  gap:8px;
+  padding:9px 10px;
+}
+.mcp-client .mcp-chat-row .chat-title{
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  line-height:1.25;
+  font-size:12px;
+}
+.mcp-client .mcp-chat-row .chat-actions{
+  opacity:1;
+  display:flex;
+  flex-wrap:nowrap;
+}
+.mcp-client #chatForm{
+  display:grid;
+  grid-template-columns:36px minmax(0,1fr) auto auto 38px;
+  gap:8px;
+  align-items:center;
+}
+.mcp-client #attachBtn,
+.mcp-client #runBtn{
+  width:36px;
+  min-width:36px;
+  height:36px;
+  padding:0;
+  display:inline-grid;
+  place-items:center;
+  border-radius:10px;
+  font-size:20px;
+}
+.mcp-client #runBtn{
+  font-size:22px;
+  font-weight:900;
+}
+.mcp-client .mcp-k-control{
+  height:36px;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:0 7px;
+  border:1px solid rgba(0,229,255,.18);
+  border-radius:10px;
+  background:rgba(4,10,18,.9);
+  color:var(--muted);
+  font:700 10px 'Space Mono',monospace;
+}
+.mcp-client .mcp-k-control input{
+  width:32px !important;
+  height:26px;
+  padding:0;
+  text-align:center;
+  border:0;
+  background:transparent;
+  font:700 12px 'Space Mono',monospace;
+}
+.mcp-client .mcp-switch{
+  height:36px;
+  padding:0 8px;
+  border:1px solid rgba(0,229,255,.14);
+  border-radius:10px;
+  background:rgba(4,10,18,.72);
+  white-space:nowrap;
+}
+@media(max-width:900px){
+  .mcp-client #chatForm{
+    grid-template-columns:34px minmax(0,1fr) auto auto 36px;
+    gap:6px;
+  }
+  .mcp-client .mcp-switch{font-size:10px;padding:0 6px}
+  .mcp-client #attachBtn,.mcp-client #runBtn{width:34px;min-width:34px}
+}
+html[data-theme="light"] .mcp-client .tool-row{background:#f7fafb;border-color:#dbe5e8}
+html[data-theme="light"] .mcp-client .mcp-k-control,
+html[data-theme="light"] .mcp-client .mcp-switch{background:#fff;border-color:#cfdce2}
+
+
+/* MCP final compact pass */
+.mcp-client .context-stats.compact .context-kpi{
+  min-height:0 !important;
+  height:auto !important;
+  padding:4px 6px !important;
+  display:flex !important;
+  align-items:center !important;
+  gap:5px !important;
+}
+.mcp-client .context-stats.compact .context-kpi small{
+  margin:0 !important;
+  font-size:8px !important;
+  opacity:.76;
+}
+.mcp-client .context-stats.compact .context-kpi strong{
+  font-size:10px !important;
+  line-height:1 !important;
+}
+.mcp-client .mcp-k-control{width:auto;min-width:58px;max-width:72px;justify-content:center}
+.mcp-client .mcp-k-control span{font-size:9px;letter-spacing:.02em}
+.mcp-client .mcp-k-control #topK{width:24px !important;min-width:24px !important;flex:0 0 24px !important}
+
+
+/* MCP sidebar readability fix: avoid inherited two-column chat rows. */
+.mcp-client .chat-list-wrap{
+  max-height:none !important;
+  overflow:visible !important;
+}
+.mcp-client .chat-list{
+  display:grid !important;
+  gap:10px !important;
+}
+.mcp-client .tool-row.chat-row{
+  display:block !important;
+  grid-template-columns:none !important;
+  min-height:auto !important;
+  height:auto !important;
+  padding:10px 11px !important;
+  overflow:visible !important;
+}
+.mcp-client .tool-row .tool-name{
+  display:block !important;
+  width:100% !important;
+  margin:0 0 5px !important;
+  font-size:12px !important;
+  line-height:1.25 !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+}
+.mcp-client .tool-row small{
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  line-height:1.35 !important;
+  white-space:normal !important;
+  overflow:visible !important;
+  overflow-wrap:normal !important;
+}
+.mcp-client .mcp-chat-row.chat-row{
+  display:grid !important;
+  grid-template-columns:1fr !important;
+  min-height:auto !important;
+  height:auto !important;
+  gap:8px !important;
+  padding:10px 11px !important;
+  align-items:start !important;
+  overflow:visible !important;
+}
+.mcp-client .mcp-chat-row .chat-title{
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  white-space:normal !important;
+  overflow:visible !important;
+  overflow-wrap:anywhere !important;
+  line-height:1.28 !important;
+  padding:0 !important;
+}
+.mcp-client .mcp-chat-row .chat-actions{
+  position:static !important;
+  justify-content:flex-start !important;
+  align-self:start !important;
+  gap:7px !important;
+  margin-top:2px !important;
+  opacity:1 !important;
+}
+.mcp-client .mcp-chat-row .icon-btn{
+  min-width:38px !important;
+  height:28px !important;
+  border-radius:8px !important;
+}
+.mcp-client .mcp-chat-row.editing{
+  grid-template-columns:1fr !important;
+}
+.mcp-client .mcp-chat-row.editing .chat-actions{
+  width:100% !important;
+}
+@media(max-width:700px){
+  body.mcp-client.ql-wb-harness .chat-list-wrap{max-height:none !important;}
+  .mcp-client .tool-row.chat-row,.mcp-client .mcp-chat-row.chat-row{border-radius:12px !important;}
+}
+
+
+/* MCP markdown and copy controls */
+.mcp-client .msg-actions-inline{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.mcp-client .msg-copy{width:28px;height:28px;display:inline-grid;place-items:center;padding:0;border-radius:8px;border:1px solid rgba(0,229,255,.18);background:rgba(0,229,255,.07);color:var(--text);font-size:14px;cursor:pointer}
+.mcp-client .msg-copy:hover{border-color:rgba(0,229,255,.4);background:rgba(0,229,255,.13)}
+.mcp-client .msg-body p{margin:0 0 12px;line-height:1.58}
+.mcp-client .msg-body .md-heading{margin:14px 0 8px;font-size:17px;line-height:1.28;color:var(--text)}
+.mcp-client .msg-body .md-list{margin:8px 0 14px 20px;padding:0;display:grid;gap:6px}
+.mcp-client .msg-body .md-list li{line-height:1.45;padding-left:2px}
+.mcp-client .msg-body code{font-family:'Space Mono',monospace;font-size:.92em;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.14);border-radius:5px;padding:1px 4px}
+.mcp-client .md-table-wrap{max-width:100%;overflow:auto;margin:10px 0 14px;border:1px solid rgba(0,229,255,.12);border-radius:10px}
+.mcp-client .md-table{width:100%;border-collapse:collapse;font-size:12px}
+.mcp-client .md-table th,.mcp-client .md-table td{padding:8px 9px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;vertical-align:top}
+.mcp-client .md-table th{font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+html[data-theme="light"] .mcp-client .msg-copy{background:#eef6ff;border-color:#b9d2ff;color:#172026}
+html[data-theme="light"] .mcp-client .msg-body code{background:#eef6ff;border-color:#b9d2ff}
+html[data-theme="light"] .mcp-client .md-table th,html[data-theme="light"] .mcp-client .md-table td{border-bottom-color:#e4ecef}
+
+.mcp-client .msg-body .md-subheading{margin:16px 0 6px;font-size:14px;line-height:1.25;color:var(--accent);font-weight:800;letter-spacing:.01em}

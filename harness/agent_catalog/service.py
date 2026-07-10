@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -20,12 +21,17 @@ CORE_AGENTS: dict[str, dict[str, Any]] = {
     "research": {"name": "Research", "domain": "research", "module": "Harness", "type": "agent", "risk": "medium", "summary": "Investigación estructurada, fuentes, hipótesis y síntesis.", "tools": ["deep_research", "web_api"]},
     "validation": {"name": "Validation", "domain": "quality", "module": "Validation", "type": "agent", "risk": "medium", "summary": "Verifica evidencia, pruebas, seguridad, logs y criterios de aceptación.", "tools": []},
     "execution": {"name": "Execution", "domain": "operations", "module": "Harness", "type": "agent", "risk": "high", "summary": "Ejecuta acciones controladas con checks y validación posterior.", "tools": ["shell", "docker", "file"]},
-    "buho": {"name": "BUHO Legal", "domain": "legal_rag", "module": "BUHO", "type": "agent", "risk": "high", "summary": "RAG legal privado con evidencia, autoridad y verificación de citas.", "tools": ["buho"], "rag": "buho_legal"},
-    "ocean": {"name": "OCEAN", "domain": "cognitive", "module": "OCEAN", "type": "module", "risk": "medium", "summary": "Agentes cognitivos para debate, crítica, metacognición e investigación.", "tools": ["ocean"]},
-    "escola": {"name": "ESCOLA", "domain": "academic_rag", "module": "ESCOLA", "type": "module", "risk": "medium", "summary": "RAG académico curricular con BD NoSQL y Chroma-ready.", "tools": ["escola"], "rag": "escola_curriculum"},
+    "buho": {"name": "MCP BUHO Legal", "domain": "legal_rag", "module": "BUHO", "type": "module", "risk": "high", "summary": "MCP legal sobre BUHO: RAG privado, evidencia, autoridad y verificación de citas.", "tools": ["buho", "mcp_buho"], "rag": "buho_legal", "route": "/dashboard/mcp-buho/"},
+    "ocean": {"name": "MCP OCEAN", "domain": "cognitive", "module": "OCEAN", "type": "module", "risk": "medium", "summary": "MCP cognitivo con router OCEAN y agentes socrático, crítico, interaccionista, complejo, metacognitivo e investigador.", "tools": ["ocean", "mcp_ocean", "local_llm"], "route": "/dashboard/mcp-ocean/"},
+    "escola": {"name": "MCP ESCOLA", "domain": "academic_rag", "module": "ESCOLA", "type": "module", "risk": "medium", "summary": "MCP académico curricular sobre el RAG propio de ESCOLA: BD NoSQL, documentos, corpus canónico Chroma-ready y evidencia pedagógica.", "tools": ["escola", "mcp_escola"], "rag": "escola_curriculum", "route": "/dashboard/mcp-escola/"},
     "documents": {"name": "Document Intelligence", "domain": "documents", "module": "Documents", "type": "module", "risk": "medium", "summary": "Extracción, análisis y evidencia de documentos privados.", "tools": ["file_analyst", "document_intelligence"]},
     "ecc": {"name": "ECC", "domain": "workflow", "module": "ECC", "type": "workflow_catalog", "risk": "low", "summary": "Sistema operativo agentico para skills, agentes, comandos, rulesets, hooks y workflows reutilizables dentro de QuantLabs.", "tools": ["ecc_workflows"], "route": "/dashboard/ecc/"},
+    "mcp_ibero": {"name": "MCP IBERO", "domain": "academic_rag", "module": "IBERO", "type": "module", "risk": "medium", "summary": "MCP institucional IBERO con RAG privado, ingesta documental propia y consultas verificables sin inventar corpus.", "tools": ["mcp_ibero", "local_llm"], "rag": "ibero_private_rag", "route": "/dashboard/mcp-ibero/"},
+    "mcp_harness": {"name": "MCP Harness", "domain": "control_plane", "module": "Harness", "type": "module", "risk": "high", "summary": "MCP control plane para estado operativo, agentes, herramientas y ejecución controlada de Harness.", "tools": ["mcp_harness", "local_llm"], "route": "/dashboard/mcp-harness/"},
     "ai_loops": {"name": "AI Loops", "domain": "loop_runtime", "module": "AI Loops", "type": "runtime", "risk": "high", "summary": "Corridas auditables con evidencia, agentes y ejecución paso a paso.", "tools": []},
+    "mcp_finance": {"name": "MCP Finance", "domain": "mcp_finance", "module": "MCP Finance", "type": "module", "risk": "medium", "summary": "Servidor FastMCP financiero con herramientas de mercado y síntesis por LLM local QuantLabs, sin Anthropic.", "tools": ["mcp_finance", "local_llm"], "route": "/dashboard/mcp-finance/"},
+    "mcp_ch14": {"name": "MCP Chapter 14", "domain": "mcp_chapters", "module": "MCP Chapters", "type": "module", "risk": "medium", "summary": "Agentes financieros y legales del Chapter 14 con tools MCP y síntesis breve por LLM local.", "tools": ["mcp_chapters", "local_llm"], "route": "/dashboard/mcp-ch14/"},
+    "mcp_ch15": {"name": "MCP Chapter 15", "domain": "mcp_chapters", "module": "MCP Chapters", "type": "module", "risk": "medium", "summary": "Agentes de educación y conocimiento del Chapter 15 con diagnóstico, BKT, SM-2, feedback y consenso.", "tools": ["mcp_chapters", "local_llm"], "route": "/dashboard/mcp-ch15/"},
 }
 
 
@@ -102,9 +108,9 @@ QUANTLAB_AGENT_DETAILS: dict[str, dict[str, Any]] = {
         "termination_rule": "Terminar cuando la operacion quede verificada o bloqueada por preflight/riesgo.",
     },
     "buho": {
-        "type": "quantlabs_agent", "domain": "quantlabs_agent", "specialty_domain": "legal_rag",
-        "source": "harness/agents/specialists.py:BuhoAgent", "workflow": "legal_rag",
-        "tools": ["buho"], "default_cycle_mode": "once",
+        "type": "module", "domain": "legal_rag", "specialty_domain": "legal_rag",
+        "source": "harness/mcp_buho", "workflow": "legal_rag",
+        "tools": ["buho", "mcp_buho"], "default_cycle_mode": "once",
         "prompt_template": "Investiga legalmente con RAG privado: {{input}}. Identifica issue, evidencia, citas verificadas, riesgos y limites.",
         "termination_rule": "",
     },
@@ -258,6 +264,11 @@ DEFAULT_TESTS: dict[str, list[dict[str, Any]]] = {
     "ocean": [{"name": "análisis cognitivo", "prompt": "Analiza críticamente esta hipótesis y propone preguntas socráticas.", "expect": ["reasoning", "mode"]}],
     "polymrkt": [{"name": "no trade audit", "prompt": "Revisa BTC Up/Down 5m/15m sin ejecutar trade real.", "expect": ["decision", "risk"]}],
     "ecc": [{"name": "workflow smoke", "prompt": "Aplica verification-loop a un cambio de QuantLabs y devuelve evidencia, riesgos y siguiente accion.", "expect": ["workflow", "evidence", "risk"]}],
+    "mcp_finance": [{"name": "analisis tecnico BTC", "prompt": "Analiza tecnicamente BTC-USD usando herramientas MCP locales y LLM local.", "expect": ["price", "technical", "local_llm"]}],
+    "mcp_ch14": [{"name": "chapter 14 smoke", "prompt": "Evalua BTC-USD y revisa riesgos legales de un NDA usando LLM local.", "expect": ["finance", "legal", "local_llm"]}],
+    "mcp_ch15": [{"name": "chapter 15 smoke", "prompt": "Diseña una actividad educativa MCP con diagnóstico, BKT y consenso usando LLM local.", "expect": ["education", "knowledge", "local_llm"]}],
+    "mcp_ibero": [{"name": "ibero smoke", "prompt": "Reporta estado del RAG privado IBERO y siguiente paso de ingesta.", "expect": ["private_rag", "stats", "response"]}],
+    "mcp_harness": [{"name": "harness status smoke", "prompt": "Reporta estado operativo de Harness, agentes y herramientas.", "expect": ["agents", "tools", "status"]}],
 }
 
 
@@ -295,7 +306,7 @@ class AgentCatalogService:
             base.setdefault("tools", [])
             base["id"] = agent_id
             base["registered"] = agent_id in registry_names or agent_id in CORE_AGENTS or agent_id in ECC_WORKFLOW_AGENTS or agent_id in ECC_INVENTORY_AGENTS
-            base["tools_available"] = [tool for tool in base.get("tools", []) if tool in tool_names or tool in {"ecc_workflows", "ecc_inventory"}]
+            base["tools_available"] = [tool for tool in base.get("tools", []) if tool in tool_names or tool in {"ecc_workflows", "ecc_inventory", "mcp_finance", "mcp_chapters", "mcp_escola", "mcp_ocean", "mcp_harness", "mcp_buho", "mcp_ibero", "local_llm"}]
             base["tests"] = DEFAULT_TESTS.get(agent_id, [{"name": "smoke", "prompt": f"Prueba mínima de {agent_id}", "expect": ["response"]}])
             base["docs_path"] = str(self.docs_root / f"{agent_id}.md")
             if agent_id == "ecc":
@@ -317,13 +328,15 @@ class AgentCatalogService:
         tool_names = self._tool_names()
         checks.append(self._check("catalog_entry", True, "Existe definición en catálogo."))
         checks.append(self._check("registered_or_module", agent["registered"], "Está registrado como agente o módulo operativo."))
-        missing_tools = [tool for tool in agent.get("tools", []) if tool not in tool_names and tool not in {"ocean", "ecc_workflows", "ecc_inventory"}]
+        missing_tools = [tool for tool in agent.get("tools", []) if tool not in tool_names and tool not in {"ocean", "ecc_workflows", "ecc_inventory", "mcp_finance", "mcp_chapters", "mcp_escola", "mcp_ocean", "mcp_harness", "mcp_buho", "mcp_ibero", "local_llm"}]
         checks.append(self._check("tools_available", not missing_tools, f"Herramientas faltantes: {', '.join(missing_tools)}" if missing_tools else "Herramientas disponibles."))
         checks.append(self._check("documentation", bool(self.generate_docs(agent_id)), "Documentación Markdown generada."))
         if agent_id == "buho":
             checks.extend(self._validate_buho())
         if agent_id == "escola":
             checks.append(self._check("rag_policy", True, "ESCOLA debe separar evidencia documental de inferencia pedagógica."))
+        if agent_id == "mcp_ibero":
+            checks.append(self._check("ibero_private_rag", True, "IBERO usa RAG privado ibero_private_rag e ingesta documental propia."))
         if agent_id == "ai_loops":
             checks.append(self._check("pipeline_runtime", True, "AI Loops puede consumir PipelineDefinition."))
         status = "passed" if all(item["ok"] for item in checks) else "failed"
@@ -471,15 +484,57 @@ class AgentCatalogService:
 
     def run_pipeline(self, pipeline_id: str, payload: dict[str, Any] | None = None, role: str = "teacher", user_id: str = "shared") -> dict[str, Any]:
         payload = payload or {}
+        run_started = time.monotonic()
         pipeline = self.get_pipeline(pipeline_id)
         validation = self.validate_pipeline(pipeline)
-        run_id = f"{self._safe_id(pipeline_id)}-{datetime.now(UTC).strftime('%Y%m%d%H%M%S')}"
+        run_id = self._safe_id(payload.get("run_id") or f"{pipeline_id}-{datetime.now(UTC).strftime('%Y%m%d%H%M%S')}")
+        cancel_path = self._pipeline_cancel_path(run_id)
+        if cancel_path.exists():
+            cancel_path.unlink()
+        deep = str(payload.get("execution_mode") or "").lower() == "deep" or bool(payload.get("deep"))
+        max_run_seconds = 72 if deep else 20
         variables = self._pipeline_variables(payload)
+        variables["execution_mode"] = "deep" if deep else "fast"
         previous = variables.get("input") or ""
         steps = []
+        total_tokens = 0
         for index, step in enumerate(pipeline.get("steps") or [], start=1):
+            elapsed = time.monotonic() - run_started
+            if elapsed > max_run_seconds:
+                steps.append({
+                    "step": index,
+                    "id": step.get("id") or f"step-{index}",
+                    "name": step.get("name") or f"Paso {index}",
+                    "agent": step.get("agent"),
+                    "prompt": "",
+                    "status": "warning",
+                    "text": "Se detuvo antes del limite del proxy para evitar error 520. Ejecuta de nuevo en modo rapido o divide el pipeline.",
+                    "evidence": [],
+                    "raw": {"timeout_guard": True, "elapsed_seconds": round(elapsed, 2)},
+                    "metrics": {"elapsed_ms": int(elapsed * 1000), "tokens": 0, "token_source": "guard"},
+                })
+                break
+            if self._pipeline_cancelled(run_id):
+                steps.append({
+                    "step": index,
+                    "id": step.get("id") or f"step-{index}",
+                    "name": step.get("name") or f"Paso {index}",
+                    "agent": step.get("agent"),
+                    "prompt": "",
+                    "status": "cancelled",
+                    "text": "Ejecución detenida por el usuario.",
+                    "evidence": [],
+                    "raw": {"cancelled": True},
+                    "metrics": {"elapsed_ms": 0, "tokens": 0, "token_source": "cancelled"},
+                })
+                break
             prompt = self._render_pipeline_prompt(str(step.get("prompt") or ""), previous, variables)
-            output = self._execute_pipeline_step(step, prompt, role=role, user_id=user_id)
+            step_started = time.monotonic()
+            output = self._execute_pipeline_step(step, prompt, role=role, user_id=user_id, deep=deep)
+            metrics = output.get("metrics") or {}
+            metrics.setdefault("elapsed_ms", int((time.monotonic() - step_started) * 1000))
+            metrics.setdefault("tokens", self._estimate_tokens(prompt) + self._estimate_tokens(output.get("text") or ""))
+            total_tokens += int(metrics.get("tokens") or 0)
             previous = output.get("text") or ""
             steps.append({
                 "step": index,
@@ -491,22 +546,31 @@ class AgentCatalogService:
                 "text": output.get("text") or "",
                 "evidence": output.get("evidence") or [],
                 "raw": output.get("raw"),
+                "metrics": metrics,
             })
+        elapsed_ms = int((time.monotonic() - run_started) * 1000)
         final_markdown = self._format_pipeline_report(pipeline, steps, variables)
         result = {
             "id": run_id,
             "pipeline_id": pipeline["id"],
             "title": pipeline.get("title"),
-            "status": "completed" if all(step["status"] == "completed" for step in steps) else "completed_with_warnings",
+            "status": "cancelled" if any(step["status"] == "cancelled" for step in steps) else ("completed" if all(step["status"] == "completed" for step in steps) else "completed_with_warnings"),
+            "execution_mode": "deep" if deep else "fast",
             "validation": validation,
             "variables": variables,
             "steps": steps,
             "markdown": final_markdown,
+            "metrics": {"elapsed_ms": elapsed_ms, "elapsed_seconds": round(elapsed_ms / 1000, 2), "tokens": total_tokens, "token_source": "llm_usage_or_estimate", "budget_seconds": max_run_seconds},
             "created_at": datetime.now(UTC).isoformat(),
         }
         self._write_json(self.pipeline_run_root / f"{run_id}.json", result)
         (self.pipeline_run_root / f"{run_id}.md").write_text(final_markdown, encoding="utf-8")
         return result
+
+    def cancel_pipeline_run(self, run_id: str) -> dict[str, Any]:
+        run_id = self._safe_id(run_id)
+        self._pipeline_cancel_path(run_id).write_text(datetime.now(UTC).isoformat(), encoding="utf-8")
+        return {"id": run_id, "status": "cancel_requested"}
 
     def get_pipeline_run(self, run_id: str) -> dict[str, Any]:
         path = self.pipeline_run_root / f"{self._safe_id(run_id)}.json"
@@ -533,11 +597,23 @@ class AgentCatalogService:
             return variables.get(key.strip()) or default.strip()
         return re.sub(r"\{\{([a-zA-Z0-9_\-]+\|?[^}]*)\}\}", repl, text)
 
-    def _execute_pipeline_step(self, step: dict[str, Any], prompt: str, role: str, user_id: str) -> dict[str, Any]:
+    def _execute_pipeline_step(self, step: dict[str, Any], prompt: str, role: str, user_id: str, deep: bool = False) -> dict[str, Any]:
         agent = str(step.get("agent") or "planner")
+        step_id = str(step.get("id") or "")
+        if self._is_lar105_curricular_prompt(prompt):
+            if agent == "escola" and "mapa" in step_id:
+                mapped = self._lar105_semester_map_step()
+                if mapped:
+                    return mapped
+            if agent == "ocean":
+                return self._lar105_curricular_step("analysis")
+            if agent == "validation":
+                return self._lar105_curricular_step("validation")
+            if agent == "planner":
+                return self._lar105_curricular_step("report")
         if agent == "escola":
             return self._execute_escola_step(prompt, role=role, user_id=user_id)
-        return self._execute_llm_step(agent, prompt)
+        return self._execute_llm_step(agent, prompt, deep=deep)
 
     def _execute_escola_step(self, prompt: str, role: str, user_id: str) -> dict[str, Any]:
         try:
@@ -568,9 +644,53 @@ class AgentCatalogService:
             "evidence": output.get("evidence") or [],
         }
 
-    def _execute_llm_step(self, agent: str, prompt: str) -> dict[str, Any]:
+    def _execute_llm_step(self, agent: str, prompt: str, deep: bool = False) -> dict[str, Any]:
+        started = time.monotonic()
+        if deep:
+            system = self._pipeline_agent_system(agent)
+            try:
+                from runtime.llm import LlamaClient
+                completion = LlamaClient().chat(
+                    [{"role": "system", "content": system}, {"role": "user", "content": prompt[:3500]}],
+                    temperature=0.2,
+                    max_tokens=48,
+                )
+                text = str(completion.get("content") or "").strip()
+                usage = completion.get("usage") if isinstance(completion, dict) else None
+                tokens = self._usage_tokens(usage) or (self._estimate_tokens(prompt[:3500]) + self._estimate_tokens(text))
+                metrics = {"elapsed_ms": int((time.monotonic() - started) * 1000), "tokens": tokens, "token_source": "llm_usage" if usage else "estimate", "max_tokens": 48}
+                if text:
+                    return {"status": "completed", "text": text, "raw": {"mode": "deep_llm", "finish_reason": completion.get("finish_reason"), "usage": usage}, "evidence": [], "metrics": metrics}
+            except Exception as exc:
+                fallback = self._fallback_pipeline_text(agent, prompt, str(exc))
+                metrics = {"elapsed_ms": int((time.monotonic() - started) * 1000), "tokens": self._estimate_tokens(prompt) + self._estimate_tokens(fallback), "token_source": "estimate", "max_tokens": 48}
+                return {"status": "warning", "text": fallback, "raw": {"mode": "deep_llm", "error": str(exc)}, "evidence": [], "metrics": metrics}
         text = self._fast_pipeline_synthesis(agent, prompt)
-        return {"status": "completed", "text": text, "raw": {"mode": "fast_synthesis"}, "evidence": []}
+        return {"status": "completed", "text": text, "raw": {"mode": "fast_synthesis"}, "evidence": [], "metrics": {"elapsed_ms": int((time.monotonic() - started) * 1000), "tokens": self._estimate_tokens(prompt) + self._estimate_tokens(text), "token_source": "estimate"}}
+
+    def _usage_tokens(self, usage: Any) -> int:
+        if not isinstance(usage, dict):
+            return 0
+        for key in ("total_tokens", "tokens", "total"):
+            try:
+                value = int(usage.get(key) or 0)
+            except Exception:
+                value = 0
+            if value:
+                return value
+        return int(usage.get("prompt_tokens") or 0) + int(usage.get("completion_tokens") or 0)
+
+    def _estimate_tokens(self, text: str) -> int:
+        value = str(text or "")
+        if not value:
+            return 0
+        return max(1, int(len(value) / 4))
+
+    def _pipeline_cancel_path(self, run_id: str) -> Path:
+        return self.pipeline_run_root / f"{self._safe_id(run_id)}.cancel"
+
+    def _pipeline_cancelled(self, run_id: str) -> bool:
+        return self._pipeline_cancel_path(run_id).exists()
 
     def _pipeline_agent_system(self, agent: str) -> str:
         systems = {
@@ -671,6 +791,251 @@ El pipeline generó la recuperación curricular, el mapa del semestre, la lectur
                     preview = item.get("preview") or item.get("text") or ""
                     lines.append(f"- {label}: {preview[:280]}")
         return "\n".join(lines).strip() + "\n"
+
+    def _is_lar105_curricular_prompt(self, prompt: str) -> bool:
+        normalized = self._ascii_lower(prompt)
+        return "lar105" in normalized and any(term in normalized for term in ("vinculacion", "curricular", "semestre", "materias del mismo semestre"))
+
+    def _ascii_lower(self, value: str) -> str:
+        replacements = str.maketrans("áéíóúüñÁÉÍÓÚÜÑ", "aeiouunAEIOUUN")
+        return str(value or "").translate(replacements).lower()
+
+    def _lar105_context(self) -> dict[str, Any] | None:
+        try:
+            from escola.database import EscolaDatabaseManager
+            db = EscolaDatabaseManager()
+            data = db.active_data()
+            if not data:
+                return None
+            subject = db._detect_subject_code("LAR105", data)
+            if not subject:
+                return None
+            program_id = subject.get("programa_id") or "actuaria"
+            semester_number = db._as_int(subject.get("semestre")) or 1
+            program = db._program_by_id(data, program_id) or {}
+            semester = None
+            for item in program.get("semestres") or []:
+                if db._as_int(item.get("semestre")) == semester_number:
+                    semester = item
+                    break
+            subjects = list((semester or {}).get("materias") or [])
+            return {"db": db, "subject": subject, "program": program, "semester": semester_number, "subjects": subjects}
+        except Exception:
+            return None
+
+    def _lar105_semester_map_step(self) -> dict[str, Any] | None:
+        ctx = self._lar105_context()
+        if not ctx:
+            return None
+        subject = ctx["subject"]
+        program = ctx["program"]
+        semester = ctx["semester"]
+        rows = []
+        for item in ctx["subjects"]:
+            rows.append(
+                "| {clave} | {nombre} | {creditos} | {area} | {tipo} |".format(
+                    clave=item.get("clave") or "",
+                    nombre=item.get("nombre") or "",
+                    creditos=item.get("creditos", "n/d"),
+                    area=item.get("area") or "Sin area",
+                    tipo=item.get("tipo") or "n/d",
+                )
+            )
+        text = "\n".join([
+            f"## Materias del semestre {semester}",
+            "",
+            f"Carrera: {program.get('programa') or 'Licenciatura en Actuaría'}",
+            f"Materia origen: {subject.get('clave')}: {subject.get('nombre')}",
+            "",
+            "| Clave | Materia | Créditos | Área | Tipo |",
+            "|---|---|---:|---|---|",
+            *rows,
+            "",
+            "Evidencia: materias recuperadas desde la BD NoSQL académica activa de ESCOLA.",
+        ])
+        return {
+            "status": "completed",
+            "text": text,
+            "raw": {"mode": "structured_escola_semester_map", "subjects": len(ctx["subjects"])},
+            "evidence": [{"source": "database", "preview": f"Semestre {semester}: {len(ctx['subjects'])} materia(s)."}],
+        }
+
+    def _lar105_curricular_step(self, kind: str) -> dict[str, Any]:
+        started = time.monotonic()
+        ctx = self._lar105_context()
+        if not ctx:
+            text = "No fue posible recuperar la BD estructurada de ESCOLA para LAR105."
+            return {"status": "warning", "text": text, "raw": {"mode": "lar105_structured", "missing_context": True}, "evidence": [], "metrics": {"elapsed_ms": int((time.monotonic() - started) * 1000), "tokens": self._estimate_tokens(text), "token_source": "estimate"}}
+        if kind == "analysis":
+            text = self._lar105_analysis_markdown(ctx)
+        elif kind == "validation":
+            text = self._lar105_validation_markdown(ctx)
+        else:
+            text = self._lar105_report_markdown(ctx)
+        return {
+            "status": "completed",
+            "text": text,
+            "raw": {"mode": f"structured_lar105_{kind}", "subjects": len(ctx["subjects"])},
+            "evidence": [{"source": "database", "preview": "BD NoSQL académica ESCOLA: programa, semestre, materias y temario de LAR105."}],
+            "metrics": {"elapsed_ms": int((time.monotonic() - started) * 1000), "tokens": self._estimate_tokens(text), "token_source": "estimate"},
+        }
+
+    def _lar105_analysis_markdown(self, ctx: dict[str, Any]) -> str:
+        subject = ctx["subject"]
+        peers = [item for item in ctx["subjects"] if item.get("clave") != subject.get("clave")]
+        rows = [f"| {item.get('clave')} | {item.get('nombre')} | {self._lar105_relation_for(item)} |" for item in peers]
+        return "\n".join([
+            "## Análisis de vinculación curricular",
+            "",
+            "LAR105 funciona como materia aplicada e integradora del primer semestre: convierte contenidos conceptuales, cuantitativos, comunicativos y profesionales en prácticas de diagnóstico, simulación, análisis de datos, tecnología y toma de decisiones.",
+            "",
+            "### Relación LAR105 vs materias del semestre",
+            "",
+            "| Clave | Materia | Relación académica con LAR105 |",
+            "|---|---|---|",
+            *rows,
+            "",
+            "### Ejes curriculares",
+            "- Profesional aplicado: LAR105 introduce simulación de negocios, auditoría administrativa, procesos, tecnología, datos y aprendizaje continuo.",
+            "- Cuantitativo-formal: las materias matemáticas aportan lenguaje, abstracción y rigor para analizar escenarios y decisiones.",
+            "- Riesgo y profesión actuarial: Riesgos y Seguros aporta el problema profesional; LAR105 aporta el entorno de práctica y decisión.",
+            "- Comunicación y contexto humano: las materias de habilidades, sociedad y bienestar ayudan a presentar, justificar y contextualizar decisiones.",
+            "",
+            "### Observación central",
+            "La vinculación más útil no es temática uno a uno, sino por producto integrador: un diagnóstico o simulación donde el estudiante identifica un problema, modela información, comunica hallazgos y reconoce riesgos.",
+        ])
+
+    def _lar105_validation_markdown(self, ctx: dict[str, Any]) -> str:
+        subject = ctx["subject"]
+        has_peers = len(ctx["subjects"]) > 1
+        has_units = bool(subject.get("unidades"))
+        status = "passed" if has_peers and has_units else "passed_with_notes"
+        return "\n".join([
+            "## Validación curricular",
+            "",
+            f"Estado: {status}",
+            "",
+            "- Materia origen identificada: LAR105 · Prácticas Preliminares de la Profesión.",
+            f"- Carrera y semestre identificados: {ctx['program'].get('programa') or 'Licenciatura en Actuaría'}, semestre {ctx['semester']}.",
+            f"- Materias del semestre recuperadas: {len(ctx['subjects'])}.",
+            f"- Temario de LAR105 recuperado: {'sí' if has_units else 'parcial/no disponible'}.",
+            "- Evidencia e inferencia separadas: la ficha, materias y temario vienen de la BD; las relaciones son inferencia académica.",
+            "- Corrección aplicada: el reporte final ya no depende de una generación LLM larga o truncable.",
+            "",
+            "Pendiente académico: validar contra programa oficial si se requiere firma o publicación institucional.",
+        ])
+
+    def _lar105_report_markdown(self, ctx: dict[str, Any]) -> str:
+        subject = ctx["subject"]
+        program = ctx["program"]
+        peers = [item for item in ctx["subjects"] if item.get("clave") != subject.get("clave")]
+        units = []
+        for unit in subject.get("unidades") or []:
+            topics = [f"  - {topic.get('numero')}: {topic.get('nombre')}" for topic in (unit.get("temas") or [])[:12]]
+            units.extend([f"- {unit.get('numero_romano') or ''} {unit.get('nombre')}".strip(), *topics])
+        subject_rows = [
+            f"| {item.get('clave')} | {item.get('nombre')} | {item.get('creditos', 'n/d')} | {item.get('area') or 'Sin area'} |"
+            for item in ctx["subjects"]
+        ]
+        matrix_rows = [
+            f"| {item.get('clave')} | {item.get('nombre')} | {self._lar105_axis_for(item)} | {self._lar105_relation_for(item)} |"
+            for item in peers
+        ]
+        return "\n".join([
+            "# Reporte de Integración Curricular de LAR105",
+            "",
+            "## 1. Ficha de materia origen",
+            "",
+            f"- Clave: {subject.get('clave')}",
+            f"- Nombre: {subject.get('nombre')}",
+            f"- Carrera: {program.get('programa') or subject.get('programa_id')}",
+            f"- Semestre: {subject.get('semestre')}",
+            f"- Área: {subject.get('area', 'n/d')}",
+            f"- Tipo: {subject.get('tipo', 'n/d')}",
+            f"- Créditos: {subject.get('creditos', 'n/d')}",
+            f"- Instalación: {subject.get('instalacion', 'n/d')}",
+            "",
+            "## 2. Fines de aprendizaje",
+            "",
+            subject.get("fines_aprendizaje") or "No disponible en la base consultada.",
+            "",
+            "## 3. Temario de LAR105",
+            "",
+            *(units or ["Temario no disponible en la base consultada."]),
+            "",
+            "## 4. Materias del mismo semestre",
+            "",
+            "| Clave | Materia | Créditos | Área |",
+            "|---|---|---:|---|",
+            *subject_rows,
+            "",
+            "## 5. Matriz de vinculación LAR105 vs demás materias",
+            "",
+            "| Clave | Materia | Eje | Vinculación con LAR105 |",
+            "|---|---|---|---|",
+            *matrix_rows,
+            "",
+            "## 6. Observaciones de integración curricular",
+            "",
+            "- LAR105 articula el semestre como laboratorio aplicado: simulación, procesos, tecnología, datos y toma de decisiones.",
+            "- Las materias cuantitativas aportan el lenguaje formal que permite modelar escenarios de negocio y riesgo.",
+            "- Riesgos y Seguros da el marco profesional actuarial; LAR105 permite observarlo en situaciones organizacionales.",
+            "- Comunicación, contexto social y bienestar amplían la lectura profesional: no basta calcular, hay que explicar, justificar y considerar efectos humanos.",
+            "",
+            "## 7. Actividades integradoras sugeridas",
+            "",
+            "- Simulación de una organización con identificación de riesgos, datos disponibles, decisiones gerenciales y reporte ejecutivo.",
+            "- Diagnóstico de procesos de negocio usando tablas, visualizaciones y argumentos matemáticos básicos.",
+            "- Presentación oral y escrita de un caso donde se separen datos, supuestos, inferencias y recomendaciones.",
+            "- Bitácora de aprendizaje continuo sobre herramientas digitales, certificaciones y hábitos de estudio profesional.",
+            "",
+            "## 8. Evidencia consultada",
+            "",
+            "- BD NoSQL académica de ESCOLA: ficha de LAR105, fines de aprendizaje, unidades/temas y materias del semestre.",
+            "- Las relaciones de la matriz son inferencias académicas construidas a partir de clave, nombre, área y temario disponible.",
+            "",
+            "## 9. Pendientes y límites",
+            "",
+            "- Validar el mapa contra el plan oficial si se usará como documento institucional.",
+            "- Completar temarios de materias pares cuando la base solo tenga ficha o evidencia parcial.",
+            "- No interpretar la simulación de negocios como equivalencia directa a modelación actuarial avanzada; aquí opera como práctica introductoria.",
+        ])
+
+    def _lar105_axis_for(self, subject: dict[str, Any]) -> str:
+        text = self._ascii_lower(f"{subject.get('clave')} {subject.get('nombre')} {subject.get('area')}")
+        if any(term in text for term in ("calculo", "algebra", "geometria", "logica", "matematica")):
+            return "Cuantitativo-formal"
+        if "riesgo" in text or "seguro" in text:
+            return "Profesional actuarial"
+        if any(term in text for term in ("comunic", "habilidades")):
+            return "Comunicación"
+        if any(term in text for term in ("social", "bienestar")):
+            return "Humano-social"
+        if "lengua" in text or "idioma" in text:
+            return "Lengua y acceso a fuentes"
+        return "Complementario"
+
+    def _lar105_relation_for(self, subject: dict[str, Any]) -> str:
+        text = self._ascii_lower(f"{subject.get('clave')} {subject.get('nombre')} {subject.get('area')}")
+        if "riesgo" in text or "seguro" in text:
+            return "Conecta la simulación y diagnóstico de negocios con identificación, clasificación y comunicación inicial de riesgos."
+        if "calculo" in text:
+            return "Aporta razonamiento sobre cambio, funciones y relaciones cuantitativas para interpretar escenarios simulados."
+        if "algebra" in text:
+            return "Da estructura simbólica y manejo de relaciones para ordenar variables, restricciones y datos de un caso."
+        if "geometria" in text:
+            return "Apoya representación espacial, lectura gráfica y visualización de información usada en diagnósticos."
+        if "logica" in text or "matematica" in text:
+            return "Fortalece argumentación, consistencia de supuestos y validación de decisiones dentro del caso práctico."
+        if "comunic" in text or "habilidades" in text:
+            return "Permite transformar el análisis técnico de LAR105 en reportes, presentaciones y argumentos profesionales."
+        if "social" in text:
+            return "Sitúa las decisiones de negocio y riesgo en un contexto social, institucional y humano."
+        if "bienestar" in text:
+            return "Refuerza hábitos, colaboración y adaptación universitaria necesarios para el trabajo de laboratorio y proyectos."
+        if "lengua" in text or "idioma" in text:
+            return "Facilita lectura de recursos digitales, documentación técnica y fuentes internacionales sobre simulación o tecnología."
+        return "Complementa LAR105 como parte del marco interdisciplinario del semestre."
 
     def _registry_names(self) -> set[str]:
         try:

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <title>MCP IBERO · QuantLabs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/dashboard/css/style.css?v=20260614-template">
+  <link rel="stylesheet" href="/dashboard/harness/css/harness.css?v=20260622-command-center">
+  <link rel="stylesheet" href="/dashboard/css/quantlabs-vue-shell.css?v=20260614-vue-shell">
+  <link rel="stylesheet" href="/dashboard/css/model-chat-workbench.css?v=20260615-sidepanel-width-force">
+  <link rel="stylesheet" href="/css/casaos-quantlabs-20260625-v3.css">
+  <link rel="stylesheet" href="/dashboard/mcp-workbench/harness-mcp.css?v=20260710-harness-template-15">
+</head>
+<body class="mcp-client ql-harness-template ql-workbench-ready ql-shell-v2 ql-wb-harness">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="/dashboard/" class="brand-block">
+        <img class="logo-icon" src="/assets/quantlabs-logo.svg" alt="QuantLabs">
+        <div><strong>QuantLabs AI</strong><span id="brandSubtitle">IBERO</span></div>
+      </a>
+      <nav class="primary-nav">
+        <button id="newConversation" class="nav-item active" type="button"><span class="nav-icon">NEW</span>Nuevo chat</button>
+        <button id="searchNav" class="nav-item" type="button"><span class="nav-icon">SR</span>Buscar</button>
+        <button id="pluginsNav" class="nav-item" type="button"><span class="nav-icon">MCP</span>Tools MCP</button>
+        <button id="artifactsNav" class="nav-item" type="button"><span class="nav-icon">RAW</span>Detalle</button>
+        <button id="projectNav" class="nav-item" type="button"><span class="nav-icon">RAG</span>RAG privado</button>
+      </nav>
+      <section class="chat-list-wrap">
+        <div class="chat-list-head"><div class="section-label">Tools</div><input id="chatSearch" class="chat-search" placeholder="Filtrar tools..."></div>
+        <div id="chatList" class="chat-list"></div>
+      </section>
+      <div class="sidebar-footer">
+        <div id="themeSlot"></div>
+        <div class="section-label platform-label">MCP Clients</div>
+        <a href="/dashboard/mcp-harness/" class="footer-item"><span class="nav-icon">MH</span>MCP Harness</a>
+        <a href="/dashboard/mcp-ocean/" class="footer-item"><span class="nav-icon">MO</span>MCP OCEAN</a>
+        <a href="/dashboard/mcp-buho/" class="footer-item"><span class="nav-icon">MB</span>MCP BUHO</a>
+        <a href="/dashboard/mcp-escola/" class="footer-item"><span class="nav-icon">ME</span>MCP ESCOLA</a>
+        <a href="/dashboard/mcp-ibero/" class="footer-item"><span class="nav-icon">MI</span>MCP IBERO</a>
+        <div class="section-label platform-label">Plataforma</div>
+        <a href="/dashboard/" class="footer-item"><span class="nav-icon">DB</span>Dashboard</a>
+        <a href="/dashboard/agents/" class="footer-item"><span class="nav-icon">AG</span>Agent Catalog</a>
+        <a href="/dashboard/harness/" class="footer-item"><span class="nav-icon">AH</span>Agent Harness</a>
+        <a href="/llm/" class="footer-item"><span class="nav-icon">LLM</span>LLM Local</a>
+        <a href="/auth/me" class="footer-item"><span class="nav-icon">ME</span>Mi cuenta</a>
+        <a href="/logout" class="footer-item danger"><span class="nav-icon">OUT</span>Cerrar sesión</a>
+      </div>
+    </aside>
+    <main class="workspace">
+      <header class="workspace-header">
+        <div>
+          <div id="responseStatus" class="response-status idle"><span></span><strong>Idle</strong><small>Listo para recibir prompt</small></div>
+          <h1 id="workspaceTitle">MCP <span>IBERO</span></h1>
+        </div>
+        <div class="header-right compact-header">
+          <div class="session-pill"><div class="session-dot"></div><span>Core MCP · JWT</span></div>
+          <div id="modelStatusPill" class="session-pill model-status-pill"><span>RAG: consultando...</span></div>
+          <a href="/dashboard/" class="session-pill">⬡ Dashboard</a>
+          <a href="/dashboard/agents/" class="session-pill">Agent Catalog</a>
+        </div>
+      </header>
+      <section class="harness-grid chat-only fade">
+        <article class="harness-card chat-card">
+          <div class="card-head">
+            <div class="chat-title-block"><h3 id="activeConversationTitle">MCP IBERO</h3></div>
+            <div class="chat-controls">
+              <label class="mode-select-label"><span>Modo MCP</span><select id="agent"></select></label>
+            </div>
+          </div>
+          <section class="command-center" aria-label="Acciones rapidas MCP">
+            <div class="command-copy"><strong>¿Qué quieres lograr?</strong><span id="modeHint">RAG institucional privado para documentos IBERO, sin inventar corpus.</span></div>
+            <div id="quickActions" class="quick-actions"></div>
+            <a class="guide-link" href="/dashboard/agents/">Agent Catalog</a>
+          </section>
+          <div id="tokenUsage" class="token-usage">prompt 0 · respuesta 0 · sesión 0</div>
+          <div id="contextStats" class="context-stats compact" hidden></div>
+          <div id="diagnosticPanel" class="diagnostic-panel">
+            <div><small>Estado</small><strong>Idle</strong></div>
+            <div><small>RAG privado</small><strong>ibero_private_rag</strong></div>
+            <div><small>Chunks/docs</small><strong>--</strong></div>
+            <div><small>Tools MCP</small><strong>--</strong></div>
+            <div><small>Puerto</small><strong>--</strong></div>
+          </div>
+          <div id="messages" class="messages"></div>
+          <div id="attachments" class="attachments"></div>
+          <form id="chatForm">
+            <button id="attachBtn" type="button" class="attach-btn" title="Core MCP">MCP</button>
+            <input id="prompt" placeholder="Pide una tarea al MCP...">
+            <label class="mcp-k-control" title="Fragmentos RAG que se recuperan para responder"><span>RAG</span><input id="topK" value="6" type="number" min="1" max="12" aria-label="Fragmentos RAG"></label>
+            <label class="mcp-switch"><input id="deepMode" type="checkbox"> Profundo</label>
+            <button id="runBtn" type="submit">Ejecutar</button>
+          </form>
+        </article>
+      </section>
+    </main>
+  </div>
+  <aside id="sidePanel" class="side-panel" aria-hidden="true">
+    <div class="side-panel-head"><div><p class="eyebrow" id="sidePanelKicker">Panel</p><h2 id="sidePanelTitle">Detalle</h2></div><button id="closeSidePanel" class="panel-close" type="button">×</button></div>
+    <div id="sidePanelBody" class="side-panel-body"></div>
+  </aside>
+  <div id="panelBackdrop" class="panel-backdrop"></div>
+  <script src="/dashboard/js/theme.js?v=20260531-theme-1"></script>
+  <script>(function(){const slot=document.getElementById('themeSlot');if(slot&&window.QuantLabsTheme){slot.appendChild(window.QuantLabsTheme.button());window.QuantLabsTheme.apply(window.QuantLabsTheme.current());}})();</script>
+  <script>window.MCP_HARNESS_CLIENT={"id": "mcp-ibero", "title": "MCP IBERO", "shortTitle": "IBERO", "apiBase": "/harness-api/v1/mcp-ibero", "privateRag": "ibero_private_rag", "titlePrefix": "MCP", "titleSuffix": "IBERO", "defaultMode": "institutional", "modes": ["institutional", "search", "rules"], "agentClass": "agent-research", "hint": "RAG institucional privado para documentos IBERO, sin inventar corpus.", "placeholder": "Pregunta por estado, ingesta o evidencia IBERO...", "actions": [{"label": "Estado RAG", "prompt": "Reporta estado del RAG privado IBERO y qué falta para responder con evidencia."}, {"label": "Reglas", "prompt": "Muestra reglas de evidencia y privacidad de MCP IBERO."}, {"label": "Ingesta", "prompt": "Indica cómo cargar documentos al RAG privado IBERO."}]};</script>
+  <script src="/dashboard/mcp-workbench/harness-mcp.js?v=20260710-harness-template-15"></script>
+</body>
+</html>

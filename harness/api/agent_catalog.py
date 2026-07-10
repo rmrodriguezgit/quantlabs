@@ -129,3 +129,9 @@ def get_pipeline_run(run_id: str):
         return jsonify({"run": _service().get_pipeline_run(run_id)})
     except KeyError:
         return jsonify({"error": "pipeline run not found"}), 404
+
+
+@agent_catalog_bp.post("/pipeline-runs/<run_id>/cancel")
+@require_auth({"admin", "teacher", "trader"})
+def cancel_pipeline_run(run_id: str):
+    return jsonify({"run": _service().cancel_pipeline_run(run_id)})
