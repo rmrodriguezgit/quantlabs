@@ -1,0 +1,187 @@
+.local main {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 30%, #11202266, transparent 52%);
+}
+.local aside a,
+.controls,
+.compose,
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.local select {
+  background: #16181d;
+  border: 1px solid #30333b;
+  padding: 9px 14px;
+  border-radius: 9px;
+  color: #d9e1ec;
+  max-width: 100%;
+}
+.controls {
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 16px;
+  font-size: 13px;
+}
+.controls input {
+  width: 90px;
+  padding: 0;
+  accent-color: #51e6ba;
+}
+.thread {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 24px 6%;
+}
+.thread section,
+.local footer {
+  width: min(100%, 840px);
+  margin: auto;
+}
+.thread .welcome {
+  margin: clamp(20px, 12vh, 170px) auto 0;
+  text-align: center;
+}
+.welcome > svg {
+  margin: 0 auto 25px;
+  background: #13332c;
+  color: #51e6ba;
+  border: 1px solid #215645;
+  border-radius: 16px;
+  padding: 15px;
+  width: 60px;
+  height: 60px;
+}
+.welcome h1 {
+  font-size: clamp(30px, 4vw, 55px);
+  margin: 18px 0 40px;
+}
+.welcome button {
+  display: grid;
+  text-align: left;
+  background: #131619;
+  border: 1px solid #292d33;
+  width: 100%;
+  line-height: 1.5;
+  padding: 20px;
+}
+.welcome button:hover,
+.compose:focus-within {
+  border-color: #3e987f;
+}
+.thread .user,
+.thread .assistant {
+  margin: 18px auto;
+  padding: 20px 24px;
+  border-radius: 16px;
+  line-height: 1.65;
+}
+.thread .user {
+  background: #171b22;
+}
+.user small {
+  color: #94b6ff;
+}
+.thread section > div {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+}
+.thread section:not(.welcome) button {
+  padding: 6px;
+  margin-left: auto;
+}
+.local footer {
+  width: min(88%, 840px);
+  padding-bottom: 22px;
+  color: #939dab;
+  font-size: 12px;
+  text-align: center;
+}
+.compose {
+  background: #15181c;
+  border: 1px solid #343940;
+  border-radius: 18px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.compose textarea {
+  color: #f5f6fa;
+  font-size: 16px;
+  min-height: 64px;
+  max-height: 22vh;
+  resize: vertical;
+  margin: 0;
+  background: transparent;
+  border: none;
+  padding: 10px;
+  outline: none;
+}
+.compose button {
+  padding: 12px;
+}
+.module {
+  height: calc(100dvh - 75px);
+  width: 100%;
+  background: white;
+}
+.modulebar {
+  padding: 16px 4%;
+  height: 75px;
+}
+@media (max-width: 850px) {
+  .local aside {
+    display: flex;
+    flex-direction: row;
+    overflow: auto;
+    white-space: nowrap;
+  }
+  .local aside a,
+  .local aside button {
+    flex-shrink: 0;
+    width: auto;
+  }
+  .local main {
+    height: calc(100dvh - 75px);
+  }
+  .local header {
+    padding: 8px 12px;
+    gap: 4px;
+  }
+  .local header button {
+    padding: 7px;
+  }
+  .local header select {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .welcome button {
+    display: flex;
+    padding: 11px;
+  }
+  .welcome h1 {
+    margin: 12px 0;
+  }
+  .local footer {
+    padding-bottom: 10px;
+  }
+  .thread {
+    padding: 12px;
+  }
+  .welcome > svg {
+    display: none;
+  }
+}
+
+.engine {
+  background: #171b22;
+  color: #bbd4ff;
+  border: 1px solid #363d50;
+  padding: 9px;
+  border-radius: 8px;
+  max-width: 100%;
+}

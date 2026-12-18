@@ -20,27 +20,7 @@ export const apps: AppItem[] = [
     description: "Ejecución y seguimiento de tareas con agentes.",
     symbol: "H",
   },
-  {
-    name: "AI Loops",
-    href: "/dashboard/harness/loops/",
-    group: "Inteligencia artificial",
-    description: "Flujos recurrentes y evaluación de ejecuciones.",
-    symbol: "↻",
-  },
-  {
-    name: "Catálogo de agentes",
-    href: "/dashboard/agents/",
-    group: "Inteligencia artificial",
-    description: "Roles y capacidades de los agentes disponibles.",
-    symbol: "A",
-  },
-  {
-    name: "OCEAN",
-    href: "/dashboard/ocean/",
-    group: "Inteligencia artificial",
-    description: "Procesos de investigación y razonamiento.",
-    symbol: "O",
-  },
+
   {
     name: "LLM Local",
     href: "/llm/",
@@ -105,26 +85,13 @@ export const apps: AppItem[] = [
     symbol: "E",
   },
   {
-    name: "BUHO Legal",
+    name: "BuHo Legal",
     href: "/dashboard/buho/",
     group: "Gestión",
     description: "Investigación y análisis jurídico.",
     symbol: "B",
   },
-  {
-    name: "ECC",
-    href: "/dashboard/ecc/",
-    group: "Gestión",
-    description: "Centro de herramientas ECC.",
-    symbol: "E",
-  },
-  {
-    name: "Odoo ERP",
-    href: "/odoo",
-    group: "Gestión",
-    description: "Administración y recursos empresariales.",
-    symbol: "O",
-  },
+
   {
     name: "API QuantLab",
     href: "/dashboard/api/",
@@ -132,13 +99,7 @@ export const apps: AppItem[] = [
     description: "Acceso a servicios y documentación de la API.",
     symbol: "⌘",
   },
-  {
-    name: "Harness CasaOS",
-    href: "/dashboard/harness-casaos/",
-    group: "Infraestructura",
-    description: "Panel de operaciones del entorno Harness.",
-    symbol: "C",
-  },
+
   {
     name: "CasaOS Ops",
     href: "/ops/",

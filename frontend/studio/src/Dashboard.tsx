@@ -17,6 +17,7 @@ const ideas = [
   "Propón una hipótesis econométrica con ecuación y tabla de pruebas.",
 ];
 export function Dashboard() {
+  const [engine, setEngine] = useState("gpu");
   const [page, P] = useState(location.pathname.includes("/area/") ? 3 : 0),
     [node, N] = useState(server),
     [status, S] = useState("…"),
@@ -98,6 +99,14 @@ export function Dashboard() {
         );
       } else {
         reset();
+        const messages = [
+          {
+            role: "system",
+            content:
+              "Responde en español. Pide los datos que falten. No inventes precios.",
+          },
+          { role: "user", content: prompt },
+        ];
         const r = sim
           ? {
               choices: [
@@ -109,18 +118,19 @@ export function Dashboard() {
                 },
               ],
             }
-          : ((await api("/llm-api/v1/chat/completions", {
-              messages: [
-                {
-                  role: "system",
-                  content:
-                    "Responde en español. Pide los datos que falten. No inventes precios.",
-                },
-                { role: "user", content: prompt },
-              ],
-              max_tokens: 800,
-            })) as { choices: { message: { content: string } }[] });
-        R(r.choices[0].message.content);
+          : engine === "gpu"
+            ? ((await api("/llm-api/v1/chat/completions", {
+                messages,
+                max_tokens: 800,
+              })) as { choices: { message: { content: string } }[] })
+            : ((await api("/ollama/api/chat", {
+                messages,
+                model: engine,
+                think: false,
+                stream: false,
+                options: { num_thread: 3, num_ctx: 4096, num_predict: 800 },
+              })) as { message: { content: string } });
+        R("message" in r ? r.message.content : r.choices[0].message.content);
         J(JSON.stringify(r, null, 2));
       }
     } catch (e) {
@@ -143,6 +153,9 @@ export function Dashboard() {
             {titles[i]}
           </button>
         ))}
+        <a href="/llm/">LLM Local ↗</a>
+        <a href="/dashboard/area/dashboard-escola/">ESCOLA ↗</a>
+        <a href="/dashboard/area/dashboard-buho/">BuHo Legal ↗</a>
         <a href="/auth/me">Mi cuenta</a>
         {admin && <a href="/admin/users">Usuarios</a>}
         <a href="/logout">Cerrar sesión</a>
@@ -182,6 +195,24 @@ export function Dashboard() {
                 )}
               </div>
               <article>
+                {!sim && (
+                  <label>
+                    Modelo　
+                    <select
+                      className="engine"
+                      value={engine}
+                      disabled={busy}
+                      onChange={(e) => {
+                        reset();
+                        setEngine(e.target.value);
+                      }}
+                    >
+                      <option value="gpu">Qwen2.5 14B · GPU</option>
+                      <option value="qwen3:1.7b">Qwen3 1.7B · Rápido</option>
+                      <option value="qwen3:8b">Qwen3 8B · CPU</option>
+                    </select>
+                  </label>
+                )}
                 <textarea
                   disabled={busy || sim}
                   value={prompt}

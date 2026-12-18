@@ -167,6 +167,42 @@ function Home() {
     </main>
   );
 }
+import { LocalChat } from "./LocalChat";
+import { apps } from "./apps";
+const path = location.pathname;
+const area = apps.find(
+  (a) =>
+    path ===
+    "/dashboard/area/" + a.href.split("/").filter(Boolean).join("-") + "/",
+);
+const chat = path.startsWith("/llm/") || area?.href === "/llm/";
+if (chat) document.title = "LLM Local · QuantLabs";
+if (area && !chat) document.title = area.name + " · QuantLabs";
 createRoot(document.getElementById("root")!).render(
-  location.pathname.startsWith("/dashboard") ? <Dashboard /> : <Home />,
+  chat ? (
+    <LocalChat />
+  ) : area ? (
+    <>
+      <header className="modulebar">
+        <a href="/dashboard/">← QuantLabs</a>
+        <strong>{area.name}</strong>
+        <a href="/llm/">LLM Local ↗</a>
+      </header>
+      <iframe
+        className="module"
+        title={area.name}
+        src={area.href}
+        onLoad={(e) => {
+          try {
+            if (e.currentTarget.contentWindow?.location.pathname === "/login")
+              location.assign("/login");
+          } catch {}
+        }}
+      />
+    </>
+  ) : path.startsWith("/dashboard") ? (
+    <Dashboard />
+  ) : (
+    <Home />
+  ),
 );
