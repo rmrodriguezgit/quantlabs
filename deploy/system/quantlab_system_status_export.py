@@ -109,12 +109,20 @@ def memory_info() -> dict[str, Any]:
 
 
 def gpu_info() -> list[dict[str, Any]]:
-    code, out, err = run([
+    query = [
         "nvidia-smi",
         "--query-gpu=index,name,driver_version,temperature.gpu,utilization.gpu,memory.used,memory.total,power.draw,power.limit",
         "--format=csv,noheader,nounits",
-    ], timeout=8)
-    if code != 0:
+    ]
+    code, out, err = run(query, timeout=8)
+    source = "host"
+    if code or not out:
+        for container in ("quantlab_llm", "quantlab_market_gpu", "jupyter_quantlab_gpu"):
+            rc, data, _ = run(["docker", "exec", container, *query], timeout=4)
+            if rc == 0 and data:
+                code, out, source = 0, data, container
+                break
+    if code or not out:
         return [{"status": "unavailable", "error": err or out or "nvidia-smi no disponible"}]
     rows = []
     for line in lines(out):
@@ -127,6 +135,7 @@ def gpu_info() -> list[dict[str, Any]]:
             "index": int(parts[0]),
             "name": parts[1],
             "driver": parts[2],
+            "source": source,
             "temperature_c": float(parts[3]),
             "utilization_percent": float(parts[4]),
             "memory_used_mb": used,

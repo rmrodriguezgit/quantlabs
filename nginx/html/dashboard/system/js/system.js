@@ -120,6 +120,7 @@ function renderGpu(data){
     <div class="detail-list">
       ${row('Modelo', gpu.name || 'No disponible')}
       ${row('Driver', gpu.driver || '—')}
+      ${gpu.source ? row('Telemetría', gpu.source === 'host' ? 'Servidor' : 'Respaldo · ' + gpu.source) : ''}
       ${row('Temperatura', gpu.temperature_c != null ? `${gpu.temperature_c} °C` : '—')}
       ${row('Uso GPU', pct(gpu.utilization_percent))}
       ${row('Memoria', `${mb(gpu.memory_used_mb)} / ${mb(gpu.memory_total_mb)}`)}
