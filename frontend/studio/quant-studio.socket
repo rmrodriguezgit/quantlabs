@@ -1,0 +1,9 @@
+[Unit]
+Description=QuantLabs private LAYA socket
+[Socket]
+ListenStream=/run/quantlab/studio.sock
+SocketUser=quantlab
+SocketGroup=101
+SocketMode=0660
+[Install]
+WantedBy=sockets.target
