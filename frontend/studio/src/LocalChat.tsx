@@ -106,6 +106,7 @@ export function LocalChat() {
               : {
                   messages,
                   model,
+                  keep_alive: "30m",
                   stream: true,
                   ...(model.startsWith("qwen3:") ? { think: false } : {}),
                   options: {

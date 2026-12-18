@@ -127,6 +127,7 @@ export function Dashboard() {
                 messages,
                 model: engine,
                 think: false,
+                keep_alive: "30m",
                 stream: false,
                 options: { num_thread: 3, num_ctx: 4096, num_predict: 800 },
               })) as { message: { content: string } });
