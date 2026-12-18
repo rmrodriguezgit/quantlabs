@@ -1,3 +1,4 @@
+import { selectEngine } from "./services/inference";
 import { useState, useEffect } from "react";
 import { Brand } from "./main";
 import { apps, adminApps } from "./apps";
@@ -17,7 +18,7 @@ const ideas = [
   "Propón una hipótesis econométrica con ecuación y tabla de pruebas.",
 ];
 export function Dashboard() {
-  const [engine, setEngine] = useState("gpu");
+  const [choice, setEngine] = useState("auto");
   const [page, P] = useState(location.pathname.includes("/area/") ? 3 : 0),
     [node, N] = useState(server),
     [status, S] = useState("…"),
@@ -107,6 +108,7 @@ export function Dashboard() {
           },
           { role: "user", content: prompt },
         ];
+        const engine = sim ? "demo" : await selectEngine(choice);
         const r = sim
           ? {
               choices: [
@@ -132,7 +134,7 @@ export function Dashboard() {
                 options: { num_thread: 3, num_ctx: 4096, num_predict: 800 },
               })) as { message: { content: string } });
         R("message" in r ? r.message.content : r.choices[0].message.content);
-        J(JSON.stringify(r, null, 2));
+        J(JSON.stringify({ motor: engine, ...r }, null, 2));
       }
     } catch (e) {
       E(String(e) + " · Revisa la conexión o prueba la demo.");
@@ -201,13 +203,14 @@ export function Dashboard() {
                     Modelo　
                     <select
                       className="engine"
-                      value={engine}
+                      value={choice}
                       disabled={busy}
                       onChange={(e) => {
                         reset();
                         setEngine(e.target.value);
                       }}
                     >
+                      <option value="auto">Automático · T4 o CPU</option>
                       <option value="gpu">Qwen2.5 14B · GPU</option>
                       <option value="qwen3:1.7b">Qwen3 1.7B · Rápido</option>
                       <option value="qwen3:8b">Qwen3 8B · CPU</option>

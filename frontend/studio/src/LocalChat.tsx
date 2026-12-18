@@ -1,3 +1,4 @@
+import { selectEngine } from "./services/inference";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
@@ -40,7 +41,7 @@ const ideas = [
   "Revisa una función de Python",
 ];
 export function LocalChat() {
-  const [model, M] = useState(models[0]),
+  const [choice, M] = useState("auto"),
     [role, R] = useState(roles[0]),
     [turns, T] = useState<Turn[]>([]),
     [draft, D] = useState(""),
@@ -80,6 +81,8 @@ export function LocalChat() {
     H("");
     const ctrl = new AbortController();
     controller.current = ctrl;
+    const selected = await selectEngine(choice);
+    const model = selected === "gpu" ? models[5] : selected;
     const start = performance.now(),
       gpu = model === models[5];
     const messages = [
@@ -184,10 +187,11 @@ export function LocalChat() {
           <strong>LLM Local</strong>
           <select
             aria-label="Modelo"
-            value={model}
+            value={choice}
             disabled={busy}
             onChange={(e) => M(e.target.value)}
           >
+            <option value="auto">Automático · T4 o CPU</option>
             {models.map((m, i) => (
               <option
                 key={m}
