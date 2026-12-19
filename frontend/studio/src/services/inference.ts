@@ -15,7 +15,7 @@ export async function selectEngine(choice: string): Promise<string> {
         return "gpu";
     }
   } catch {
-    /* A stopped or busy GPU server should not block CPU inference. */
+    /* A stopped or busy GPU server should not block Ollama inference. */
   }
   return "qwen3:1.7b";
 }

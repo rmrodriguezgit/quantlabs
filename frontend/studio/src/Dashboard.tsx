@@ -210,10 +210,10 @@ export function Dashboard() {
                         setEngine(e.target.value);
                       }}
                     >
-                      <option value="auto">Automático · T4 o CPU</option>
+                      <option value="auto">Automático · Priorizar T4</option>
                       <option value="gpu">Qwen2.5 14B · GPU</option>
                       <option value="qwen3:1.7b">Qwen3 1.7B · Rápido</option>
-                      <option value="qwen3:8b">Qwen3 8B · CPU</option>
+                      <option value="qwen3:8b">Qwen3 8B · Adaptativo</option>
                     </select>
                   </label>
                 )}

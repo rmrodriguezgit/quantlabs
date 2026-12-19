@@ -7,10 +7,10 @@ services:
       LLAMA_ARG_CACHE_RAM: "1024"
 
   ollama:
-    runtime: runc
+    runtime: nvidia
     environment:
-      NVIDIA_VISIBLE_DEVICES: void
-      CUDA_VISIBLE_DEVICES: "-1"
+      NVIDIA_VISIBLE_DEVICES: "0"
+      OLLAMA_GPU_OVERHEAD: "1073741824"
       OLLAMA_NUM_PARALLEL: "2"
       OLLAMA_MAX_LOADED_MODELS: "2"
       OLLAMA_CONTEXT_LENGTH: "4096"

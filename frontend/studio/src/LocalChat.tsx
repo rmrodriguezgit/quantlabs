@@ -191,7 +191,7 @@ export function LocalChat() {
             disabled={busy}
             onChange={(e) => M(e.target.value)}
           >
-            <option value="auto">Automático · T4 o CPU</option>
+            <option value="auto">Automático · Priorizar T4</option>
             {models.map((m, i) => (
               <option
                 key={m}
@@ -200,7 +200,7 @@ export function LocalChat() {
                 }
                 value={m}
               >
-                {m} · {i === 5 ? "GPU" : i === 0 ? "Rápido" : "CPU"}
+                {m} · {i === 5 ? "GPU" : i === 0 ? "Rápido" : "Adaptativo"}
               </option>
             ))}
           </select>
