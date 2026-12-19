@@ -1,3 +1,4 @@
+import { readCompletion } from "./readCompletion";
 import { selectEngine } from "./services/inference";
 import { useState, useEffect } from "react";
 import { Brand } from "./main";
@@ -120,19 +121,41 @@ export function Dashboard() {
                 },
               ],
             }
-          : engine === "gpu"
-            ? ((await api("/llm-api/v1/chat/completions", {
-                messages,
-                max_tokens: 800,
-              })) as { choices: { message: { content: string } }[] })
-            : ((await api("/ollama/api/chat", {
-                messages,
-                model: engine,
-                think: false,
-                keep_alive: "30m",
-                stream: false,
-                options: { num_thread: 3, num_ctx: 4096, num_predict: 800 },
-              })) as { message: { content: string } });
+          : await readCompletion(
+              await fetch(
+                engine === "gpu"
+                  ? "/llm-api/v1/chat/completions"
+                  : "/ollama/api/chat",
+                {
+                  method: "POST",
+                  redirect: "error",
+                  signal: AbortSignal.timeout(285000),
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(
+                    engine === "gpu"
+                      ? {
+                          messages,
+                          stream: true,
+                          max_tokens: 800,
+                          stream_options: { include_usage: true },
+                        }
+                      : {
+                          messages,
+                          model: engine,
+                          think: false,
+                          keep_alive: "30m",
+                          stream: true,
+                          options: {
+                            num_thread: 3,
+                            num_ctx: 4096,
+                            num_predict: 800,
+                          },
+                        },
+                  ),
+                },
+              ),
+              R,
+            );
         R("message" in r ? r.message.content : r.choices[0].message.content);
         J(JSON.stringify({ motor: engine, ...r }, null, 2));
       }
@@ -246,7 +269,11 @@ export function Dashboard() {
                     <summary>Métricas y JSON</summary>
                     <pre>{raw}</pre>
                   </details>
-                  <button className="outline" onClick={() => P(1)}>
+                  <button
+                    className="outline"
+                    disabled={busy}
+                    onClick={() => P(1)}
+                  >
                     Enviar a LAYA →
                   </button>
                 </article>

@@ -1,3 +1,4 @@
+import { readCompletion } from "./readCompletion";
 import { selectEngine } from "./services/inference";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -122,31 +123,9 @@ export function LocalChat() {
           ),
         },
       );
-      if (!r.ok || !r.body) throw Error("HTTP " + r.status);
-      const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
-      let buffer = "",
-        answer = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        buffer += value || "";
-        const lines = buffer.split("\n");
-        buffer = done ? "" : lines.pop() || "";
-        for (const line of lines) {
-          const clean = line.replace(/^data: */, "").trim();
-          if (!clean || clean === "[DONE]" || clean.startsWith(":")) continue;
-          const chunk = JSON.parse(clean);
-          if (chunk.error) throw Error("El motor rechazó la solicitud");
-          answer +=
-            chunk.message?.content ?? chunk.choices?.[0]?.delta?.content ?? "";
-        }
-        if (answer)
-          T([
-            ...chat,
-            { role: "assistant", content: answer, modelName: model },
-          ]);
-        if (done) break;
-      }
-      if (!answer) throw Error("Sin respuesta");
+      await readCompletion(r, (content) =>
+        T([...chat, { role: "assistant", content, modelName: model }]),
+      );
       H(((performance.now() - start) / 1000).toFixed(1) + " s");
     } catch (e) {
       E(
