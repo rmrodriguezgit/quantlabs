@@ -1,0 +1,10 @@
+[Unit]
+Description=Recover Qwen3 8B residency after boot or inference restart
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+Unit=quantlab-qwen8-preload.service
+
+[Install]
+WantedBy=timers.target

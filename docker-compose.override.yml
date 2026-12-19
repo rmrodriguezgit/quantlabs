@@ -2,7 +2,7 @@
 # Compose automatically loads this file alongside docker-compose.yml.
 services:
   llm:
-    command: ["-m", "/models/${LLM_MODEL}", "--host", "0.0.0.0", "--port", "8080", "-ngl", "99", "--threads", "${LLM_THREADS}", "--ctx-size", "${LLM_CTX_SIZE}", "--chat-template", "${LLM_CHAT_TEMPLATE}", "-fa", "on", "-ctk", "q4_0", "-ctv", "q4_0", "-b", "256", "-ub", "128"]
+    command: ["-m", "/models/${LLM_MODEL}", "--host", "0.0.0.0", "--port", "8080", "-ngl", "32", "--threads", "${LLM_THREADS}", "--ctx-size", "${LLM_CTX_SIZE}", "--chat-template", "${LLM_CHAT_TEMPLATE}", "-fa", "on", "-ctk", "q4_0", "-ctv", "q4_0", "-b", "256", "-ub", "128"]
     environment:
       LLAMA_ARG_N_PARALLEL: "1"
       LLAMA_ARG_CACHE_RAM: "1024"

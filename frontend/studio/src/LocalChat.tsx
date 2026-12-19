@@ -110,7 +110,7 @@ export function LocalChat() {
               : {
                   messages,
                   model,
-                  keep_alive: "30m",
+                  keep_alive: model === "qwen3:8b" ? -1 : "5m",
                   stream: true,
                   ...(model.startsWith("qwen3:") ? { think: false } : {}),
                   options: {

@@ -143,7 +143,7 @@ export function Dashboard() {
                           messages,
                           model: engine,
                           think: false,
-                          keep_alive: "30m",
+                          keep_alive: engine === "qwen3:8b" ? -1 : "5m",
                           stream: true,
                           options: {
                             num_thread: 3,
