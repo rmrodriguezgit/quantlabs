@@ -1,0 +1,13 @@
+[Unit]
+Description=Isolate faulty DVD-only SATA controller with data-device checks
+After=local-fs.target
+ConditionPathExists=/sys/bus/pci/devices/0000:00:1f.2
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/quantlab-dvd-isolate --apply
+RemainAfterExit=yes
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target
