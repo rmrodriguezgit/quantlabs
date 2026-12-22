@@ -8,4 +8,4 @@ Type=oneshot
 User=quantlab
 WorkingDirectory=/home/quantlab/quantlab-ai-capital
 ExecStart=/bin/sh /home/quantlab/quantlab-ai-capital/deploy/systemd/quantlab-qwen8-preload.sh
-TimeoutStartSec=260
+TimeoutStartSec=600

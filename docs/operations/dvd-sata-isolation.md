@@ -34,3 +34,22 @@ Disable quantlab-dvd-isolate.service before the next approved reboot. Do not
 manually rebind during the current incomplete teardown. A normal later boot
 with the service disabled will allow ata_piix to detect the repaired hardware.
 Keep the service disabled if data disks are ever attached to this controller.
+
+## Reboot verification — 2026-12-22
+
+The authorized reboot cleared the previous ATA teardown tasks. The isolation
+service completed successfully in the new boot, sr0 is absent and the dedicated
+controller has no driver binding. All 23 containers returned; LAYA, Odoo and the
+market service passed their health checks after cold startup finished.
+
+Cold startup saturated the root storage and delayed SSH and CUDA discovery.
+Ollama's discovery timed out and initially loaded Qwen3 8B on CPU. Restarting
+only Ollama recovered CUDA; Qwen3 8B was then verified fully GPU-resident and
+answered a short request in 0.96 s. SSH later completed in 0.34 s over Tailscale;
+no SSH security settings were weakened or changed.
+
+The preload script now verifies VRAM residency instead of merely model presence,
+defers new loads while host full I/O pressure exceeds 30%, and permits at most
+one Ollama restart per boot if an existing runner is CPU-only. A partially GPU
+runner is reported for inspection rather than repeatedly reloaded. The service
+was tested successfully in this boot; another cold boot has not been tested.
