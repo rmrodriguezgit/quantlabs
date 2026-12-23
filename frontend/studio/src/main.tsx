@@ -9,6 +9,7 @@ import {
   Cpu,
   Network,
 } from "lucide-react";
+import { ObserverDashboard } from "./ObserverDashboard";
 import { Dashboard } from "./Dashboard";
 import "./style.css";
 export function Brand() {
@@ -201,7 +202,7 @@ createRoot(document.getElementById("root")!).render(
       />
     </>
   ) : path.startsWith("/dashboard") ? (
-    <Dashboard />
+    (path.startsWith("/dashboard/legacy") ? <Dashboard /> : <ObserverDashboard />)
   ) : (
     <Home />
   ),

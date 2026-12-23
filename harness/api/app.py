@@ -51,6 +51,8 @@ projects = ProjectStore()
 uploads = UploadStore()
 vector_memory = VectorMemory()
 app.config["MAX_CONTENT_LENGTH"] = settings.max_upload_mb * 1024 * 1024
+from api.observer import bp as observer_bp
+app.register_blueprint(observer_bp, url_prefix="/v1/observer")
 app.register_blueprint(loops_bp, url_prefix="/v1/loops")
 app.register_blueprint(agent_catalog_bp, url_prefix="/v1/agent-os")
 app.register_blueprint(ocean_bp, url_prefix="/v1/ocean")

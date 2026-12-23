@@ -1,0 +1,20 @@
+[Unit]
+Description=LAYA observer API and inference workers
+Requires=quantlabs-observer-broker.service
+After=quantlabs-observer-broker.service
+[Service]
+User=quantlabs-observer
+WorkingDirectory=/opt/quantlabs-observer
+ExecStart=/opt/quantlabs-observer/venv/bin/uvicorn laya.orchestrator.api:app --fd 3 --no-access-log
+Environment=PYTHONDONTWRITEBYTECODE=1 XDG_DATA_HOME=/tmp/data XDG_CACHE_HOME=/tmp/cache
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectProc=invisible
+InaccessiblePaths=/run -/opt/quant-ai -/srv -/mnt -/media
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=172.18.0.0/16
+Restart=on-failure

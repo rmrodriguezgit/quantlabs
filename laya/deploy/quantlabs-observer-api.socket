@@ -1,0 +1,9 @@
+[Unit]
+Description=Authenticated LAYA observer API socket
+[Socket]
+ListenStream=/run/quantlab/observer-api.sock
+SocketMode=0660
+SocketUser=root
+SocketGroup=lxd
+[Install]
+WantedBy=sockets.target

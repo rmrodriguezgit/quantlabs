@@ -1,0 +1,19 @@
+[Unit]
+Description=Quantlabs restricted observer collector and audit writer
+After=docker.service
+[Service]
+Type=simple
+WorkingDirectory=/opt/quantlabs-observer
+ExecStart=/opt/quantlabs-observer/venv/bin/python -m laya.mcp.broker
+User=root
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/var/lib/quantlabs-observer-channel /var/log/quantlabs-observer
+PrivateTmp=yes
+ProtectHome=read-only
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target
